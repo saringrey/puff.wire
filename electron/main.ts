@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { WebSocketServer, type WebSocket } from 'ws';
+import { installFirmwareUpdater } from './firmwareUpdater';
 
 const DEV_URL = process.env.VITE_DEV_SERVER_URL;
 
@@ -210,6 +211,7 @@ function watchBridge(port: number | null): Promise<{ running: boolean; addresses
 
 // ------------------------------------------------------------------ IPC
 
+installFirmwareUpdater(() => win);
 ipcMain.on('tray', (_e, state: TrayState | null) => setTray(state));
 ipcMain.on('dock-icon', (_e, dataUrl: string | null) => {
   if (process.platform !== 'darwin' || !app.dock) return;

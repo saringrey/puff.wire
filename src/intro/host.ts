@@ -1,0 +1,100 @@
+/**
+ * What the startup intro needs from greyWIRE: settings, permissions, sound preferences and the hand-off
+ * to the app shell. The intro started life as a separate bundle bridged in at runtime; now it imports
+ * the app's stores directly.
+ */
+import { audioReactive } from '../lighting/audioReactive';
+import { desktop } from '../services/desktop';
+import { isBluetoothAvailable } from '../services/puffcoService';
+import { useSettings } from '../store/useSettings';
+
+export type PermId = 'bluetooth' | 'alerts' | 'music' | 'album';
+export type Choice = 'allow' | 'decline';
+
+const HEX = /^#[0-9a-f]{6}$/i;
+
+/** The app's accent, so the intro matches whatever theme the user picked. */
+export function palette(): { accent: string } {
+  const accent = useSettings.getState().palette?.accent;
+  return { accent: accent && HEX.test(accent) ? accent : '#d8b46a' };
+}
+
+/** greyWIRE's sound settings: the intro stays silent when the app is muted. */
+export function soundPrefs(): { on: boolean; volume: number } {
+  const { soundPack, volume } = useSettings.getState();
+  return { on: soundPack !== 'off' && volume > 0, volume: Math.min(1, Math.max(0.15, volume)) };
+}
+
+/** What each permission is set to right now, for the "Currently" hints. */
+export function current(): Partial<Record<PermId, string>> {
+  const s = useSettings.getState();
+  const out: Partial<Record<PermId, string>> = {};
+  out.bluetooth = isBluetoothAvailable() ? 'Currently: Bluetooth is on' : 'Currently: Bluetooth is off';
+  if (typeof Notification !== 'undefined' && Notification.permission === 'granted') out.alerts = 'Currently: allowed in macOS';
+  if (s.musicAllowed) out.music = 'Currently: allowed';
+  if (s.albumAllowed) out.album = 'Currently: allowed';
+  return out;
+}
+
+/** Applies a decision to the real app. `note` replaces the card's message if something goes wrong. */
+export function apply(id: PermId, choice: Choice, note: (text: string) => void): void {
+  const allow = choice === 'allow';
+  const set = useSettings.getState().set;
+  switch (id) {
+    case 'bluetooth':
+      // macOS asks for Bluetooth itself the first time greyWIRE connects; nothing to store here.
+      if (allow && !isBluetoothAvailable()) note('Bluetooth is off. Turn it on in Control Centre, then connect.');
+      break;
+    case 'alerts':
+      if (allow && typeof Notification !== 'undefined') {
+        void Notification.requestPermission()
+          .catch(() => 'denied' as NotificationPermission)
+          .then((p) => {
+            const ok = p === 'granted';
+            if (!ok) note('macOS blocked notifications. Allow greyWIRE in System Settings → Notifications.');
+            set('notify', ok);
+          });
+      } else {
+        set('notify', false);
+      }
+      break;
+    case 'music':
+      if (!allow) {
+        set('musicAllowed', false);
+        return;
+      }
+      void audioReactive
+        .start('system')
+        .then(() => {
+          audioReactive.stop();
+          set('musicAllowed', true);
+        })
+        .catch(() => {
+          set('musicAllowed', false);
+          note('macOS said no. Allow greyWIRE under Privacy & Security → Screen & System Audio Recording.');
+        });
+      break;
+    case 'album':
+      if (!allow) {
+        set('albumAllowed', false);
+        return;
+      }
+      void desktop.nowPlaying().finally(() => set('albumAllowed', true));
+      break;
+  }
+}
+
+let onLeave: (() => void) | null = null;
+let leaveRequested = false;
+
+/** The app shell registers how to reveal itself. */
+export function setLeave(fn: () => void): void {
+  onLeave = fn;
+  if (leaveRequested) fn();
+}
+
+/** Reveal the app underneath the fading intro. */
+export function leave(): void {
+  leaveRequested = true;
+  onLeave?.();
+}

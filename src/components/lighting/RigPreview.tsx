@@ -2,7 +2,6 @@ import { useEffect, useRef } from 'react';
 import onyxUrl from '../../assets/devices/peak-onyx.png';
 import pearlUrl from '../../assets/devices/peak-pearl.png';
 import plasmaUrl from '../../assets/devices/peak-plasma.png';
-import silhouetteUrl from '../../assets/devices/peak-silhouette.png';
 import { COLORWAY, type Colorway } from '../../lib/colorways';
 import { onTick } from '../../lib/ticker';
 import type { Rgb, ZoneColors } from '../../services/types';
@@ -47,7 +46,6 @@ const LIGHT_BODIES: Colorway[] = ['pearl', 'opal', 'desert', 'flourish', 'daybre
 export const photoFor = (c: Colorway): DevicePhoto => (c === 'plasma' ? 'plasma' : LIGHT_BODIES.includes(c) ? 'pearl' : 'onyx');
 
 /** "Who's that Peak": the Onyx outline with solid glass, shown until a device connects. */
-export const SILHOUETTE_URL = silhouetteUrl;
 
 const images: Partial<Record<string, HTMLImageElement>> = {};
 function image(url: string): HTMLImageElement {
@@ -106,7 +104,19 @@ function fit(p: Photo, w: number, h: number): Box {
   return { x: (w - bw) / 2, y: h * 0.95 - bh, w: bw, h: bh };
 }
 
-function drawLights(ctx: CanvasRenderingContext2D, layer: HTMLCanvasElement, p: Photo, img: HTMLImageElement, b: Box, z: ZoneColors, dpr: number): void {
+function drawLights(ctx: CanvasRenderingContext2D, layer: HTMLCanvasElement, p: Photo, img: HTMLImageElement, b: Box, z: ZoneColors, dpr: number, surround = true): void {
+  const fl = b.x + p.foot[0] * b.w;
+  const fw = (p.foot[1] - p.foot[0]) * b.w;
+  const floor = b.y + b.h;
+  const base = glowOf(z.base);
+  const gl = glowOf(z.glass);
+
+  // Behind the device: base ring pool on the desk, and a halo behind the glass.
+  if (surround) drawSurround(ctx, p, b, z);
+  drawDevice(ctx, layer, p, img, b, z, dpr, base, gl, fl, fw, floor);
+}
+
+function drawSurround(ctx: CanvasRenderingContext2D, p: Photo, b: Box, z: ZoneColors): void {
   const px = (fx: number) => b.x + fx * b.w;
   const py = (fy: number) => b.y + fy * b.h;
   const floor = b.y + b.h;
@@ -114,8 +124,6 @@ function drawLights(ctx: CanvasRenderingContext2D, layer: HTMLCanvasElement, p: 
   const fr = px(p.foot[1]);
   const fc = (fl + fr) / 2;
   const fw = fr - fl;
-
-  // Behind the device: base ring pool on the desk, and a halo behind the glass.
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
   const base = glowOf(z.base);
@@ -144,7 +152,11 @@ function drawLights(ctx: CanvasRenderingContext2D, layer: HTMLCanvasElement, p: 
   ctx.fillStyle = halo;
   ctx.fillRect(gx - hr, hy - hr, hr * 2, hr * 2);
   ctx.restore();
+}
 
+function drawDevice(ctx: CanvasRenderingContext2D, layer: HTMLCanvasElement, p: Photo, img: HTMLImageElement, b: Box, z: ZoneColors, dpr: number, base: number, gl: number, fl: number, fw: number, floor: number): void {
+  const px = (fx: number) => b.x + fx * b.w;
+  const py = (fy: number) => b.y + fy * b.h;
   // The device itself, with the under-glass light tinting only the glass (above its foot).
   const L = layer.getContext('2d')!;
   if (layer.width !== ctx.canvas.width || layer.height !== ctx.canvas.height) {
@@ -229,38 +241,25 @@ function drawLights(ctx: CanvasRenderingContext2D, layer: HTMLCanvasElement, p: 
   ctx.restore();
 }
 
-/** Before anything connects, a plain silhouette ("who's that Pokémon"), so no device is implied. */
-function drawSilhouette(ctx: CanvasRenderingContext2D, layer: HTMLCanvasElement, img: HTMLImageElement, b: Box, dpr: number, alpha: number): void {
-  const L = layer.getContext('2d')!;
-  if (layer.width !== ctx.canvas.width || layer.height !== ctx.canvas.height) {
-    layer.width = ctx.canvas.width;
-    layer.height = ctx.canvas.height;
-  }
-  L.setTransform(1, 0, 0, 1, 0, 0);
-  L.globalCompositeOperation = 'source-over';
-  L.clearRect(0, 0, layer.width, layer.height);
-  L.setTransform(dpr, 0, 0, dpr, 0, 0);
-  L.drawImage(img, b.x, b.y, b.w, b.h);
-  L.globalCompositeOperation = 'source-atop';
-  const fill = L.createLinearGradient(0, b.y, 0, b.y + b.h);
-  fill.addColorStop(0, '#15171d');
-  fill.addColorStop(1, '#08090c');
-  L.fillStyle = fill;
-  L.fillRect(b.x, b.y, b.w, b.h);
-  ctx.save();
+/**
+ * Paints a device photo, lit, to fill `canvas` exactly (no desk pool or halo around it), for places
+ * that compose the device themselves, like the startup intro's 3D stage. False until the photo loads.
+ */
+export function paintDevice(canvas: HTMLCanvasElement, layer: HTMLCanvasElement, id: DevicePhoto, z: ZoneColors): boolean {
+  const p = PHOTOS[id];
+  const img = image(p.url);
+  if (!img.complete || !img.naturalWidth) return false;
+  const ctx = canvas.getContext('2d')!;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.globalAlpha = alpha;
-  // A faint cool rim so the shape reads against the dark background.
-  ctx.shadowColor = 'rgba(170,190,230,0.35)';
-  ctx.shadowBlur = 18 * dpr;
-  ctx.drawImage(layer, 0, 0);
-  ctx.shadowBlur = 0;
-  ctx.drawImage(layer, 0, 0);
-  ctx.restore();
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawLights(ctx, layer, p, img, { x: 0, y: 0, w: canvas.width, h: canvas.height }, z, 1, false);
+  return true;
 }
 
-const REVEAL_MS = 900;
-const SILHOUETTE: Photo = { ...PHOTOS.onyx, url: silhouetteUrl };
+/** width / height of a device photo. */
+export const photoAspect = (id: DevicePhoto): number => PHOTOS[id].aspect;
+
+const LIGHTS_OFF: ZoneColors = { logo: [0, 0, 0], base: [0, 0, 0], mid: [0, 0, 0], glass: [0, 0, 0] };
 
 /**
  * Your Peak Pro, from the product photo of its colourway (Pearl, Onyx or Plasma), lit by the live LED zones.
@@ -275,32 +274,26 @@ export function RigPreview({ className = '' }: { className?: string; labels?: bo
   const connected = usePuffcoStore((s) => s.telemetry !== null);
   const colorway = resolveColorway(finish, model, name, remembered);
   const photo = PHOTOS[photoFor(colorway)];
-  const wasConnected = useRef(connected);
 
   useEffect(() => {
     const canvas = ref.current!;
     const ctx = canvas.getContext('2d')!;
     const layer = document.createElement('canvas');
     const img = image(photo.url);
-    const shadow = image(SILHOUETTE.url);
-    // Connecting reveals the real device: the silhouette fades off the lit photo.
-    const revealFrom = connected && !wasConnected.current ? performance.now() : -REVEAL_MS;
-    wasConnected.current = connected;
     let lastKey = '';
 
     return onTick(() => {
-      const ready = (i: HTMLImageElement) => i.complete && i.naturalWidth > 0;
-      if (!ready(img) || !ready(shadow)) return;
+      if (!img.complete || img.naturalWidth === 0) return;
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       const w = canvas.clientWidth;
       const h = canvas.clientHeight;
       if (!w || !h) return;
       const W = Math.round(w * dpr);
       const H = Math.round(h * dpr);
-      const z = useLightRuntime.getState().zones;
-      const veil = connected ? Math.max(0, 1 - (performance.now() - revealFrom) / REVEAL_MS) : 1;
-      const lights = connected ? Object.values(z).map((c) => c.map((v) => v | 0).join(',')).join('|') : 'off';
-      const key = `${W}x${H}|${lights}|${veil.toFixed(2)}`;
+      // Before a device connects its lights are off: the real photo, unlit.
+      const z = connected ? useLightRuntime.getState().zones : LIGHTS_OFF;
+      const lights = Object.values(z).map((c) => c.map((v) => v | 0).join(',')).join('|');
+      const key = `${W}x${H}|${lights}`;
       if (key === lastKey) return;
       lastKey = key;
       if (canvas.width !== W || canvas.height !== H) {
@@ -310,14 +303,13 @@ export function RigPreview({ className = '' }: { className?: string; labels?: bo
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, W, H);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (veil < 1) drawLights(ctx, layer, photo, img, fit(photo, w, h), z, dpr);
-      if (veil > 0) drawSilhouette(ctx, layer, shadow, fit(SILHOUETTE, w, h), dpr, veil * veil * (3 - 2 * veil));
+      drawLights(ctx, layer, photo, img, fit(photo, w, h), z, dpr);
     });
   }, [photo, connected]);
 
   return (
     <div className={`relative ${className}`}>
-      <canvas ref={ref} className="h-full w-full" aria-label={connected ? `${COLORWAY[colorway].label} Peak Pro showing the current lights` : 'Peak Pro silhouette: no device connected'} role="img" />
+      <canvas ref={ref} className="h-full w-full" aria-label={connected ? `${COLORWAY[colorway].label} Peak Pro showing the current lights` : `${COLORWAY[colorway].label} Peak Pro, lights off until it connects`} role="img" />
     </div>
   );
 }
