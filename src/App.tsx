@@ -24,6 +24,33 @@ import { useSettings } from './store/useSettings';
 
 const NOTICE_MS = 6000;
 
+/**
+ * Click ripples for chrome buttons and controls: the same ripple the liquid-metal button makes,
+ * so every press in the app answers the same way.
+ */
+function useRipples(): void {
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const onDown = (e: PointerEvent) => {
+      if (e.button !== 0) return;
+      const host = (e.target as Element | null)?.closest?.('.btn-metal, .gw-chrome, .gw-press');
+      if (!(host instanceof HTMLElement) || (host as HTMLButtonElement).disabled) return;
+      const r = host.getBoundingClientRect();
+      const size = Math.max(r.width, r.height) * 2.2;
+      const dot = document.createElement('span');
+      dot.className = 'gw-ripple';
+      dot.setAttribute('aria-hidden', 'true');
+      dot.style.cssText = `left:${e.clientX - r.left - size / 2}px;top:${e.clientY - r.top - size / 2}px;width:${size}px;height:${size}px`;
+      host.appendChild(dot);
+      const done = () => dot.remove();
+      dot.addEventListener('animationend', done, { once: true });
+      setTimeout(done, 1000);
+    };
+    window.addEventListener('pointerdown', onDown, true);
+    return () => window.removeEventListener('pointerdown', onDown, true);
+  }, []);
+}
+
 /** Error and notice toasts, bottom centre. */
 function Toasts() {
   const error = usePuffcoStore((s) => s.error);
@@ -80,6 +107,7 @@ export function App() {
   const [splash, setSplash] = useState(true);
   const heat = usePalette();
   const saver = usePowerSaver((st) => st.active);
+  useRipples();
 
   useEffect(() => {
     const stops = [startLightEngine(), startNowPlaying(), startLivePad(), startSoundManager(), startDesktopSync(), startExtras()];
@@ -89,44 +117,44 @@ export function App() {
   return (
     <Tooltip.Provider delayDuration={250}>
       <DitherCanvas />
-      {/* Scrim: the photo leads on Device; work tabs dim it so text stays readable. */}
+      {/* Scrim, dark mode: the splash sits on the same background at near black; the app lifts it a little. The photo leads on Device; work tabs dim it so text stays readable. */}
       <div
-        className="pointer-events-none fixed inset-0 z-0 bg-[#050609] transition-opacity duration-700"
-        style={{ opacity: tab === 'device' ? 0.38 : 0.62 }}
+        className="pointer-events-none fixed inset-0 z-0 bg-[#030305] transition-opacity duration-700"
+        style={{ opacity: tab === 'device' ? 0.5 : 0.7 }}
         aria-hidden
       />
       {/* Horizon: a second, finer ordered-dither field rising off the bottom edge, screen-blended over the photo. */}
       <DitherField
         pattern="horizon"
         color={['#2e1065', '#8b5cf6', '#ede9fe']}
-        intensity={heat ? 0.8 : 0.55}
+        intensity={heat ? 0.75 : 0.45}
         fps={saver ? 15 : 30}
         className="pointer-events-none fixed inset-0 z-0 mix-blend-screen"
         aria-hidden
       />
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-0 h-[45%] bg-gradient-to-t from-[#050609]/75 to-transparent" aria-hidden />
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-0 h-[45%] bg-gradient-to-t from-[#030305]/80 to-transparent" aria-hidden />
       {/* Heat glow: the profile colour washes over the window while heating. */}
       <div
         className="pointer-events-none fixed inset-0 z-0 transition-opacity duration-1000"
         style={{ opacity: heat ? 1 : 0, background: heat ? `radial-gradient(ellipse at 50% 110%, ${heat}55 0%, ${heat}1f 40%, transparent 75%), linear-gradient(${heat}14, ${heat}14)` : undefined }}
         aria-hidden
       />
-      <div className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(ellipse_at_center,transparent_35%,rgba(5,6,9,0.6)_100%)]" aria-hidden />
+      <div className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(ellipse_at_center,transparent_35%,rgba(3,3,5,0.7)_100%)]" aria-hidden />
       <Tabs.Root
         value={tab}
         onValueChange={(v) => setTab(v as TabId)}
-        className={`relative z-10 flex h-full flex-col transition-[opacity,transform,filter] duration-[1100ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] ${splash ? 'scale-[0.97] opacity-0 blur-sm' : 'opacity-100'}`}
+        className={`relative z-10 flex h-full flex-col transition-[opacity,transform,filter] duration-[1100ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] ${splash ? 'gw-hold scale-[0.97] opacity-0 blur-sm' : 'opacity-100'}`}
         aria-hidden={splash || undefined}
       >
         <Header />
         <main className="min-h-0 flex-1 overflow-hidden">
           {(['device', 'session', 'lighting', 'settings'] as const).map((id) => (
-            <Tabs.Content key={id} value={id} className="tab-in h-full outline-none data-[state=inactive]:hidden">
+            <Tabs.Content key={id} value={id} className="gw-stage h-full outline-none data-[state=inactive]:hidden">
               {id === 'device' ? <DeviceTab /> : id === 'session' ? <SessionTab /> : id === 'lighting' ? <LightingTab /> : <SettingsTab />}
             </Tabs.Content>
           ))}
         </main>
-        <TabBar />
+        <TabBar tab={tab} />
       </Tabs.Root>
       <CommandPalette setTab={setTab} />
       <Toasts />

@@ -1,8 +1,6 @@
 import { AudioLines, Bell, Bluetooth, Check, Disc3, Loader2 } from 'lucide-react';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import connectedUrl from '../../assets/connected.mp3';
-import onyxUrl from '../../assets/devices/peak-onyx.png';
-import pearlUrl from '../../assets/devices/peak-pearl.png';
 import revealUrl from '../../assets/ui-reveal.mp3';
 import wordmarkUrl from '../../assets/wordmark.png';
 import { audioReactive } from '../../lighting/audioReactive';
@@ -11,7 +9,7 @@ import { isBluetoothAvailable } from '../../services/puffcoService';
 import { usePuffcoStore } from '../../store/usePuffcoStore';
 import { resolveColorway, useSettings } from '../../store/useSettings';
 import { DitherField } from '../background/DitherField';
-import { photoFor } from '../lighting/RigPreview';
+import { photoFor, photoUrl, SILHOUETTE_URL } from '../lighting/RigPreview';
 import { LiquidMetalButton } from '../ui/liquid-metal-button';
 
 /** height / width of src/assets/wordmark.png */
@@ -37,8 +35,8 @@ function play(url: string): () => void {
 /** One line of the startup checklist: what it is, why, and a button or a tick. */
 function Step({ icon, title, hint, state, action, onAction, delay }: { icon: ReactNode; title: string; hint: string; state: StepState; action?: string; onAction?: () => void; delay: number }) {
   return (
-    <li className="splash-step flex items-center gap-3.5 py-2.5" style={{ animationDelay: `${delay}ms` }}>
-      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border ${state === 'done' ? 'border-ok/50 text-ok' : 'border-line-strong text-ink-dim'}`}>
+    <li className="gw-rise gw-row -mx-3 flex items-center gap-3.5 rounded-xl px-3 py-2.5" style={{ '--d': `${delay}ms` } as CSSProperties}>
+      <span className={`gw-chrome flex h-8 w-8 shrink-0 items-center justify-center rounded-full border ${state === 'done' ? 'border-ok/50 text-ok' : 'border-line-strong text-ink-dim'}`}>
         {state === 'done' ? <Check size={14} /> : icon}
       </span>
       <span className="min-w-0 flex-1">
@@ -48,7 +46,7 @@ function Step({ icon, title, hint, state, action, onAction, delay }: { icon: Rea
       {state === 'done' ? (
         <span className="font-mono text-[10.5px] tracking-[0.14em] text-ok uppercase">Ready</span>
       ) : !action ? null : (
-        <button type="button" onClick={onAction} disabled={state === 'busy'} className="btn-metal no-drag h-7 rounded-full px-3 text-[11.5px] disabled:opacity-50">
+        <button type="button" onClick={onAction} disabled={state === 'busy'} className="btn-metal no-drag relative z-10 h-7 rounded-full px-3 text-[11.5px] disabled:opacity-50">
           {state === 'busy' ? <Loader2 size={12} className="animate-spin" /> : action}
         </button>
       )}
@@ -68,7 +66,7 @@ export function Splash({ onLeave }: { onLeave: () => void }) {
   const finish = useSettings((s) => s.dockFinish);
   // Until a Peak connects, only its silhouette; the connect reveals the real one.
   const colorway = resolveColorway(finish, telemetry?.model ?? null, telemetry?.deviceName ?? null, null);
-  const device = telemetry && photoFor(colorway) === 'pearl' ? pearlUrl : onyxUrl;
+  const device = telemetry ? photoUrl(photoFor(colorway)) : SILHOUETTE_URL;
   const error = usePuffcoStore((s) => s.error);
   const bt = isBluetoothAvailable();
   const [notify, setNotify] = useState<StepState>(typeof Notification !== 'undefined' && Notification.permission === 'granted' ? 'done' : 'idle');
@@ -156,7 +154,7 @@ export function Splash({ onLeave }: { onLeave: () => void }) {
 
   return (
     <div
-      className={`splash fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#030305]/55 transition-[opacity,transform,filter] ease-[cubic-bezier(0.4,0,0.2,1)] ${phase === 'leaving' ? 'pointer-events-none scale-[1.04] opacity-0 blur-md' : ''}`}
+      className={`splash splash-backdrop fixed inset-0 z-50 flex flex-col items-center justify-center transition-[opacity,transform,filter] ease-[cubic-bezier(0.4,0,0.2,1)] ${phase === 'leaving' ? 'pointer-events-none scale-[1.04] opacity-0 blur-md' : ''}`}
       style={{ transitionDuration: `${LEAVE_MS}ms` }}
       role="dialog"
       aria-label="Welcome to greyWIRE"
@@ -172,7 +170,7 @@ export function Splash({ onLeave }: { onLeave: () => void }) {
           draggable={false}
           className={`splash-device pointer-events-none select-none transition-[height,filter] duration-[900ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] ${phase === 'intro' ? 'h-[30vh] max-h-[280px]' : 'h-[19vh] max-h-[180px]'} ${lit ? 'splash-device-lit' : 'splash-silhouette'}`}
         />
-        <div className="splash-line mt-6 h-px w-[280px] bg-gradient-to-r from-transparent via-white/60 to-transparent" aria-hidden />
+        <div className="gw-line mt-6 w-[280px]" aria-hidden />
         <h1 className="sr-only">greyWIRE</h1>
         {/* The grey.wire wordmark, dithered live and swept by the same drifting light as the background. */}
         <DitherField
@@ -185,14 +183,14 @@ export function Splash({ onLeave }: { onLeave: () => void }) {
           style={{ width: phase === 'intro' ? 520 : 340, height: (phase === 'intro' ? 520 : 340) * WORDMARK_RATIO, animationDelay: '450ms' }}
           aria-hidden
         />
-        <p className="splash-sub mt-3 font-mono text-[11px] tracking-[0.42em] text-ink-faint uppercase">
+        <p className="gw-rise mt-3 font-mono text-[11px] tracking-[0.42em] text-ink-faint uppercase" style={{ '--d': '1300ms' } as CSSProperties}>
           {lit ? `Connected · ${telemetry?.deviceName ?? 'Peak Pro'}` : 'Peak Pro control'}
         </p>
       </div>
 
       {phase === 'setup' && (
-        <div className="splash-panel mt-7 w-[440px]">
-          <ol className="divide-y divide-line">
+        <div className="gw-rise mt-7 w-[440px]">
+          <ol className="divide-y divide-white/[0.06]">
             <Step
               icon={<Bluetooth size={14} />}
               title="Bluetooth"
@@ -204,7 +202,7 @@ export function Splash({ onLeave }: { onLeave: () => void }) {
             <Step icon={<AudioLines size={14} />} title="Music sync" hint={musicHint} state={music} action="Allow" onAction={() => void allowMusic()} delay={160} />
             <Step icon={<Disc3 size={14} />} title="Album colours" hint="Lets the lights read Spotify or Apple Music covers." state={album} action="Allow" onAction={() => void allowAlbum()} delay={240} />
           </ol>
-          <div className="splash-step mt-6 flex flex-col items-center gap-3" style={{ animationDelay: '320ms' }}>
+          <div className="gw-rise mt-6 flex flex-col items-center gap-3" style={{ '--d': '320ms' } as CSSProperties}>
             <p className="text-[12.5px] text-ink-dim">Wake your Peak Pro with one press of its button, then connect.</p>
             <LiquidMetalButton label={pending ? 'Connecting' : 'Connect your Peak Pro'} icon={pending ? <Loader2 size={15} className="animate-spin" /> : <Bluetooth size={15} />} size="lg" disabled={pending} onClick={connect} aria-label="Connect your Peak Pro" />
             {error && <p className="max-w-[420px] text-center text-[12px] text-ember">{error}</p>}
