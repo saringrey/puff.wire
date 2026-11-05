@@ -10,7 +10,7 @@ import {
   Upload,
   Zap,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState, type CSSProperties } from "react";
 import { stageAt, totalDuration, type HeatCurve } from "../../lib/curves";
 import { formatClock } from "../../lib/format";
 import { hex } from "../../lighting/color";
@@ -41,13 +41,21 @@ import { DrawMeter } from "../thermal/DrawMeter";
 import { HeatCurve as HeatChart } from "../thermal/HeatCurveChart";
 import {
   Button,
-  Column,
   Group,
   inputClass,
   Segmented,
   Stat,
   Switch,
 } from "../ui/controls";
+import {
+  BracketButton,
+  CtaButton,
+  GwSegmented,
+  RevealLines,
+  tick,
+  useGwFocusKeeper,
+  useGwNow,
+} from "../ui/motion";
 import { Slider } from "../ui/Slider";
 import { AsciiHourglass } from "../visualizers/AsciiHourglass";
 import { ChamberDial } from "../visualizers/ChamberDial";
@@ -101,13 +109,22 @@ function Stage() {
  * or heating, even with the app closed. It is a button, not automatic, because it replaces any
  * animated mood made in the Puffco app. Optionally the app also streams a scene while it heats.
  */
-function ProfileLighting({ slot, scene }: { slot: number; scene: string | null }) {
+function ProfileLighting({
+  slot,
+  scene,
+}: {
+  slot: number;
+  scene: string | null;
+}) {
   const plan = useSessionPlan.getState();
   const color = useProfileColor(slot)!;
   const connected = usePuffcoStore((s) => s.telemetry !== null);
   const lamp = usePuffcoStore((s) => s.telemetry?.profileLamps?.[slot] ?? null);
   const [saving, setSaving] = useState(false);
-  const onPeak = lamp?.kind === "solid" ? `#${lamp.rgb.map((v) => v.toString(16).padStart(2, "0")).join("")}` : null;
+  const onPeak =
+    lamp?.kind === "solid"
+      ? `#${lamp.rgb.map((v) => v.toString(16).padStart(2, "0")).join("")}`
+      : null;
   const same = onPeak !== null && onPeak.toLowerCase() === color.toLowerCase();
 
   const save = async () => {
@@ -125,16 +142,32 @@ function ProfileLighting({ slot, scene }: { slot: number; scene: string | null }
             "connect to see"
           ) : onPeak ? (
             <>
-              <span className="mr-1 inline-block h-2.5 w-2.5 translate-y-px rounded-full" style={{ background: onPeak }} />
+              <span
+                className="mr-1 inline-block h-2.5 w-2.5 translate-y-px rounded-full"
+                style={{ background: onPeak }}
+              />
               {same ? "this colour" : onPeak}
             </>
           ) : lamp.kind === "mood" ? (
-            lamp.fromPuffcoApp ? "a Puffco app mood" : "an animated mood"
+            lamp.fromPuffcoApp ? (
+              "a Puffco app mood"
+            ) : (
+              "an animated mood"
+            )
           ) : (
             "unknown"
           )}
         </div>
-        <Button size="sm" disabled={!connected || saving || same} onClick={() => void save()} title={lamp?.kind === "mood" ? "Replaces the animated mood on this profile" : undefined}>
+        <Button
+          size="sm"
+          disabled={!connected || saving || same}
+          onClick={() => void save()}
+          title={
+            lamp?.kind === "mood"
+              ? "Replaces the animated mood on this profile"
+              : undefined
+          }
+        >
           {saving ? "Sending…" : same ? "On the Peak" : "Set on Peak"}
         </Button>
       </div>
@@ -155,7 +188,72 @@ function ProfileLighting({ slot, scene }: { slot: number; scene: string | null }
   );
 }
 
-/** Left column: the visualiser, what is running, controls and live numbers. */
+const PHASE: Record<"IDLE" | "PREHEAT" | "ACTIVE" | "FADE", string> = {
+  IDLE: "Standing by",
+  PREHEAT: "Heating up",
+  ACTIVE: "At temperature",
+  FADE: "Winding down",
+};
+
+/** The four profiles as cards. Picking one sets what the session, editor and lighting work on. */
+function ProfileStrip({
+  slot,
+  onSelect,
+}: {
+  slot: number;
+  onSelect: (s: number) => void;
+}) {
+  const t = usePuffcoStore((s) => s.telemetry);
+  const drafts = usePuffcoStore((s) => s.drafts);
+  const unit = useSettings((s) => s.unit);
+  const favorite = useSessionPlan((s) => s.favoriteSlot);
+  useSessionPlan((s) => s.profileColors); // re-render when a colour changes
+  return (
+    <div className="session-profiles" aria-label="Session profiles">
+      {t ? (
+        t.profiles.map((x) => {
+          const shown = drafts[x.slot] ?? x;
+          const color = profileColor(x.slot);
+          return (
+            <button
+              key={x.slot}
+              type="button"
+              className="no-drag session-profile"
+              aria-pressed={slot === x.slot}
+              onClick={() => onSelect(x.slot)}
+              onMouseEnter={tick}
+              style={{ "--profile-color": color } as CSSProperties}
+            >
+              <span
+                className="session-profile-dot"
+                style={{ background: color }}
+              />
+              <span className="session-profile-copy">
+                <span className="session-profile-name">{shown.name}</span>
+                <span className="session-muted num">
+                  {deg(shown.tempF, unit)} · {shown.durationS}s
+                </span>
+              </span>
+              {favorite === x.slot && (
+                <Star
+                  size={12}
+                  fill="currentColor"
+                  aria-label="Favourite profile"
+                />
+              )}
+            </button>
+          );
+        })
+      ) : (
+        <p className="session-muted">
+          Connect your Peak Pro to choose a profile.
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** The session card: visualiser, what runs next (or now), the controls and live readings. */
 function Live({ slot }: { slot: number }) {
   const t = usePuffcoStore((s) => s.telemetry);
   const session = usePuffcoStore((s) => s.session);
@@ -167,6 +265,11 @@ function Live({ slot }: { slot: number }) {
   const setSetting = useSettings((s) => s.set);
   const activeCurveId = useSessionPlan((s) => s.activeCurveId);
   const customCurves = useSessionPlan((s) => s.customCurves);
+  const vapor = useSessionPlan((s) => s.vapor);
+  const color = useProfileColor(slot);
+  const [details, setDetails] = useState(false);
+  const [detailsMounted, setDetailsMounted] = useState(false);
+  const actionsRef = useRef<HTMLDivElement>(null);
   const store = usePuffcoStore.getState();
 
   const curve = useMemo(
@@ -177,129 +280,222 @@ function Live({ slot }: { slot: number }) {
         .find((c) => c.id === activeCurveId) ?? null,
     [activeCurveId, customCurves],
   );
-  const profile = t ? (drafts[slot] ?? t.profiles[slot]) : null;
-  const live = !!session && t?.phase !== "IDLE";
+  const profile = t ? (drafts[slot] ?? t.profiles[slot] ?? null) : null;
+  const level: VaporLevel =
+    vapor[slot] === "cloud" && t?.chamber !== "3DXL"
+      ? "standard"
+      : (vapor[slot] ?? "standard");
+  const effective = profile ? effectiveProfile(profile, level) : null;
+  const live = !!session && !!t && t.phase !== "IDLE";
+  const now = useGwNow(live);
   const avg =
     session && session.nAtTemp ? session.sumAtTemp / session.nAtTemp : null;
+  const phase = !t
+    ? "Not connected"
+    : live
+      ? PHASE[t.phase]
+      : "Ready when you are";
+  useGwFocusKeeper(actionsRef, live);
 
-  let line = "Connect a Peak Pro, or start the simulator, to run a session.";
-  if (t && live && session) {
-    const parts = [session.name];
-    if (session.curve && session.atTempAt) {
-      const el = (Date.now() - session.atTempAt) / 1000;
-      parts.push(
-        `stage ${Math.min(session.curve.stages.length, stageAt(session.curve, el) + 1)} of ${session.curve.stages.length}`,
-      );
+  let mode = "Flat hold";
+  if (live && session?.curve) {
+    mode = session.curve.name;
+    if (session.atTempAt) {
+      const el = (now - session.atTempAt) / 1000;
+      mode += ` · stage ${Math.min(session.curve.stages.length, stageAt(session.curve, el) + 1)} of ${session.curve.stages.length}`;
     }
-    if (session.kind !== "swab")
-      parts.push(`${session.draws} ${session.draws === 1 ? "draw" : "draws"}`);
-    if (session.boosts)
-      parts.push(`${session.boosts} boost${session.boosts > 1 ? "s" : ""}`);
-    line = parts.join(" · ");
-  } else if (t && profile) {
-    line = curve
-      ? `${profile.name} runs ${curve.name}: ${curve.stages.map((s) => deg(s.tempF, unit)).join(" → ")} over ${totalDuration(curve)}s.`
-      : `${profile.name} holds ${deg(profile.tempF, unit)} for ${profile.durationS}s.`;
+  } else if (curve) {
+    mode = `${curve.name} · next session`;
   }
 
+  const toggleDetails = () => {
+    setDetailsMounted(true);
+    setDetails((open) => !open);
+  };
+
   return (
-    <Column className="items-center">
-      <Segmented
-        label="Visualizer"
-        size="sm"
-        value={visualizer}
-        options={VISUALIZERS}
-        onChange={(v) => setSetting("visualizer", v)}
-      />
-      <div className="flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden [&>*]:max-h-full">
-        <Stage />
-      </div>
-      <p className="max-w-[48ch] text-center text-[13px] text-ink-dim">
-        {line}
-      </p>
-      <div className="flex flex-wrap justify-center gap-2.5">
-        {live ? (
-          <>
-            <Button
-              variant="primary"
-              icon={<Square size={13} fill="currentColor" />}
-              onClick={() => void store.stopSession()}
-              disabled={busy}
+    <section className="session-live" aria-label="Live session">
+      <div className="session-stage">
+        <div className="session-visual">
+          <div className="session-visual-canvas">
+            <Stage />
+          </div>
+          <label className="session-visual-select">
+            <span>Visualizer</span>
+            <select
+              className="no-drag"
+              aria-label="Visualizer"
+              value={visualizer}
+              onChange={(e) =>
+                setSetting("visualizer", e.target.value as Visualizer)
+              }
             >
-              Stop
-            </Button>
-            {session?.kind !== "swab" && (
-              <Button
-                icon={<Zap size={15} />}
-                onClick={() => void store.boost()}
-                disabled={busy || t?.phase === "FADE" || !!session?.curve}
-              >
-                Boost
-              </Button>
+              {VISUALIZERS.map((v) => (
+                <option key={v.value} value={v.value}>
+                  {v.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <div className="session-focus">
+          <span key={phase} className="session-eyebrow gw-swap">
+            [{phase}]
+          </span>
+          <h1 key={live ? `live-${session?.name}` : `idle-${profile?.name}`}>
+            <RevealLines
+              lines={[
+                live ? session!.name : (profile?.name ?? "Your next session"),
+              ]}
+            />
+          </h1>
+          {effective && t && (
+            <div className="session-target num">
+              <span>
+                {deg(
+                  live
+                    ? (t.targetF ?? effective.tempF)
+                    : curve
+                      ? curve.stages[0]!.tempF
+                      : effective.tempF,
+                  unit,
+                )}
+              </span>
+              <span className="session-target-divider" />
+              <span>
+                {live
+                  ? formatClock(t.totalTimeS ?? effective.durationS)
+                  : curve
+                    ? `${totalDuration(curve)}s`
+                    : `${effective.durationS}s`}
+              </span>
+            </div>
+          )}
+          <span className="session-muted session-mode">{mode}</span>
+          <div
+            ref={actionsRef}
+            key={live ? "live" : "idle"}
+            className="session-actions gw-rise"
+            style={{ "--gw-delay": "60ms" } as CSSProperties}
+          >
+            {live ? (
+              <>
+                <CtaButton
+                  icon={<Square size={12} fill="currentColor" />}
+                  onClick={() => void store.stopSession()}
+                  disabled={busy}
+                  busy={busy}
+                >
+                  Stop session
+                </CtaButton>
+                {session?.kind !== "swab" && (
+                  <BracketButton
+                    onClick={() => void store.boost()}
+                    disabled={busy || t?.phase === "FADE" || !!session?.curve}
+                  >
+                    <Zap size={13} aria-hidden /> Boost
+                  </BracketButton>
+                )}
+              </>
+            ) : (
+              <>
+                <CtaButton
+                  color={color}
+                  icon={<Flame size={14} />}
+                  onClick={() => void store.runProfile(slot)}
+                  disabled={!profile || busy}
+                  busy={busy}
+                >
+                  Start session
+                </CtaButton>
+                <BracketButton
+                  onClick={() => void store.warmSwab()}
+                  disabled={!t || busy}
+                >
+                  <Droplets size={13} aria-hidden /> Warm swab
+                </BracketButton>
+              </>
             )}
-          </>
-        ) : (
-          <>
-            <Button
-              variant="primary"
-              icon={<Flame size={15} />}
-              onClick={() => void store.runProfile(slot)}
-              disabled={!t || busy}
-            >
-              Start {profile?.name ?? "session"}
-            </Button>
-            <Button
-              icon={<Droplets size={15} />}
-              onClick={() => void store.warmSwab()}
-              disabled={!t || busy}
-            >
-              Warm swab
-            </Button>
-          </>
-        )}
-      </div>
-      <div className="w-full shrink-0 border-t border-line pt-3">
-        <div className="grid grid-cols-4 gap-3">
-          <Stat
-            label="Elapsed"
-            value={
-              session
-                ? formatClock((Date.now() - session.startedAt) / 1000)
-                : "--"
-            }
-          />
-          <Stat
-            label="Left"
-            value={
-              t?.timeRemainingS != null && session
-                ? formatClock(t.timeRemainingS)
-                : "--"
-            }
-          />
-          <Stat
-            label="Peak"
-            value={session?.peakF ? deg(session.peakF, unit) : "--"}
-          />
-          <Stat label="Avg" value={avg ? deg(avg, unit) : "--"} />
-        </div>
-        <div className="mt-3">
-          <DrawMeter />
-        </div>
-        <div className="mt-2">
-          <HeatChart history={history} unit={unit} windowS={60} height={84} />
+          </div>
         </div>
       </div>
-    </Column>
+      <div
+        className={`session-readings ${live ? "session-readings-live" : ""}`}
+      >
+        <Stat
+          label="Elapsed"
+          value={
+            live && session
+              ? formatClock(Math.max(0, (now - session.startedAt) / 1000))
+              : "--"
+          }
+        />
+        <Stat
+          label="Remaining"
+          value={live ? formatClock(t?.timeRemainingS) : "--"}
+        />
+        <Stat label="Draws" value={live && session ? session.draws : "--"} />
+        <button
+          type="button"
+          className="no-drag session-text-button"
+          aria-expanded={details}
+          aria-controls="session-details"
+          onClick={toggleDetails}
+        >
+          <span key={details ? "hide" : "show"} className="gw-swap">
+            {details ? "Hide details" : "Session details"}
+          </span>
+          <span className="gw-plus" data-open={details} aria-hidden="true" />
+        </button>
+      </div>
+      <div
+        className="session-details-shell"
+        data-open={details}
+        aria-hidden={!details}
+        {...(details ? {} : { inert: "" })}
+        onTransitionEnd={(e) => {
+          if (e.target === e.currentTarget && !details)
+            setDetailsMounted(false);
+        }}
+      >
+        <div className="session-details-clip">
+          <div id="session-details" className="session-details">
+            {detailsMounted && (
+              <>
+                <div className="session-details-stats">
+                  <Stat
+                    label="Peak"
+                    value={session?.peakF ? deg(session.peakF, unit) : "--"}
+                  />
+                  <Stat label="Average" value={avg ? deg(avg, unit) : "--"} />
+                </div>
+                <div>
+                  <DrawMeter />
+                </div>
+                <HeatChart
+                  history={history}
+                  unit={unit}
+                  windowS={60}
+                  height={76}
+                />
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
 
-/** Middle column: the four device slots, the selected one's editor, and options. */
+/** The selected profile's editor. With `list`, also the list of all four (used where there's no profile strip). */
 function Profiles({
   slot,
   onSelect,
+  list = true,
 }: {
   slot: number;
   onSelect: (s: number) => void;
+  list?: boolean;
 }) {
   const t = usePuffcoStore((s) => s.telemetry);
   const drafts = usePuffcoStore((s) => s.drafts);
@@ -341,64 +537,68 @@ function Profiles({
 
   return (
     <>
-      <Group title="Profiles">
-        <ul className="space-y-0.5">
-          {t.profiles.map((x) => {
-            const shown = drafts[x.slot] ?? x;
-            const on = x.slot === slot;
-            return (
-              <li key={x.slot}>
-                <button
-                  type="button"
-                  onClick={() => onSelect(x.slot)}
-                  className={`no-drag flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition ${on ? "bg-white/[0.08]" : "hover:bg-white/[0.04]"}`}
-                >
-                  <span
-                    className="h-2.5 w-2.5 rounded-full"
-                    style={{ background: profileColor(x.slot) }}
-                    aria-hidden
-                  />
-                  <span className="flex-1 truncate text-[13.5px] text-ink">
-                    {shown.name}
-                    {edited(x.slot) && (
-                      <span className="ml-2 text-[11px] text-heat">edited</span>
-                    )}
-                  </span>
-                  <span className="num text-[12.5px] text-ink-dim">
-                    {deg(shown.tempF, unit)} · {shown.durationS}s
-                  </span>
-                  <span
-                    role="button"
-                    tabIndex={0}
-                    aria-label={
-                      x.slot === favorite
-                        ? "Favourite profile"
-                        : "Make favourite"
-                    }
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      plan.setFavorite(x.slot);
-                    }}
-                    onKeyDown={(e) =>
-                      e.key === "Enter" && plan.setFavorite(x.slot)
-                    }
-                    className={
-                      x.slot === favorite
-                        ? "text-accent"
-                        : "text-ink-faint hover:text-ink-dim"
-                    }
+      {list && (
+        <Group title="Profiles">
+          <ul className="space-y-0.5">
+            {t.profiles.map((x) => {
+              const shown = drafts[x.slot] ?? x;
+              const on = x.slot === slot;
+              return (
+                <li key={x.slot}>
+                  <button
+                    type="button"
+                    onClick={() => onSelect(x.slot)}
+                    className={`no-drag flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition ${on ? "bg-white/[0.08]" : "hover:bg-white/[0.04]"}`}
                   >
-                    <Star
-                      size={13}
-                      fill={x.slot === favorite ? "currentColor" : "none"}
+                    <span
+                      className="h-2.5 w-2.5 rounded-full"
+                      style={{ background: profileColor(x.slot) }}
+                      aria-hidden
                     />
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </Group>
+                    <span className="flex-1 truncate text-[13.5px] text-ink">
+                      {shown.name}
+                      {edited(x.slot) && (
+                        <span className="ml-2 text-[11px] text-heat">
+                          edited
+                        </span>
+                      )}
+                    </span>
+                    <span className="num text-[12.5px] text-ink-dim">
+                      {deg(shown.tempF, unit)} · {shown.durationS}s
+                    </span>
+                    <span
+                      role="button"
+                      tabIndex={0}
+                      aria-label={
+                        x.slot === favorite
+                          ? "Favourite profile"
+                          : "Make favourite"
+                      }
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        plan.setFavorite(x.slot);
+                      }}
+                      onKeyDown={(e) =>
+                        e.key === "Enter" && plan.setFavorite(x.slot)
+                      }
+                      className={
+                        x.slot === favorite
+                          ? "text-accent"
+                          : "text-ink-faint hover:text-ink-dim"
+                      }
+                    >
+                      <Star
+                        size={13}
+                        fill={x.slot === favorite ? "currentColor" : "none"}
+                      />
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </Group>
+      )}
 
       {p && (
         <Group title="Edit profile">
@@ -757,44 +957,87 @@ function History() {
 }
 
 /** Session: run, shape and review heat sessions, in three columns that fit the window. */
+type View = "session" | "edit" | "curves" | "history";
+
+/**
+ * Sessions: four profile cards, then one panel that is the live session, the profile editor, heat
+ * curves or history.
+ */
 export function SessionTab() {
   const favorite = useSessionPlan((s) => s.favoriteSlot);
+  const activeCurveId = useSessionPlan((s) => s.activeCurveId);
   const [slot, setSlot] = useState(favorite);
-  const [pane, setPane] = useState<"curves" | "history">("curves");
+  const [view, setView] = useState<View>("session");
 
   return (
-    <div className="mx-auto grid h-full max-w-[1400px] grid-cols-[minmax(300px,1fr)_340px_minmax(380px,1.15fr)] px-8 pt-2 pb-2 [&>*]:px-6 [&>*:first-child]:pl-0 [&>*:last-child]:pr-0 [&>*+*]:border-l [&>*+*]:border-line">
-      <Live slot={slot} />
-      <Column className="overflow-y-auto">
-        <Profiles slot={slot} onSelect={setSlot} />
-      </Column>
-      <Column>
-        <Segmented
-          label="Curves or history"
-          size="sm"
-          value={pane}
-          onChange={setPane}
+    <div className="session-workspace">
+      <ProfileStrip slot={slot} onSelect={setSlot} />
+      <div className="session-toolbar">
+        <GwSegmented<View>
+          label="Session tools"
+          value={view}
+          onChange={setView}
           options={[
+            { value: "session", label: "Session" },
+            { value: "edit", label: "Edit profile" },
             { value: "curves", label: "Heat curves" },
             { value: "history", label: "History" },
           ]}
         />
-        {pane === "curves" ? (
-          <>
-            <Group title="Shape a session in stages">
-              <Curves />
-              <p className="mt-3 text-[11.5px] leading-relaxed text-ink-faint">
-                Drag plateaus for temperature and edges for time. The app
-                streams each new setpoint to the Peak while it runs. Built-in
-                curves make a copy when edited.
-              </p>
-            </Group>
-            <AutoBoost />
-          </>
-        ) : (
-          <History />
+        {activeCurveId && view !== "curves" && (
+          <button
+            type="button"
+            className="no-drag session-curve-indicator gw-swap"
+            onClick={() => setView("curves")}
+          >
+            [Curve enabled] <span aria-hidden="true">↗</span>
+          </button>
         )}
-      </Column>
+      </div>
+      <div key={view} className="session-content gw-view">
+        {view === "session" && <Live slot={slot} />}
+        {view === "edit" && (
+          <div className="session-editor">
+            <Profiles slot={slot} onSelect={setSlot} list={false} />
+            <div className="session-editor-options">
+              <AutoBoost />
+              <button
+                type="button"
+                className="no-drag session-text-button"
+                onClick={() => useSessionPlan.getState().setFavorite(slot)}
+              >
+                <Star
+                  size={13}
+                  fill={slot === favorite ? "currentColor" : "none"}
+                  className={slot === favorite ? "gw-pop" : undefined}
+                />
+                {slot === favorite ? "Favourite profile" : "Make favourite"}
+              </button>
+            </div>
+          </div>
+        )}
+        {view === "curves" && (
+          <div className="session-curves">
+            <Group title="Heat curves">
+              <Curves />
+            </Group>
+            <details className="session-help">
+              <summary>How to shape a curve</summary>
+              <p>
+                Drag each plateau to change its temperature and each stage edge
+                to change its timing. The app streams each new setpoint to the
+                Peak while it runs. Editing a built-in curve makes your own
+                copy.
+              </p>
+            </details>
+          </div>
+        )}
+        {view === "history" && (
+          <div className="session-history">
+            <History />
+          </div>
+        )}
+      </div>
     </div>
   );
 }
