@@ -49,7 +49,7 @@ function Tile({ preset, active }: { preset: MusicPreset; active: boolean }) {
       role="radio"
       aria-checked={active}
       onClick={apply}
-      className={`no-drag group relative overflow-hidden rounded-xl border bg-black/50 text-left transition ${active ? 'border-accent/70 ring-1 ring-accent/40' : 'border-line hover:border-line-strong'}`}
+      className={`gw-chrome gw-hover-only no-drag group rounded-xl border bg-black/50 text-left ${active ? 'border-accent/70 ring-1 ring-accent/40' : 'border-line'}`}
     >
       <canvas ref={ref} className="block h-[50px] w-full" aria-hidden />
       <span className={`block truncate px-2 pt-1 pb-1.5 text-[11px] leading-none ${active ? 'text-ink' : 'text-ink-dim group-hover:text-ink'}`}>{preset.name}</span>

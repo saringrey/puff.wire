@@ -61,7 +61,7 @@ function SleepTimer() {
               type="button"
               aria-pressed={on}
               onClick={() => useLightRuntime.getState().set({ sleep: m ? { until: Date.now() + m * 60_000, totalMs: m * 60_000 } : null })}
-              className={`no-drag h-6 rounded-full border px-2 text-[11px] ${on ? 'border-accent/70 text-ink' : 'border-line text-ink-faint hover:text-ink-dim'}`}
+              className={`gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] ${on ? 'border-accent/70 text-ink' : 'border-line text-ink-faint hover:text-ink-dim'}`}
             >
               {m ? `${m}m` : 'Off'}
             </button>
@@ -161,7 +161,7 @@ export function LightingTab() {
                     aria-checked={on}
                     title={s.hint}
                     onClick={() => set('source', s.id)}
-                    className={`no-drag flex w-full flex-col items-start gap-1 rounded-xl border px-2.5 py-2 text-left transition ${on ? 'border-accent/50 bg-white/[0.08]' : 'border-transparent hover:bg-white/[0.04]'}`}
+                    className={`gw-chrome no-drag flex w-full flex-col items-start gap-1 rounded-xl border border-transparent px-2.5 py-2 text-left ${on ? 'bg-white/[0.08]' : 'hover:bg-white/[0.04]'}`}
                   >
                     <span className={on ? 'text-accent' : 'text-ink-dim'}>{s.icon}</span>
                     <span className="block text-[12.5px] leading-tight text-ink">{s.label}</span>

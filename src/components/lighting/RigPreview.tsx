@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import onyxUrl from '../../assets/devices/peak-onyx.png';
 import pearlUrl from '../../assets/devices/peak-pearl.png';
+import plasmaUrl from '../../assets/devices/peak-plasma.png';
+import silhouetteUrl from '../../assets/devices/peak-silhouette.png';
 import { COLORWAY, type Colorway } from '../../lib/colorways';
 import { onTick } from '../../lib/ticker';
 import type { Rgb, ZoneColors } from '../../services/types';
@@ -25,16 +27,27 @@ interface Photo {
   glassLeft: number; // x where the glass starts, so the joiner and carb cap stay untinted
   button: [number, number];
   buttonR: number; // fraction of the image height
+  rim: Array<[number, number]>; // the body's curved top under the glass, left to right, from glassLeft
 }
 
-const PHOTOS: Record<'pearl' | 'onyx', Photo> = {
-  pearl: { url: pearlUrl, aspect: 375 / 1000, foot: [0.08, 0.64], glass: [0.72, 0.56], glassTop: 0.0, glassLeft: 0.4, button: [0.147, 0.728], buttonR: 0.017 },
-  onyx: { url: onyxUrl, aspect: 440 / 1000, foot: [0.16, 0.86], glass: [0.62, 0.55], glassTop: 0.0, glassLeft: 0.42, button: [0.295, 0.79], buttonR: 0.017 },
+export type DevicePhoto = 'pearl' | 'onyx' | 'plasma';
+
+/** sarin's product shots, cut for the dark UI (the glass is see-through, not studio white). */
+const PHOTOS: Record<DevicePhoto, Photo> = {
+  pearl: { url: pearlUrl, aspect: 397 / 1068, foot: [0.118, 0.935], glass: [0.708, 0.58], glassTop: 0.0, glassLeft: 0.413, button: [0.259, 0.788], buttonR: 0.014, rim: [[0.413, 0.555], [0.657, 0.578], [0.783, 0.595], [0.909, 0.63], [0.947, 0.648]] },
+  onyx: { url: onyxUrl, aspect: 426 / 1079, foot: [0.157, 0.854], glass: [0.653, 0.563], glassTop: 0.0, glassLeft: 0.432, button: [0.265, 0.794], buttonR: 0.015, rim: [[0.432, 0.554], [0.606, 0.563], [0.723, 0.581], [0.84, 0.601], [0.887, 0.632]] },
+  plasma: { url: plasmaUrl, aspect: 407 / 1101, foot: [0.147, 0.877], glass: [0.668, 0.585], glassTop: 0.0, glassLeft: 0.43, button: [0.275, 0.798], buttonR: 0.015, rim: [[0.43, 0.569], [0.545, 0.575], [0.668, 0.587], [0.767, 0.606], [0.84, 0.629], [0.877, 0.648]] },
 };
 
-/** Light colourways use the Pearl photo, dark ones the Onyx photo. */
+/** The photo's URL, for places that show the device without the light overlay (the splash). */
+export const photoUrl = (p: DevicePhoto): string => PHOTOS[p].url;
+
+/** Plasma has its own shot; other light colourways use the Pearl photo, dark ones the Onyx. */
 const LIGHT_BODIES: Colorway[] = ['pearl', 'opal', 'desert', 'flourish', 'daybreak'];
-export const photoFor = (c: Colorway): 'pearl' | 'onyx' => (LIGHT_BODIES.includes(c) ? 'pearl' : 'onyx');
+export const photoFor = (c: Colorway): DevicePhoto => (c === 'plasma' ? 'plasma' : LIGHT_BODIES.includes(c) ? 'pearl' : 'onyx');
+
+/** "Who's that Peak": the Onyx outline with solid glass, shown until a device connects. */
+export const SILHOUETTE_URL = silhouetteUrl;
 
 const images: Partial<Record<string, HTMLImageElement>> = {};
 function image(url: string): HTMLImageElement {
@@ -52,6 +65,38 @@ interface Box {
   y: number;
   w: number;
   h: number;
+}
+
+/** The photo's shape at near-full opacity (its glass is see-through), cached per drawn size. */
+const solids = new Map<string, HTMLCanvasElement>();
+function solidOf(img: HTMLImageElement, w: number, h: number): HTMLCanvasElement {
+  const W = Math.max(1, Math.round(w));
+  const H = Math.max(1, Math.round(h));
+  const key = `${img.src}|${W}x${H}`;
+  let c = solids.get(key);
+  if (!c) {
+    c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const g = c.getContext('2d')!;
+    // Stacking the photo builds the glass up towards opaque, so light can fill its shape.
+    for (let i = 0; i < 10; i++) g.drawImage(img, 0, 0, W, H);
+    if (solids.size > 8) solids.clear();
+    solids.set(key, c);
+  }
+  return c;
+}
+
+/** The glass: right of the cap and above the body's slanted rim. */
+function glassPath(c: CanvasRenderingContext2D, p: Photo, b: Box): void {
+  const at = ([fx, fy]: [number, number]): [number, number] => [b.x + fx * b.w, b.y + fy * b.h];
+  const last = p.rim[p.rim.length - 1]!;
+  c.beginPath();
+  c.moveTo(b.x + p.glassLeft * b.w, b.y);
+  c.lineTo(b.x + b.w, b.y);
+  c.lineTo(...at([1, last[1]]));
+  for (const pt of [...p.rim].reverse()) c.lineTo(...at(pt));
+  c.closePath();
 }
 
 /** Fit the photo in the canvas, standing on a floor a little above the bottom. */
@@ -113,16 +158,15 @@ function drawLights(ctx: CanvasRenderingContext2D, layer: HTMLCanvasElement, p: 
   L.drawImage(img, b.x, b.y, b.w, b.h);
   L.globalCompositeOperation = 'source-atop';
   L.save();
-  L.beginPath();
-  const gl0 = px(p.glassLeft);
-  L.rect(gl0, b.y, b.x + b.w - gl0, gy - b.y + b.h * 0.01);
+  glassPath(L, p, b);
   L.clip();
-  const tint = L.createLinearGradient(0, gy, 0, py(p.glassTop));
+  const rimY = py(p.rim[p.rim.length - 1]![1]);
+  const tint = L.createLinearGradient(0, rimY, 0, py(p.glassTop));
   tint.addColorStop(0, rgba(z.glass, 0.85 * gl));
   tint.addColorStop(0.45, rgba(z.glass, 0.45 * gl));
   tint.addColorStop(1, rgba(z.glass, 0.12 * gl));
   L.fillStyle = tint;
-  L.fillRect(b.x, b.y, b.w, gy - b.y + b.h * 0.01);
+  L.fillRect(b.x, b.y, b.w, rimY - b.y);
   L.restore();
   // Base ring: the light band at the foot.
   const band = L.createLinearGradient(0, floor - b.h * 0.03, 0, floor);
@@ -134,6 +178,31 @@ function drawLights(ctx: CanvasRenderingContext2D, layer: HTMLCanvasElement, p: 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.drawImage(layer, 0, 0);
   ctx.restore();
+
+  // The under-glass LED fills the see-through glass with light.
+  if (gl > 0.05) {
+    L.setTransform(1, 0, 0, 1, 0, 0);
+    L.globalCompositeOperation = 'source-over';
+    L.clearRect(0, 0, layer.width, layer.height);
+    L.setTransform(dpr, 0, 0, dpr, 0, 0);
+    L.save();
+    glassPath(L, p, b);
+    L.clip();
+    L.drawImage(solidOf(img, b.w * dpr, b.h * dpr), b.x, b.y, b.w, b.h);
+    L.globalCompositeOperation = 'source-in';
+    const fill = L.createLinearGradient(0, rimY, 0, py(p.glassTop));
+    fill.addColorStop(0, rgba(z.glass, 0.6 * gl));
+    fill.addColorStop(0.5, rgba(z.glass, 0.24 * gl));
+    fill.addColorStop(1, rgba(z.glass, 0.06 * gl));
+    L.fillStyle = fill;
+    L.fillRect(b.x, b.y, b.w, b.h);
+    L.restore();
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.drawImage(layer, 0, 0);
+    ctx.restore();
+  }
 
   // Logo button and the battery ring around it.
   ctx.save();
@@ -191,10 +260,10 @@ function drawSilhouette(ctx: CanvasRenderingContext2D, layer: HTMLCanvasElement,
 }
 
 const REVEAL_MS = 900;
-const SILHOUETTE = PHOTOS.onyx;
+const SILHOUETTE: Photo = { ...PHOTOS.onyx, url: silhouetteUrl };
 
 /**
- * Your Peak Pro, from the product photo of its colourway (Pearl or Onyx), lit by the live LED zones.
+ * Your Peak Pro, from the product photo of its colourway (Pearl, Onyx or Plasma), lit by the live LED zones.
  * Each tick only re-composites when the lights or the size changed.
  */
 export function RigPreview({ className = '' }: { className?: string; labels?: boolean }) {
