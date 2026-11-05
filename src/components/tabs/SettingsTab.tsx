@@ -43,7 +43,7 @@ function Device() {
         <span className="font-mono text-[12px] text-ink">{t?.serial ?? '--'}</span>
       </Row>
       <Row label="Colourway" hint={s.dockFinish === 'auto' ? `Detected: ${COLORWAY[detected].label}` : 'Used for the rig and Dock icon'}>
-        <div className="flex max-w-[190px] flex-wrap justify-end gap-1.5">
+        <div className="flex max-w-[226px] flex-wrap justify-end gap-1.5">
           <button
             type="button"
             onClick={() => s.set('dockFinish', 'auto')}
