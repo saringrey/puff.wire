@@ -1,14 +1,10 @@
-# greyWIRE
-
-A beautiful, feature rich and unlocked mac 
-controller for your Peak and Peak Pro.
+# grey.WIRE
 
 ## QUICK START
 
-Double click the .DMG and move the .APP
-to the applications folder. Launch from there.
+1 ) Go to RELEASES and download the applicable and recent version. Double click the downloaded .DMG and move the unzipped .app file to your Applications folder
 
-
+2 ) 
 ```bash
 npm install
 npm run dev        # Vite + Electron with hot reload
