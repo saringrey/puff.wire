@@ -61,9 +61,9 @@ export function Switch({ checked, onChange, label }: { checked: boolean; onChang
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className={`no-drag relative h-6 w-10 shrink-0 rounded-full transition-colors ${checked ? 'bg-accent' : 'bg-white/12'}`}
+      className={`gw-press no-drag relative h-6 w-10 shrink-0 rounded-full transition-[background-color,transform] duration-300 ${checked ? 'bg-accent' : 'bg-white/12'}`}
     >
-      <span className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-4' : ''}`} />
+      <span className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform duration-300 ease-[cubic-bezier(0.2,0.7,0.2,1)] ${checked ? 'translate-x-4' : ''}`} />
     </button>
   );
 }
@@ -91,8 +91,8 @@ export function Segmented<T extends string>({
           aria-checked={value === o.value}
           disabled={o.disabled}
           onClick={() => onChange(o.value)}
-          className={`flex items-center gap-1.5 rounded-full transition-colors disabled:opacity-35 ${size === 'sm' ? 'px-3 py-1 text-[12px]' : 'px-4 py-1.5 text-[13px]'} ${
-            value === o.value ? 'bg-white/[0.12] text-ink' : 'text-ink-dim hover:text-ink'
+          className={`gw-chrome flex items-center gap-1.5 rounded-full disabled:opacity-35 ${size === 'sm' ? 'px-3 py-1 text-[12px]' : 'px-4 py-1.5 text-[13px]'} ${
+            value === o.value ? 'bg-white/[0.09] text-ink' : 'text-ink-dim hover:text-ink'
           }`}
         >
           {o.label}
@@ -119,7 +119,7 @@ export function Section({ title, description, children, aside }: { title: string
 /** One settings row: label and hint left, control right. */
 export function Row({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
   return (
-    <div className="flex min-h-[44px] items-center justify-between gap-4 border-b border-line py-2 last:border-b-0">
+    <div className="gw-row flex min-h-[44px] items-center justify-between gap-4 border-b border-line py-2 last:border-b-0">
       <div className="min-w-0">
         <div className="text-[13px] text-ink">{label}</div>
         {hint && <div className="mt-0.5 text-[11.5px] leading-snug text-ink-dim">{hint}</div>}
@@ -155,7 +155,7 @@ export function Group({ title, action, children, className = '' }: { title: Reac
   );
 }
 
-/** A full-height column in a tab, separated from its neighbour by a hairline. */
+/** A full-height column in a tab, separated from its neighbour by a hairline. Its blocks rise in turn (gw-col). */
 export function Column({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`flex min-h-0 min-w-0 flex-col gap-5 ${className}`}>{children}</div>;
+  return <div className={`gw-col flex min-h-0 min-w-0 flex-col gap-5 ${className}`}>{children}</div>;
 }

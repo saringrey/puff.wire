@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-void: #04060b;
+  --color-void: #030305;
   --color-ink: #eef1f7;
   --color-ink-dim: #9aa3b5;
   --color-ink-faint: #5e6678;
@@ -20,8 +20,14 @@
 }
 
 :root {
-  --card-bg: rgba(14, 16, 22, 0.65);
-  --card-border: rgba(255, 255, 255, 0.08);
+  --card-bg: rgba(10, 11, 15, 0.72);
+  --card-border: rgba(255, 255, 255, 0.07);
+  /* The splash's curve: quick out of the gate, long soft landing. Every greyWIRE transition uses it. */
+  --gw-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* Dark-mode glow: cool steel, never warm. Heat states use the accent instead. */
+  --gw-glow: 186 198 224;
+  /* The liquid-metal rim, shared by the CSS buttons, chrome-rimmed controls and the tab pill. */
+  --gw-chrome: linear-gradient(115deg, #5a5a5e 0%, #1a1a1c 18%, #e9e9ee 34%, #3a3a3e 50%, #9a9aa2 66%, #1c1c1e 82%, #6a6a70 100%);
 }
 
 @layer base {
@@ -94,23 +100,8 @@
   animation: rim-pulse 1.4s ease-in-out infinite;
 }
 
-@keyframes tab-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.tab-in {
-  animation: tab-in 260ms ease-out;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .rim-pulse,
-  .tab-in {
+  .rim-pulse {
     animation: none;
   }
 }
@@ -125,6 +116,8 @@
   100% { background-position: 0 0, 0 0, 200% 50%; }
 }
 .btn-metal {
+  position: relative;
+  overflow: hidden;
   border: 1.5px solid transparent;
   background:
     radial-gradient(rgb(255 255 255 / 0.07) 0.8px, transparent 1.1px) 0 0 / 4px 4px padding-box,
@@ -138,60 +131,243 @@
   animation: metal-drift 2.4s linear infinite;
   color: #fff;
 }
+.btn-metal {
+  transition: transform 0.18s var(--gw-ease), box-shadow 0.18s var(--gw-ease), color 0.2s;
+}
 .btn-metal:active:not(:disabled) {
-  transform: translateY(1px) scale(0.98);
+  transform: translateY(1px) scale(0.97);
   box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.4), 0 0 0 1px rgb(0 0 0 / 0.5);
 }
 
-/* Launch splash: slow, quiet reveal. */
+/*
+ * ── greyWIRE motion ──────────────────────────────────────────────────────────────────────────
+ * One vocabulary for the splash and the app, so both read as the same object:
+ *   rise   things arrive out of a soft blur, lifting a few pixels (splash steps, every tab block)
+ *   line   hairlines draw open from the centre (splash rule, the Device stats rule)
+ *   sheen  a band of light travels across, like the one drifting through the dithered wordmark
+ *          (hovered rows and tiles, the tab pill, the live temperature)
+ *   chrome the liquid-metal rim wakes on hover and drifts; a press dips and ripples
+ */
+@keyframes gw-rise {
+  from { opacity: 0; transform: translateY(12px); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes gw-line {
+  from { transform: scaleX(0); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes gw-sheen {
+  from { background-position: 160% 0; }
+  to { background-position: -60% 0; }
+}
+@keyframes gw-drift {
+  to { background-position: -200% 50%; }
+}
+@keyframes gw-ripple {
+  from { transform: scale(0.08); opacity: 0.9; }
+  to { transform: scale(1); opacity: 0; }
+}
+
+.gw-rise { animation: gw-rise 0.75s var(--gw-ease) both; animation-delay: var(--d, 0ms); }
+.gw-line {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
+  animation: gw-line 1.1s 0.25s cubic-bezier(0.6, 0, 0.2, 1) both;
+}
+
+/* Tabs: blocks rise in like the splash steps, column by column, then down each column. */
+.gw-stage > * > :not(.gw-col),
+.gw-stage .gw-col > * {
+  animation: gw-rise 0.7s var(--gw-ease) both;
+  animation-delay: calc(var(--c, 0) * 80ms + var(--r, 0) * 55ms + 40ms);
+}
+.gw-stage > * > :nth-child(2) { --c: 1; }
+.gw-stage > * > :nth-child(3) { --c: 2; }
+.gw-stage > * > :nth-child(n + 4) { --c: 3; }
+.gw-col > :nth-child(2) { --r: 1; }
+.gw-col > :nth-child(3) { --r: 2; }
+.gw-col > :nth-child(4) { --r: 3; }
+.gw-col > :nth-child(n + 5) { --r: 4; }
+/* While the splash is up the app waits on its first frame, then rises as the splash dissolves. */
+.gw-hold .gw-stage *,
+.gw-hold .gw-stage *::before { animation-play-state: paused; }
+
+/* A hairline along the top of a block that draws open as the block rises. */
+.gw-rule { position: relative; }
+.gw-rule::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.18) 12%, rgb(255 255 255 / 0.18) 88%, transparent);
+  animation: gw-line 1.1s var(--gw-ease) both;
+  animation-delay: calc(var(--c, 0) * 80ms + 260ms);
+}
+
+/* Hovered rows: the wordmark's light band passes through once. */
+.gw-row { position: relative; }
+.gw-row::after,
+.gw-chrome::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 38%, rgb(255 255 255 / 0.07) 50%, transparent 62%) no-repeat;
+  background-size: 250% 100%;
+  background-position: 160% 0;
+}
+.gw-row:hover::after,
+.gw-chrome:hover:not(:disabled)::after { animation: gw-sheen 1s var(--gw-ease) both; }
+
+/* Chrome rim: hidden until hover (then it drifts, like the buttons), steady when selected. */
+.gw-chrome {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition: transform 0.18s var(--gw-ease), background-color 0.35s var(--gw-ease), color 0.25s;
+}
+.gw-chrome::before,
+.gw-pill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--gw-chrome) 0 50% / 200% 100%;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.35s var(--gw-ease);
+}
+.gw-chrome:hover:not(:disabled)::before,
+.gw-row:hover > .gw-chrome::before { opacity: 0.9; animation: gw-drift 2.4s linear infinite; }
+.gw-chrome:is([aria-checked='true'], [aria-pressed='true'])::before { opacity: 0.75; }
+/* The chrome takes over from a plain border while it shows. */
+.gw-chrome:hover:not(:disabled),
+.gw-row:hover > .gw-chrome { border-color: transparent; }
+.gw-chrome.gw-hover-only:is([aria-checked='true'], [aria-pressed='true']):not(:hover)::before { opacity: 0; }
+/* The active tab already sits in the pill's rim. */
+.gw-chrome[data-state='active']:hover::before { opacity: 0; animation: none; }
+.gw-chrome:active:not(:disabled),
+.gw-press:active:not(:disabled) { transform: scale(0.97); }
+.gw-press { transition: transform 0.18s var(--gw-ease); }
+
+/* The active tab: a chrome-rimmed pill that glides between tabs with a slow band of light in it. */
+.gw-pill {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.09);
+  box-shadow: 0 0 22px -8px rgb(var(--gw-glow) / 0.5);
+  pointer-events: none;
+  transition: transform 0.55s var(--gw-ease), width 0.55s var(--gw-ease);
+}
+.gw-pill::before { opacity: 0.8; animation: gw-drift 7s linear infinite; }
+.gw-pill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(100deg, transparent 40%, rgb(255 255 255 / 0.09) 50%, transparent 60%) no-repeat;
+  background-size: 300% 100%;
+  animation: gw-shine 6s var(--gw-ease) infinite;
+}
+
+/* Live numbers: the same band of light sweeps through the digits every few seconds. */
+.gw-shine { position: relative; }
+.gw-shine::after {
+  content: attr(data-shine);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: transparent;
+  background: linear-gradient(100deg, transparent 42%, rgb(255 255 255 / 0.6) 50%, transparent 58%) no-repeat;
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: gw-shine 7s var(--gw-ease) infinite;
+}
+@keyframes gw-shine {
+  0% { background-position: 150% 0; }
+  30%, 100% { background-position: -50% 0; }
+}
+
+/* Click ripple (added by useRipples), the same one the liquid-metal button makes. */
+.gw-ripple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgb(255 255 255 / 0.4) 0%, transparent 70%);
+  mix-blend-mode: screen;
+  animation: gw-ripple 0.6s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gw-rise,
+  .gw-line,
+  .gw-stage > * > :not(.gw-col),
+  .gw-stage .gw-col > *,
+  .gw-rule::before,
+  .gw-pill::before,
+  .gw-pill::after,
+  .gw-shine::after,
+  .gw-row:hover::after,
+  .gw-chrome:hover::after,
+  .gw-chrome:hover::before {
+    animation-duration: 1ms;
+    animation-delay: 0ms;
+    animation-iteration-count: 1;
+  }
+  .gw-pill { transition: none; }
+}
+
+/* Launch splash: dark mode. Same vocabulary, slower and quieter. */
 @keyframes splash-letter {
   from { opacity: 0; filter: blur(10px); transform: translateY(10px); }
   to { opacity: 1; filter: blur(0); transform: none; }
 }
-@keyframes splash-line {
-  from { transform: scaleX(0); opacity: 0; }
-  to { transform: scaleX(1); opacity: 1; }
-}
 @keyframes splash-rise {
   from { opacity: 0; transform: translateY(24px) scale(0.97); filter: blur(6px) brightness(0.4); }
-  to { opacity: 0.92; transform: none; filter: blur(0) brightness(0.85); }
-}
-@keyframes splash-fade {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
+  to { opacity: 0.95; transform: none; filter: blur(0) brightness(0.9); }
 }
 @keyframes splash-breathe {
   0%, 100% { opacity: 0.35; }
   50% { opacity: 0.7; }
 }
-.splash-letter { display: inline-block; opacity: 0; animation: splash-letter 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards; }
-.splash-line { animation: splash-line 1.1s 0.25s cubic-bezier(0.6, 0, 0.2, 1) both; }
-.splash-device { animation: splash-rise 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-.splash-sub { animation: splash-fade 0.8s 1.3s ease-out both; }
-.splash-cta { animation: splash-fade 0.8s 1.7s ease-out both; }
+.splash-backdrop {
+  /* Near black, lifting a touch at the bottom so the app's dithered horizon glows through faintly. */
+  background:
+    radial-gradient(ellipse 55% 45% at 50% 40%, rgb(var(--gw-glow) / 0.035), transparent 70%),
+    linear-gradient(to bottom, rgb(2 2 3 / 0.94) 0%, rgb(2 2 3 / 0.92) 55%, rgb(2 2 3 / 0.78) 100%);
+}
+.splash-letter { display: inline-block; opacity: 0; animation: splash-letter 0.9s var(--gw-ease) forwards; }
+.splash-device { animation: splash-rise 1.6s var(--gw-ease) both; }
 .splash-glow {
-  background: radial-gradient(ellipse 40% 35% at 50% 42%, rgb(216 180 106 / 0.16), transparent 70%);
+  background: radial-gradient(ellipse 36% 32% at 50% 40%, rgb(var(--gw-glow) / 0.09), transparent 70%);
   animation: splash-breathe 5s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  .splash-letter, .splash-line, .splash-device, .splash-sub, .splash-cta, .splash-glow { animation-duration: 1ms; animation-delay: 0ms; }
+  .splash-letter, .splash-device, .splash-glow { animation-duration: 1ms; animation-delay: 0ms; }
 }
-.splash-panel { animation: splash-fade 0.7s ease-out both; }
-.splash-step { animation: splash-fade 0.6s ease-out both; }
 @keyframes splash-light {
-  0% { filter: brightness(0) drop-shadow(0 0 1px rgb(170 190 230 / 0.55)); }
-  45% { filter: brightness(1.15) drop-shadow(0 0 38px rgb(216 180 106 / 0.75)); }
-  100% { filter: brightness(1) drop-shadow(0 0 22px rgb(216 180 106 / 0.45)); }
+  0% { filter: brightness(0) drop-shadow(0 0 1px rgb(var(--gw-glow) / 0.55)); }
+  45% { filter: brightness(1.12) drop-shadow(0 0 38px rgb(var(--gw-glow) / 0.55)); }
+  100% { filter: brightness(1) drop-shadow(0 0 22px rgb(var(--gw-glow) / 0.3)); }
 }
-.splash-device-lit { animation: splash-light 1.6s ease-out forwards; opacity: 0.95; }
+.splash-device-lit { animation: splash-light 1.6s ease-out forwards; opacity: 1; }
 @keyframes splash-bloom {
   from { opacity: 0; transform: scale(0.6); }
   50% { opacity: 1; }
-  to { opacity: 0.55; transform: scale(1.25); }
+  to { opacity: 0.5; transform: scale(1.25); }
 }
 .splash-bloom {
-  background: radial-gradient(circle at 50% 38%, rgb(216 180 106 / 0.22), transparent 45%);
-  animation: splash-bloom 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  background: radial-gradient(circle at 50% 38%, rgb(var(--gw-glow) / 0.14), transparent 45%);
+  animation: splash-bloom 1.6s var(--gw-ease) forwards;
 }
 
 /* Album art: the two cover colours rolling along a strip, like they roll on the device. */
@@ -199,9 +375,9 @@
 @keyframes album-sweep { from { background-position: 0% 0; } to { background-position: 200% 0; } }
 
 /* Who's that Peak: a dark silhouette with a faint cool rim until a device connects. */
-.splash-silhouette { filter: brightness(0) drop-shadow(0 0 1px rgba(170,190,230,0.55)) drop-shadow(0 0 14px rgba(170,190,230,0.18)); }
+.splash-silhouette { filter: brightness(0) drop-shadow(0 0 1px rgb(var(--gw-glow) / 0.5)) drop-shadow(0 0 14px rgb(var(--gw-glow) / 0.14)); }
 .splash-device.splash-silhouette { animation-name: splash-rise-dark; }
 @keyframes splash-rise-dark {
   from { opacity: 0; transform: translateY(24px) scale(0.97); filter: blur(6px) brightness(0); }
-  to { opacity: 0.92; transform: none; filter: brightness(0) drop-shadow(0 0 1px rgba(170,190,230,0.55)) drop-shadow(0 0 14px rgba(170,190,230,0.18)); }
+  to { opacity: 0.95; transform: none; filter: brightness(0) drop-shadow(0 0 1px rgb(var(--gw-glow) / 0.5)) drop-shadow(0 0 14px rgb(var(--gw-glow) / 0.14)); }
 }
