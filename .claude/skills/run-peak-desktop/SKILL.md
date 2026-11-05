@@ -84,15 +84,19 @@ Output lands in `release/`. Users must run `xattr -cr "greyWIRE.app"` and
 - **No simulator in the app.** `createDriver()` uses `window.__GREYWIRE_TEST_DRIVER__` when set;
   `fake` evaluates `fake-peak.js` to set it, then clicks "Connect your Peak Pro" on the setup screen.
   Keep that file in step with `PuffcoDriver` in `src/services/types.ts`.
-- **A splash opens every launch** (`src/components/shell/Splash.tsx`, sound `src/assets/ui-reveal.mp3`).
-  Phases: intro (2.6s, reveal sound) → setup screen (Bluetooth, notifications, music sync, album
-  colours, "Connect your Peak Pro") → on first telemetry: `src/assets/connected.mp3`, the device lights
-  up for 1.5s, then the splash dissolves while `App.tsx` scales/blurs the main UI in (1.1s).
-  It swallows every key (Space would heat the Peak behind it); Escape skips, Enter connects.
-  `enter` clicks "Skip for now"; `fake` connects through the setup screen, or via the header's Connect after `enter`. Bluetooth shows as
-  unavailable under xvfb, which is expected. While disconnected, the splash and `RigPreview` show only
-  a silhouette (never the last device); connecting reveals the real photo. The splash key handler
-  must stand down once the phase is leaving/gone, or it swallows the Live pad and every shortcut.
+- **The startup intro opens every launch** (`src/intro/`, mounted by `<Intro>` in `App.tsx` into an
+  open shadow root `#greywire-intro` with its own Tailwind build, `intro.css?inline`). First run
+  (`localStorage['greywire.intro']` has no `done`): loading counter → "IGNITE [START] THE PEAK" →
+  click and hold (1.6 s) → the chrome-tile shell around the 3D stage shatters (a violet bloom, never a
+  white flash) → setup steps Bluetooth, Alerts, Music, Covers (each needs Allow or Not now before you
+  can scroll on; ArrowDown/wheel advance) → Ready → Enter. Later launches play the short splash
+  ("Welcome back.") and leave on their own; "[Run setup again]" reruns setup. The stage
+  (`PeakStage.ts`, three.js) shows the real product photo of your colourway, lit through
+  `paintDevice()` from `RigPreview.tsx`. A key guard (`keys.ts`) swallows every key until the intro
+  has gone so Space can't heat the Peak behind it. `enter` in the driver skips setup or waits out the
+  splash. Bluetooth shows as off under xvfb, which is expected.
+- **Offline, `RigPreview` shows your real Peak with its lights off** (the colourway from Settings or
+  the last device); connecting lights it up.
 - To test held keys (Live pad is hold-to-light), `key` presses and releases; instead use
   `eval document.body.dispatchEvent(new KeyboardEvent("keydown",{key:"s",bubbles:true}))`, `wait 200`,
   then read the pad's `aria-pressed`.
@@ -125,14 +129,14 @@ Output lands in `release/`. Users must run `xattr -cr "greyWIRE.app"` and
 
 | Area | Files |
 | --- | --- |
-| Shell, theme, ⌘K palette, shortcuts, bottom tab bar (`TabBar` in `Header.tsx`) | `src/App.tsx`, `src/components/shell/` |
+| Shell, theme, ⌘K palette, shortcuts, bottom tab bar (`TabBar` in `Header.tsx`), Firmware (`FirmwareEntry.tsx`: opens Puffco's own puffco.app updater in a sandboxed window from `electron/firmwareUpdater.ts`, and holds greyWIRE's connection while it's open) | `src/App.tsx`, `src/components/shell/`, `electron/firmwareUpdater.ts` |
 | Tabs (three-column, no-scroll layouts) | `src/components/tabs/*Tab.tsx`; shared `Group`, `Column`, `Row` in `src/components/ui/controls.tsx` |
 | Animated background | `src/engine/ditherGL.ts` (WebGL2 shader), `ditherEngine.ts` (2D fallback, FPS caps), `src/components/background/DitherCanvas.tsx` |
 | Frame budget | `src/lib/ticker.ts` (one shared 30fps rAF; 8fps unfocused; off when hidden). Use `onTick` for any new animation, never your own rAF |
 | Device protocol | `src/services/puffcoService.ts` (BLE, Lorax paths in `src/lib/lorax.ts`, auto-reconnect), `fake-peak.js` in this skill (headless stand-in only) |
 | State | `src/store/` (`usePuffcoStore` live device + `useHeatTheme`, `useSessionPlan` profiles/colours/curves/log, `useLighting`, `useSettings`) |
-| Lights | `src/lighting/lightEngine.ts` (zone compute per source, music styles, drop detector, Live pad, Autopilot, crossfade, sleep timer; 80 ms device frames), `presets.ts`, `palette.ts` (album/photo colours), `nowPlaying.ts` (Spotify/Apple Music via `now-playing` IPC + osascript), `livePad.ts` (A–K keys, Q strobe, T tap tempo). `RigPreview.tsx` draws the product photo (`src/assets/devices/peak-pearl.png` / `peak-onyx.png` / `peak-plasma.png`, picked by `photoFor(colorway)`) with the light zones composited on it. The photos are sarin's product shots with the glass made see-through (it carried the white studio backdrop), so the under-glass light is drawn as a fill clipped to the glass (`glassPath`, following each photo's `rim`); `peak-silhouette.png` is the solid Onyx outline for the disconnected state |
-| Motion and surfaces | One vocabulary for splash and app, in `src/index.css` under "greyWIRE motion": `gw-rise` (blur-up entrance, `--d` delay), `gw-stage` on each tab (blocks rise column by column; `Column` adds `gw-col`), `gw-line`/`gw-rule` (hairlines draw open), `gw-row` (hover sheen), `gw-chrome` (liquid-metal rim on hover/selected, `gw-hover-only` keeps an existing selected style), `gw-pill` (the sliding tab indicator in `TabBar`), `gw-shine` (light band through the temperature, needs `data-shine`), click ripples via `useRipples` in `App.tsx`. `gw-hold` pauses the tab entrance until the splash leaves. Tokens: `--gw-ease`, `--gw-glow` (cool steel, the dark-mode glow), `--gw-chrome` |
+| Lights | `src/lighting/lightEngine.ts` (zone compute per source, music styles, drop detector, Live pad, Autopilot, crossfade, sleep timer; 80 ms device frames), `presets.ts`, `palette.ts` (album/photo colours), `nowPlaying.ts` (Spotify/Apple Music via `now-playing` IPC + osascript), `livePad.ts` (A–K keys, Q strobe, T tap tempo). `RigPreview.tsx` draws the product photo (`src/assets/devices/peak-pearl.png` / `peak-onyx.png` / `peak-plasma.png`, picked by `photoFor(colorway)`) with the light zones composited on it. The photos are sarin's product shots with the glass made see-through (it carried the white studio backdrop), so the under-glass light is drawn as a fill clipped to the glass (`glassPath`, following each photo's `rim`); before a device connects the photo is drawn with every zone off |
+| Motion and surfaces | The intro's language carries into the app (`src/index.css`, "The intro's language in the main UI"; components in `src/components/ui/motion.tsx`): Anton (`font-mega`) for headlines, big numbers and each tab's giant outlined word (`TabWords` in `App.tsx`, slides like the setup steps), mono caps labels (`gw-label`), `CtaButton` (the ink pill with a coloured well, one per screen) and `BracketButton` ("[ Warm swab ]"), `RevealLines` (lines rise out of a mask), `GwSegmented` and the tab bar's sliding ink chip (`useGwIndicator`), `GwNumber` (eased telemetry), the trailing cursor dot that rings over controls (`CursorDot`), and hover ticks (`sfx.uiTick`, silent when greyWIRE's sounds are off). Utilities shared with the intro: `text-chrome`, `text-outline(-soft)`, `chrome-rim`, `halftone`. Older pieces: `gw-rise` (blur-up entrance, `--gw-delay` or `--d` delay), `gw-stage` on each tab (blocks rise column by column; `Column` adds `gw-col`), `gw-line`/`gw-rule` (hairlines draw open), `gw-row` (hover sheen), `gw-chrome` (liquid-metal rim on hover/selected, `gw-hover-only` keeps an existing selected style), `gw-pill` (the sliding tab indicator in `TabBar`), `gw-shine` (light band through the temperature, needs `data-shine`), click ripples via `useRipples` in `App.tsx`. `gw-hold` pauses the tab entrance until the intro leaves. Tokens: `--gw-ease`, `--gw-glow` (cool steel, the dark-mode glow), `--gw-chrome` |
 | Buttons | `Button variant="primary"` renders `src/components/ui/liquid-metal-button.tsx` (WebGL, `@paper-design/shaders` 0.0.82); every other variant uses the `.btn-metal` CSS rim in `src/index.css`. Keep WebGL buttons to a handful per screen |
 | Mac extras | `src/services/extras.ts` (power saver, notifications, profile light scenes, clean reminder, CSV), `desktopSync.ts` (Dock icon), `electron/main.ts` (tray, global shortcuts, powerMonitor IPC) |
 

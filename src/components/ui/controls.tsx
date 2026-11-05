@@ -107,7 +107,7 @@ export function Section({ title, description, children, aside }: { title: string
   return (
     <section className="grid grid-cols-[260px_minmax(0,1fr)] gap-10 border-t border-line py-9">
       <div>
-        <h2 className="font-display text-[15px] font-medium text-ink">{title}</h2>
+        <h2 className="font-mega text-[26px] leading-[0.95] text-ink uppercase">{title}</h2>
         {description && <p className="mt-2 text-[12.5px] leading-relaxed text-ink-dim">{description}</p>}
         {aside}
       </div>
@@ -132,8 +132,8 @@ export function Row({ label, hint, children }: { label: string; hint?: ReactNode
 export function Stat({ label, value, sub, tone = 'text-ink' }: { label: string; value: ReactNode; sub?: ReactNode; tone?: string }) {
   return (
     <div className="min-w-0">
-      <div className="text-[12px] text-ink-dim">{label}</div>
-      <div className={`num mt-1 font-display text-[22px] leading-tight ${tone}`}>{value}</div>
+      <div className="gw-label">{label}</div>
+      <div className={`num mt-1.5 font-mega text-[26px] leading-none ${tone}`}>{value}</div>
       {sub && <div className="mt-1 text-[12px] text-ink-dim">{sub}</div>}
     </div>
   );
@@ -147,7 +147,7 @@ export function Group({ title, action, children, className = '' }: { title: Reac
   return (
     <section className={`min-w-0 ${className}`}>
       <div className="mb-1.5 flex items-center justify-between gap-3">
-        <h2 className="text-[11px] font-medium tracking-[0.14em] text-ink-faint uppercase">{title}</h2>
+        <h2 className="font-mono text-[10.5px] tracking-[0.16em] text-ink-faint uppercase">{title}</h2>
         {action}
       </div>
       {children}

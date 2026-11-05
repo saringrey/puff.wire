@@ -1,12 +1,14 @@
 import { Bluetooth, Droplets, Flame, Sparkles, Square, Zap } from 'lucide-react';
-import { useMemo } from 'react';
-import { BOOST, SWAB, toUnit, usePuffcoStore } from '../../store/usePuffcoStore';
+import { useMemo, useRef, type CSSProperties } from 'react';
+import type { Telemetry } from '../../services/types';
+import { BOOST, toUnit, usePuffcoStore, type LiveSession } from '../../store/usePuffcoStore';
 import { useProfileColor, useSessionPlan } from '../../store/useSessionPlan';
 import { useSettings } from '../../store/useSettings';
 import { RigPreview } from '../lighting/RigPreview';
 import { BatteryHud } from '../telemetry/BatteryHud';
 import { ChamberHealthCard } from '../telemetry/ChamberHealthCard';
 import { Button } from '../ui/controls';
+import { BracketButton, CtaButton, GwNumber, RevealLines, useGwFocusKeeper } from '../ui/motion';
 
 const PHASE_LINE = {
   IDLE: 'Standing by',
@@ -46,9 +48,9 @@ function Usage() {
 
   return (
     <div>
-      <div className="text-[12px] text-ink-dim">Usage</div>
+      <div className="gw-label">Usage</div>
       <div className="mt-1 flex items-baseline gap-2">
-        <span className="num font-display text-[28px] leading-none">{t?.dabs?.toLocaleString() ?? '--'}</span>
+        <span className="num font-mega text-[34px] leading-none">{t?.dabs?.toLocaleString() ?? '--'}</span>
         <span className="text-[12px] text-ink-dim">lifetime dabs</span>
       </div>
       <div className="mt-3 flex h-8 items-end gap-[3px]" aria-label={`${total} sessions in the last 14 days`} role="img">
@@ -71,7 +73,38 @@ function Usage() {
   );
 }
 
-/** Device home: live chamber reading, one-tap actions, battery, chamber and usage. */
+/** Live session progress: heating toward target, then time at temperature. Laid out whenever connected so starting a session never shifts the hero. */
+function SessionProgress({ t, live }: { t: Telemetry; live: boolean }) {
+  const heating = t.phase === 'PREHEAT';
+  let value: number | null = null;
+  if (live && heating && t.targetF && t.tempF != null) value = t.tempF / t.targetF;
+  else if (live && !heating && t.totalTimeS && t.timeRemainingS != null) value = 1 - t.timeRemainingS / t.totalTimeS;
+  const shown = value != null;
+  const v = shown ? Math.max(0, Math.min(1, value!)) : 0;
+  return (
+    <div
+      className={`menu-progress ${heating ? 'menu-progress-heat' : ''}`}
+      data-shown={shown}
+      {...(shown
+        ? { role: 'progressbar', 'aria-label': heating ? 'Heating progress' : 'Session progress', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(v * 100) }
+        : { 'aria-hidden': true })}
+    >
+      <span style={{ transform: `scaleX(${v})` }} />
+    </div>
+  );
+}
+
+function describe(t: Telemetry | null, live: boolean, session: LiveSession | null, profile: { name: string; tempF: number; durationS: number } | null, deg: (f: number) => string): string {
+  if (!t) return 'Wake your Peak Pro with one press of its button. Connect to bring your sessions and lights together.';
+  if (live && session && t.targetF !== null) return `${session.name}, heading for ${deg(t.targetF)}.`;
+  if (profile) return `${profile.name}. ${deg(profile.tempF)} for ${profile.durationS} seconds.`;
+  return 'Your Peak Pro is ready.';
+}
+
+/**
+ * Device home. It picks up where the startup intro leaves off: the same giant type, the ink pill and
+ * bracketed buttons, your Peak's real photo, and "Ready when you are" until it connects.
+ */
 export function DeviceTab() {
   const t = usePuffcoStore((s) => s.telemetry);
   const connection = usePuffcoStore((s) => s.connection);
@@ -79,83 +112,110 @@ export function DeviceTab() {
   const busy = usePuffcoStore((s) => s.busy);
   const unit = useSettings((s) => s.unit);
   const favorite = useSessionPlan((s) => s.favoriteSlot);
+  const actionsRef = useRef<HTMLDivElement>(null);
   const store = usePuffcoStore.getState();
 
-  const profile = t ? (t.profiles[favorite] ?? t.profiles[t.activeSlot]) : null;
-  const favColor = useProfileColor(profile?.slot ?? null);
-  const reading = t?.tempF != null ? Math.round(toUnit(t.tempF, unit)) : null;
-  const live = !!session && t?.phase !== 'IDLE';
-  const heatTone = connection === 'HEATING' || connection === 'READY' ? 'text-accent' : 'text-ink';
+  const profile = t ? (t.profiles[favorite] ?? t.profiles[t.activeSlot] ?? null) : null;
+  const color = useProfileColor(profile?.slot ?? null);
+  const live = !!session && !!t && t.phase !== 'IDLE';
+  const pending = connection === 'SCANNING' || connection === 'CONNECTING';
+  const temp = t?.tempF != null ? toUnit(t.tempF, unit) : null;
   const deg = (f: number) => `${Math.round(toUnit(f, unit))}°${unit}`;
+  const mode = t ? (live ? 'live' : 'ready') : 'offline';
+  const eyebrow = t ? (session?.kind === 'swab' ? 'Warming for a swab' : PHASE_LINE[t.phase]) : pending ? 'Finding your Peak Pro' : 'Peak Pro control';
+  const boostDeg = unit === 'F' ? BOOST.tempF : Math.round((BOOST.tempF * 5) / 9);
+  useGwFocusKeeper(actionsRef, mode);
 
   return (
-    <div className="mx-auto grid h-full max-w-[1320px] grid-cols-[minmax(0,1fr)_minmax(320px,420px)] grid-rows-[minmax(0,1fr)_auto] gap-x-10 px-10 pt-2 pb-6">
-      <div className="gw-col flex min-h-0 flex-col justify-center">
-        <p className="text-[13px] text-ink-dim">
-          {t ? (session?.kind === 'swab' ? 'Warming for a swab' : PHASE_LINE[t.phase]) : connection === 'DISCONNECTED' ? 'Not connected' : 'Connecting'}
-        </p>
-        <div className="mt-1 flex items-start">
-          <span data-shine={reading ?? '00'} className={`gw-shine num font-display text-[clamp(84px,11vw,132px)] leading-[0.9] font-medium tracking-[-0.04em] transition-colors duration-700 ${heatTone}`}>{reading ?? '00'}</span>
-          <span className="mt-3 ml-2 font-display text-[24px] text-ink-dim">°{unit}</span>
-        </div>
-        <p className="mt-4 max-w-[46ch] text-[14px] leading-relaxed text-ink-dim">
-          {!t
-            ? 'Wake your Peak Pro (press the button once) and connect over Bluetooth.'
-            : live && t.targetF !== null
-              ? `${session!.name}, heading for ${deg(t.targetF)}.`
-              : profile
-                ? `${profile.name} is ready at ${deg(profile.tempF)} for ${profile.durationS} seconds.`
-                : ''}
-        </p>
-
-        <div className="mt-6 flex flex-wrap gap-3">
-          {!t ? (
-            <Button variant="primary" size="lg" icon={<Bluetooth size={16} />} onClick={() => void store.connect()} disabled={connection !== 'DISCONNECTED'}>
-              Connect your Peak Pro
-            </Button>
-          ) : live ? (
-            <>
-              <Button variant="primary" size="lg" icon={<Square size={14} fill="currentColor" />} onClick={() => void store.stopSession()} disabled={busy}>
-                Stop
-              </Button>
-              {session?.kind !== 'swab' && (
-                <Button size="lg" icon={<Zap size={16} />} onClick={() => void store.boost()} disabled={busy || t.phase === 'FADE'}>
-                  Boost +{unit === 'F' ? BOOST.tempF : Math.round((BOOST.tempF * 5) / 9)}° +{BOOST.durationS}s
-                </Button>
-              )}
-            </>
-          ) : (
-            <>
-              <Button
-                variant="primary"
-                size="lg"
-                icon={<Flame size={16} />}
-                onClick={() => profile && void store.runProfile(profile.slot)}
-                disabled={busy || !profile}
-                style={favColor ? { background: favColor, boxShadow: `0 0 32px -6px ${favColor}` } : undefined}
-              >
-                Heat {profile?.name}
-              </Button>
-              <Button size="lg" icon={<Droplets size={16} />} onClick={() => void store.warmSwab()} disabled={busy}>
-                Warm swab
-              </Button>
-            </>
-          )}
-        </div>
-        {t && !live && (
-          <p className="mt-3 text-[11.5px] text-ink-faint">
-            Warm swab holds {deg(SWAB.tempF)} for {SWAB.durationS}s. Space heats, B boosts, W swabs, ⌘K for everything.
+    <div className={`main-menu ${t ? 'main-menu-connected' : 'main-menu-offline'}`}>
+      <section className="menu-hero" aria-label="Device overview">
+        <div className="menu-hero-copy">
+          <p key={eyebrow} className="menu-eyebrow gw-swap">
+            [{eyebrow}]
           </p>
+          <div key={t ? 't' : 'w'}>
+            {t ? (
+              <h1 className={`menu-temperature num gw-rise ${live ? 'menu-temperature-active' : ''}`}>
+                <GwNumber key={unit} value={temp} />
+                <span>°{unit}</span>
+              </h1>
+            ) : (
+              <h1 className="menu-welcome">
+                <RevealLines lines={['Ready when', 'you are']} />
+              </h1>
+            )}
+          </div>
+          {t && <SessionProgress t={t} live={live} />}
+          <p key={mode} className="menu-description gw-rise" style={{ '--gw-delay': '120ms' } as CSSProperties}>
+            {describe(t, live, session, profile, deg)}
+          </p>
+          <div ref={actionsRef} key={`a-${mode}`} className="menu-actions gw-rise" style={{ '--gw-delay': '180ms' } as CSSProperties}>
+            {t ? (
+              live ? (
+                <>
+                  <CtaButton icon={<Square size={12} fill="currentColor" />} onClick={() => void store.stopSession()} disabled={busy} busy={busy}>
+                    Stop session
+                  </CtaButton>
+                  {session?.kind !== 'swab' && (
+                    <BracketButton onClick={() => void store.boost()} disabled={busy || t.phase === 'FADE' || !!session?.curve}>
+                      <Zap size={13} aria-hidden /> Boost +{boostDeg}° +{BOOST.durationS}s
+                    </BracketButton>
+                  )}
+                </>
+              ) : (
+                <>
+                  <CtaButton color={color} icon={<Flame size={14} />} onClick={() => profile && void store.runProfile(profile.slot)} disabled={busy || !profile} busy={busy}>
+                    Heat {profile?.name ?? 'profile'}
+                  </CtaButton>
+                  <BracketButton onClick={() => void store.warmSwab()} disabled={busy}>
+                    <Droplets size={13} aria-hidden /> Warm swab
+                  </BracketButton>
+                </>
+              )
+            ) : (
+              <CtaButton icon={<Bluetooth size={14} />} onClick={() => void store.connect()} disabled={pending} busy={pending}>
+                {pending ? 'Connecting' : 'Connect your Peak Pro'}
+              </CtaButton>
+            )}
+          </div>
+          <p key={`h-${mode}`} className="menu-hint gw-swap">
+            {t ? (live ? 'Space stops. B boosts.' : 'Space heats. W warms a swab. ⌘K for everything.') : 'Bluetooth. No cable needed.'}
+          </p>
+        </div>
+        <div className={`menu-rig-stage ${live ? 'menu-rig-stage-live' : ''} ${pending ? 'menu-rig-stage-pending' : ''}`}>
+          <RigPreview className="menu-rig" />
+          <span className="menu-rig-caption">[{t?.deviceName ?? 'Peak Pro'}]</span>
+        </div>
+      </section>
+      <section key={t ? 'on' : 'off'} className="menu-metrics gw-stagger" aria-label="Device details">
+        {t ? (
+          <>
+            <BatteryHud />
+            <ChamberHealthCard />
+            <Usage />
+          </>
+        ) : (
+          <>
+            <div className="menu-offline-metric">
+              <span className="gw-label">Battery</span>
+              <strong>
+                --<small>%</small>
+              </strong>
+              <p>Charge level appears when connected.</p>
+            </div>
+            <div className="menu-offline-metric">
+              <span className="gw-label">Chamber</span>
+              <strong>--</strong>
+              <p>Your chamber is detected automatically.</p>
+            </div>
+            <div className="menu-offline-metric">
+              <span className="gw-label">Usage</span>
+              <strong>--</strong>
+              <p>Device stats appear when connected.</p>
+            </div>
+          </>
         )}
-      </div>
-
-      <RigPreview className="row-span-1 min-h-0" />
-
-      <div className="gw-rule col-span-2 grid grid-cols-3 divide-x divide-line pt-5 [&>*]:px-7 [&>*:first-child]:pl-0 [&>*:last-child]:pr-0">
-        <BatteryHud />
-        <ChamberHealthCard />
-        <Usage />
-      </div>
+      </section>
     </div>
   );
 }

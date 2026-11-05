@@ -158,7 +158,7 @@ export function ChamberDial({ tempF, targetF, phase, connection, unit, timeRemai
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
         <span className="text-[12px] text-ink-dim">{label}</span>
         <div className="flex items-start">
-          <span className={`num font-display text-[72px] leading-none font-medium tracking-tight ${heating ? 'text-heat' : atTemp ? 'text-accent' : 'text-ink'}`}>
+          <span className={`num font-mega text-[84px] leading-none ${heating ? 'text-heat' : atTemp ? 'text-accent' : 'text-ink'}`}>
             {reading}
           </span>
           <span className="num mt-3 ml-1 text-[20px] text-ink-dim">°{unit}</span>

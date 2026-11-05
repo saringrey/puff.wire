@@ -3,7 +3,7 @@
 // Run under xvfb + tmux (see SKILL.md). Screenshots land in $SHOTS (default /tmp/peak-shots).
 //
 //   launch [web]        start Electron (or "web": Chromium against `vite preview` on :4173)
-//   enter               skip the startup screen (Skip for now)
+//   enter               get past the startup intro ([Skip setup] on a first run, else wait out the splash)
 //   fake                connect to a stand-in Peak (fake-peak.js; the app has no simulator)
 //   tab <name>          Device | Session | Lighting Studio | Settings
 //   click <text>        click the button/tab/radio named <text> (exact match first, then partial)
@@ -54,18 +54,19 @@ const cmds = {
     log('launched', mode || 'electron', await win.title(), JSON.stringify(win.viewportSize()));
   },
   async enter() {
-    await win.getByRole('button', { name: 'Skip for now', exact: true }).first().click();
-    await win.waitForTimeout(1300);
-    log('splash closed');
+    // The intro lives in an open shadow root (#greywire-intro); Playwright's locators reach into it.
+    const skip = win.getByRole('button', { name: '[Skip setup]', exact: true });
+    if (await skip.count()) await skip.first().click();
+    await win.waitForFunction(() => !document.querySelector('#greywire-intro'), null, { timeout: 30000 });
+    await win.waitForTimeout(600);
+    log('intro closed');
   },
   async fake() {
     // No simulator ships in the app; hand createDriver() a stand-in, then connect as a user would.
     await win.evaluate(fs.readFileSync(path.join(__dirname, 'fake-peak.js'), 'utf8'));
-    // The startup screen offers Connect after the intro; connecting there plays the connect sound
-    // and dissolves into the app (~2.6 s).
-    // After `enter` (splash skipped) the header's Connect button does the same.
-    const splashBtn = win.getByRole('button', { name: 'Connect your Peak Pro' });
-    if (await splashBtn.count()) await splashBtn.first().click({ timeout: 8000 });
+    // Run after `enter`. The Device tab's "Connect your Peak Pro", or the header's Connect.
+    const deviceBtn = win.getByRole('button', { name: 'Connect your Peak Pro' });
+    if (await deviceBtn.count()) await deviceBtn.first().click({ timeout: 8000 });
     else await win.locator('header').getByRole('button', { name: /^connect/i }).first().click({ timeout: 8000 });
     await win.waitForTimeout(3000);
     log('serial', await win.evaluate(() => document.querySelector('header')?.innerText.split('\n').slice(0, 3).join(' | ')));
