@@ -16,5 +16,11 @@ describe('model code → colourway', () => {
     expect(modelFromCode(72)!.colorway).toBe('pearl');
     expect(modelFromCode(999)).toEqual({ name: 'Peak Pro', colorway: 'onyx' });
     expect(detectColorway(modelFromCode(17)!.name)).toBe('flourish');
+    expect(modelFromCode(12)!.colorway).toBe('pearl');
+  });
+
+  it('spots the Plasma edition by name', () => {
+    expect(detectColorway('Plasma Peak Pro')).toBe('plasma');
+    expect(detectColorway('Peak Pro', 'PLASMA 3DXL')).toBe('plasma');
   });
 });
