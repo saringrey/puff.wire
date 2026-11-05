@@ -27,6 +27,9 @@ interface DesktopBridge {
   onPowerChange(cb: (onBattery: boolean) => void): () => void;
   focusWindow(): Promise<void>;
   nowPlaying?(): Promise<NowPlaying | null>;
+  openFirmwareUpdater?(): Promise<{ open: boolean }>;
+  firmwareUpdaterState?(): Promise<{ open: boolean }>;
+  onFirmwareUpdaterState?(cb: (s: { open: boolean }) => void): () => void;
 }
 
 /** What Spotify or Apple Music is playing (macOS only). */
@@ -55,6 +58,14 @@ export const desktop = {
   onBattery: async () => bridge?.onBattery() ?? false,
   onPowerChange: (cb: (onBattery: boolean) => void) => bridge?.onPowerChange(cb) ?? (() => undefined),
   focusWindow: () => (bridge ? void bridge.focusWindow() : window.focus()),
+  /** Puffco's official updater (puffco.app) in its own sandboxed window. Desktop app only. */
+  canUpdateFirmware: !!bridge?.openFirmwareUpdater,
+  openFirmwareUpdater: async () => {
+    if (!bridge?.openFirmwareUpdater) throw new Error('Only available in the desktop app.');
+    return bridge.openFirmwareUpdater();
+  },
+  firmwareUpdaterState: async () => (await bridge?.firmwareUpdaterState?.()) ?? { open: false },
+  onFirmwareUpdaterState: (cb: (s: { open: boolean }) => void) => bridge?.onFirmwareUpdaterState?.(cb) ?? (() => undefined),
   postWebhook: async (url: string, body: unknown) =>
     bridge?.postWebhook(url, body) ?? { ok: false, status: 0, error: 'Only available in the desktop app.' },
 };

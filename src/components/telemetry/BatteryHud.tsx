@@ -23,9 +23,9 @@ export function BatteryHud() {
 
   return (
     <div>
-      <div className="text-[12px] text-ink-dim">Battery</div>
-      <div className="mt-1 flex items-baseline gap-2">
-        <span className="num font-display text-[28px] leading-none">{pct ?? '--'}</span>
+      <div className="gw-label">Battery</div>
+      <div className="mt-1.5 flex items-baseline gap-2">
+        <span className="num font-mega text-[34px] leading-none">{pct ?? '--'}</span>
         <span className="text-ink-dim">%</span>
         {t?.charging && <BatteryCharging size={16} className="ml-1 text-ok" aria-label="Charging" />}
       </div>

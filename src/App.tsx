@@ -1,17 +1,19 @@
 import * as Tabs from '@radix-ui/react-tabs';
 import * as Tooltip from '@radix-ui/react-tooltip';
 import { CheckCircle2, TriangleAlert, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { DitherCanvas } from './components/background/DitherCanvas';
 import { DitherField } from './components/background/DitherField';
 import { usePowerSaver } from './services/extras';
 import { CommandPalette } from './components/shell/CommandPalette';
-import { Splash } from './components/shell/Splash';
-import { Header, TabBar, type TabId } from './components/shell/Header';
+import { CursorDot } from './components/shell/CursorDot';
+import { Header, TabBar, TABS, type TabId } from './components/shell/Header';
 import { DeviceTab } from './components/tabs/DeviceTab';
 import { LightingTab } from './components/tabs/LightingTab';
 import { SessionTab } from './components/tabs/SessionTab';
 import { SettingsTab } from './components/tabs/SettingsTab';
+import { Intro } from './intro/Intro';
+import { sfx } from './intro/sfx';
 import { startLightEngine } from './lighting/lightEngine';
 import { startNowPlaying } from './lighting/nowPlaying';
 import { startLivePad } from './lighting/livePad';
@@ -49,6 +51,27 @@ function useRipples(): void {
     window.addEventListener('pointerdown', onDown, true);
     return () => window.removeEventListener('pointerdown', onDown, true);
   }, []);
+}
+
+/**
+ * The intro's giant word for each section, outlined, behind the content. Switching tabs slides the
+ * words sideways exactly as the setup's steps do.
+ */
+function TabWords({ tab }: { tab: TabId }) {
+  const at = TABS.findIndex((t) => t.id === tab);
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+      {TABS.map((t, i) => (
+        <span
+          key={t.id}
+          className="gw-word text-outline-soft font-mega"
+          style={{ fontSize: `min(24vw, ${172 / t.word.length}vw)`, transform: `translate3d(${(i - at) * 22}vw, -50%, 0)`, opacity: i === at ? 1 : 0 }}
+        >
+          {t.word}
+        </span>
+      ))}
+    </div>
+  );
 }
 
 /** Error and notice toasts, bottom centre. */
@@ -105,9 +128,21 @@ function usePalette(): string | null {
 export function App() {
   const [tab, setTab] = useState<TabId>('device');
   const [splash, setSplash] = useState(true);
+  const revealApp = useCallback(() => setSplash(false), []);
   const heat = usePalette();
   const saver = usePowerSaver((st) => st.active);
   useRipples();
+
+  // The intro's sounds (hover ticks) need one user gesture before the browser lets audio play.
+  useEffect(() => {
+    const unlock = () => sfx.unlock();
+    window.addEventListener('pointerdown', unlock, { once: true, capture: true });
+    window.addEventListener('keydown', unlock, { once: true, capture: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlock, { capture: true });
+      window.removeEventListener('keydown', unlock, { capture: true });
+    };
+  }, []);
 
   useEffect(() => {
     const stops = [startLightEngine(), startNowPlaying(), startLivePad(), startSoundManager(), startDesktopSync(), startExtras()];
@@ -146,6 +181,7 @@ export function App() {
         className={`relative z-10 flex h-full flex-col transition-[opacity,transform,filter] duration-[1100ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] ${splash ? 'gw-hold scale-[0.97] opacity-0 blur-sm' : 'opacity-100'}`}
         aria-hidden={splash || undefined}
       >
+        <TabWords tab={tab} />
         <Header />
         <main className="min-h-0 flex-1 overflow-hidden">
           {(['device', 'session', 'lighting', 'settings'] as const).map((id) => (
@@ -154,11 +190,12 @@ export function App() {
             </Tabs.Content>
           ))}
         </main>
-        <TabBar tab={tab} />
+        <TabBar />
       </Tabs.Root>
       <CommandPalette setTab={setTab} />
       <Toasts />
-      <Splash onLeave={() => setSplash(false)} />
+      <CursorDot />
+      <Intro onLeave={revealApp} />
     </Tooltip.Provider>
   );
 }

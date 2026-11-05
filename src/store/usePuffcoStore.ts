@@ -24,7 +24,7 @@ export interface HistoryPoint {
 /** What is running on the device right now, from the app's point of view. */
 export type SessionKind = 'profile' | 'curve' | 'swab';
 
-interface LiveSession {
+export interface LiveSession {
   kind: SessionKind;
   name: string;
   /** Device profile slot being run; drives the heat theme and lighting scene. */
