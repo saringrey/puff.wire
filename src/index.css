@@ -1,0 +1,207 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-void: #04060b;
+  --color-ink: #eef1f7;
+  --color-ink-dim: #9aa3b5;
+  --color-ink-faint: #5e6678;
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-line-strong: rgb(255 255 255 / 0.16);
+  /* Accent is driven at runtime by the theme and profile morphing (see themeEngine). */
+  --color-accent: #d8b46a;
+  --color-heat: #f59e0b;
+  --color-ember: #ef5a3c;
+  --color-ice: #a9c1ff;
+  --color-ok: #5fd3a0;
+
+  --font-display: 'Unbounded', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+:root {
+  --card-bg: rgba(14, 16, 22, 0.65);
+  --card-border: rgba(255, 255, 255, 0.08);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--color-void);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+    user-select: none;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  button {
+    cursor: default;
+  }
+  input,
+  select,
+  textarea {
+    user-select: text;
+  }
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgb(255 255 255 / 0.12);
+    border-radius: 4px;
+  }
+}
+
+@utility glass {
+  /* No backdrop-filter: blurring an animated canvas re-blurs every frame and was the biggest GPU cost. */
+  background: linear-gradient(var(--card-bg), var(--card-bg)), rgb(8 9 12 / 0.5);
+  border: 1px solid var(--card-border);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1);
+}
+
+@utility drag {
+  -webkit-app-region: drag;
+}
+
+@utility no-drag {
+  -webkit-app-region: no-drag;
+}
+
+@utility num {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes rim-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.rim-pulse {
+  animation: rim-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes tab-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.tab-in {
+  animation: tab-in 260ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rim-pulse,
+  .tab-in {
+    animation: none;
+  }
+}
+
+/*
+ * Liquid-metal rim for ordinary buttons: the look of the shader-driven LiquidMetalButton in plain
+ * CSS (a chrome gradient border around a black halftone pill), so dozens of buttons cost no WebGL.
+ * The chrome drifts on hover.
+ */
+@keyframes metal-drift {
+  0% { background-position: 0 0, 0 0, 0% 50%; }
+  100% { background-position: 0 0, 0 0, 200% 50%; }
+}
+.btn-metal {
+  border: 1.5px solid transparent;
+  background:
+    radial-gradient(rgb(255 255 255 / 0.07) 0.8px, transparent 1.1px) 0 0 / 4px 4px padding-box,
+    linear-gradient(180deg, #1c1c1e 0%, #050505 100%) padding-box,
+    linear-gradient(115deg, #5a5a5e 0%, #1a1a1c 18%, #e9e9ee 34%, #3a3a3e 50%, #9a9aa2 66%, #1c1c1e 82%, #6a6a70 100%) border-box;
+  background-size: 4px 4px, 100% 100%, 200% 100%;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35), 0 6px 12px -6px rgb(0 0 0 / 0.6);
+  color: #e6e6e9;
+}
+.btn-metal:hover:not(:disabled) {
+  animation: metal-drift 2.4s linear infinite;
+  color: #fff;
+}
+.btn-metal:active:not(:disabled) {
+  transform: translateY(1px) scale(0.98);
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.4), 0 0 0 1px rgb(0 0 0 / 0.5);
+}
+
+/* Launch splash: slow, quiet reveal. */
+@keyframes splash-letter {
+  from { opacity: 0; filter: blur(10px); transform: translateY(10px); }
+  to { opacity: 1; filter: blur(0); transform: none; }
+}
+@keyframes splash-line {
+  from { transform: scaleX(0); opacity: 0; }
+  to { transform: scaleX(1); opacity: 1; }
+}
+@keyframes splash-rise {
+  from { opacity: 0; transform: translateY(24px) scale(0.97); filter: blur(6px) brightness(0.4); }
+  to { opacity: 0.92; transform: none; filter: blur(0) brightness(0.85); }
+}
+@keyframes splash-fade {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes splash-breathe {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.7; }
+}
+.splash-letter { display: inline-block; opacity: 0; animation: splash-letter 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards; }
+.splash-line { animation: splash-line 1.1s 0.25s cubic-bezier(0.6, 0, 0.2, 1) both; }
+.splash-device { animation: splash-rise 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.splash-sub { animation: splash-fade 0.8s 1.3s ease-out both; }
+.splash-cta { animation: splash-fade 0.8s 1.7s ease-out both; }
+.splash-glow {
+  background: radial-gradient(ellipse 40% 35% at 50% 42%, rgb(216 180 106 / 0.16), transparent 70%);
+  animation: splash-breathe 5s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .splash-letter, .splash-line, .splash-device, .splash-sub, .splash-cta, .splash-glow { animation-duration: 1ms; animation-delay: 0ms; }
+}
+.splash-panel { animation: splash-fade 0.7s ease-out both; }
+.splash-step { animation: splash-fade 0.6s ease-out both; }
+@keyframes splash-light {
+  0% { filter: brightness(0) drop-shadow(0 0 1px rgb(170 190 230 / 0.55)); }
+  45% { filter: brightness(1.15) drop-shadow(0 0 38px rgb(216 180 106 / 0.75)); }
+  100% { filter: brightness(1) drop-shadow(0 0 22px rgb(216 180 106 / 0.45)); }
+}
+.splash-device-lit { animation: splash-light 1.6s ease-out forwards; opacity: 0.95; }
+@keyframes splash-bloom {
+  from { opacity: 0; transform: scale(0.6); }
+  50% { opacity: 1; }
+  to { opacity: 0.55; transform: scale(1.25); }
+}
+.splash-bloom {
+  background: radial-gradient(circle at 50% 38%, rgb(216 180 106 / 0.22), transparent 45%);
+  animation: splash-bloom 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+
+/* Album art: the two cover colours rolling along a strip, like they roll on the device. */
+.album-sweep { background-size: 200% 100%; animation: album-sweep 6s linear infinite; }
+@keyframes album-sweep { from { background-position: 0% 0; } to { background-position: 200% 0; } }
+
+/* Who's that Peak: a dark silhouette with a faint cool rim until a device connects. */
+.splash-silhouette { filter: brightness(0) drop-shadow(0 0 1px rgba(170,190,230,0.55)) drop-shadow(0 0 14px rgba(170,190,230,0.18)); }
+.splash-device.splash-silhouette { animation-name: splash-rise-dark; }
+@keyframes splash-rise-dark {
+  from { opacity: 0; transform: translateY(24px) scale(0.97); filter: blur(6px) brightness(0); }
+  to { opacity: 0.92; transform: none; filter: brightness(0) drop-shadow(0 0 1px rgba(170,190,230,0.55)) drop-shadow(0 0 14px rgba(170,190,230,0.18)); }
+}

@@ -1,0 +1,82 @@
+{
+  "name": "greywire",
+  "productName": "greyWIRE",
+  "version": "1.0.0",
+  "description": "macOS desktop controller for the Puffco Peak Pro over Bluetooth LE",
+  "private": true,
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "dev": "concurrently -k -n vite,electron \"vite\" \"npm:dev:electron\"",
+    "dev:electron": "wait-on tcp:127.0.0.1:5173 && tsc -p electron/tsconfig.json && cross-env VITE_DEV_SERVER_URL=http://127.0.0.1:5173 electron .",
+    "dev:web": "vite",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p electron/tsconfig.json",
+    "test": "vitest run",
+    "build": "tsc --noEmit -p tsconfig.json && vite build && tsc -p electron/tsconfig.json",
+    "dist:mac": "npm run build && electron-builder --mac --publish never"
+  },
+  "build": {
+    "appId": "dev.greywire.app",
+    "productName": "greyWIRE",
+    "files": [
+      "dist/**",
+      "dist-electron/**",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "mac": {
+      "category": "public.app-category.utilities",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "extendInfo": {
+        "NSBluetoothAlwaysUsageDescription": "greyWIRE uses Bluetooth to connect to your Puffco Peak Pro.",
+        "NSBluetoothPeripheralUsageDescription": "greyWIRE uses Bluetooth to connect to your Puffco Peak Pro.",
+        "NSAudioCaptureUsageDescription": "greyWIRE listens to what your Mac is playing so the Peak Pro lights can react to music.",
+        "NSAppleEventsUsageDescription": "greyWIRE asks Spotify or Apple Music what is playing so the lights can take the album colours.",
+        "NSMicrophoneUsageDescription": "greyWIRE can use a microphone or audio input so the Peak Pro lights can react to sound."
+      }
+    }
+  },
+  "dependencies": {
+    "@fontsource-variable/hanken-grotesk": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/unbounded": "^5.3.0",
+    "@paper-design/shaders": "^0.0.82",
+    "@radix-ui/react-slider": "^1.6.1",
+    "@radix-ui/react-tabs": "^1.2.1",
+    "@radix-ui/react-tooltip": "^1.4.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.66.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tailwind-merge": "^3.7.0",
+    "ws": "^8.22.1",
+    "zustand": "^5.0.16"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/node": "^26.6.6",
+    "@types/react": "^18.3.31",
+    "@types/react-dom": "^18.3.7",
+    "@types/web-bluetooth": "^0.0.22",
+    "@types/ws": "^8.18.2",
+    "@vitejs/plugin-react": "^5.2.0",
+    "concurrently": "^10.0.6",
+    "cross-env": "^10.1.0",
+    "electron": "^45.2.1",
+    "electron-builder": "^26.18.0",
+    "tailwindcss": "^4.3.3",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.7",
+    "vitest": "^3.2.7",
+    "wait-on": "^9.5.1"
+  }
+}
