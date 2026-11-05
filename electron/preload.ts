@@ -24,4 +24,7 @@ contextBridge.exposeInMainWorld('desktop', {
   onPowerChange: (cb: (onBattery: boolean) => void) => listen('power', cb),
   focusWindow: () => ipcRenderer.invoke('focus-window'),
   nowPlaying: () => ipcRenderer.invoke('now-playing'),
+  openFirmwareUpdater: () => ipcRenderer.invoke('firmware-updater-open'),
+  firmwareUpdaterState: () => ipcRenderer.invoke('firmware-updater-state'),
+  onFirmwareUpdaterState: (cb: (s: { open: boolean }) => void) => listen('firmware-updater-state', cb),
 });

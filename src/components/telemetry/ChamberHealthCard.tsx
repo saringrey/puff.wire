@@ -29,8 +29,8 @@ export function ChamberHealthCard() {
 
   return (
     <div>
-      <div className="text-[12px] text-ink-dim">Chamber</div>
-      <div className="mt-1 font-display text-[20px] leading-tight">{chamber ? TYPE[chamber] : '--'}</div>
+      <div className="gw-label">Chamber</div>
+      <div className="mt-1.5 font-mega text-[30px] leading-none uppercase">{chamber ? TYPE[chamber] : '--'}</div>
       {ohm !== null && st ? (
         <>
           <div className="mt-3 flex items-baseline justify-between text-[12.5px]">
