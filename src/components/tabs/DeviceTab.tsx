@@ -90,12 +90,12 @@ export function DeviceTab() {
 
   return (
     <div className="mx-auto grid h-full max-w-[1320px] grid-cols-[minmax(0,1fr)_minmax(320px,420px)] grid-rows-[minmax(0,1fr)_auto] gap-x-10 px-10 pt-2 pb-6">
-      <div className="flex min-h-0 flex-col justify-center">
+      <div className="gw-col flex min-h-0 flex-col justify-center">
         <p className="text-[13px] text-ink-dim">
           {t ? (session?.kind === 'swab' ? 'Warming for a swab' : PHASE_LINE[t.phase]) : connection === 'DISCONNECTED' ? 'Not connected' : 'Connecting'}
         </p>
         <div className="mt-1 flex items-start">
-          <span className={`num font-display text-[clamp(84px,11vw,132px)] leading-[0.9] font-medium tracking-[-0.04em] transition-colors duration-700 ${heatTone}`}>{reading ?? '00'}</span>
+          <span data-shine={reading ?? '00'} className={`gw-shine num font-display text-[clamp(84px,11vw,132px)] leading-[0.9] font-medium tracking-[-0.04em] transition-colors duration-700 ${heatTone}`}>{reading ?? '00'}</span>
           <span className="mt-3 ml-2 font-display text-[24px] text-ink-dim">°{unit}</span>
         </div>
         <p className="mt-4 max-w-[46ch] text-[14px] leading-relaxed text-ink-dim">
@@ -151,7 +151,7 @@ export function DeviceTab() {
 
       <RigPreview className="row-span-1 min-h-0" />
 
-      <div className="col-span-2 grid grid-cols-3 divide-x divide-line border-t border-line pt-5 [&>*]:px-7 [&>*:first-child]:pl-0 [&>*:last-child]:pr-0">
+      <div className="gw-rule col-span-2 grid grid-cols-3 divide-x divide-line pt-5 [&>*]:px-7 [&>*:first-child]:pl-0 [&>*:last-child]:pr-0">
         <BatteryHud />
         <ChamberHealthCard />
         <Usage />

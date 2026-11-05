@@ -32,7 +32,7 @@ export function PresetGallery() {
               useLightRuntime.getState().set({ preview: null });
             }}
             aria-pressed={on}
-            className={`no-drag flex items-center gap-3 rounded-xl px-2.5 py-2 text-left transition ${on ? 'bg-white/[0.09]' : 'hover:bg-white/[0.045]'}`}
+            className={`gw-chrome no-drag flex items-center gap-3 rounded-xl px-2.5 py-2 text-left ${on ? 'bg-white/[0.09]' : 'hover:bg-white/[0.045]'}`}
           >
             <span
               className={`h-8 w-8 shrink-0 rounded-full ${on ? 'ring-2 ring-accent ring-offset-2 ring-offset-black' : ''}`}

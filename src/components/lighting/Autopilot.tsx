@@ -33,7 +33,7 @@ export function Autopilot() {
               type="button"
               aria-pressed={on}
               onClick={() => toggle(p.id)}
-              className={`no-drag flex items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-[12px] transition ${
+              className={`gw-chrome gw-hover-only no-drag flex items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-[12px] ${
                 p.id === current ? 'border-accent/70 bg-accent/10 text-ink' : on ? 'border-line-strong text-ink' : 'border-line text-ink-faint hover:text-ink-dim'
               }`}
             >
