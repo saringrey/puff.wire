@@ -20,10 +20,14 @@ const HOTKEYS = {
 } as const;
 type HotkeyAction = keyof typeof HOTKEYS;
 
-// Renamed from "Peak Desktop": keep using its data folder so saved settings and presets carry over.
-{
-  const old = path.join(app.getPath('appData'), 'Peak Desktop');
-  if (fs.existsSync(old)) app.setPath('userData', old);
+// Renamed from "Peak Desktop", then "greyWIRE": keep using the oldest data folder that exists so saved
+// settings, presets and the finished setup carry over.
+for (const name of ['Peak Desktop', 'greyWIRE']) {
+  const old = path.join(app.getPath('appData'), name);
+  if (fs.existsSync(old)) {
+    app.setPath('userData', old);
+    break;
+  }
 }
 
 let win: BrowserWindow | null = null;
@@ -148,7 +152,7 @@ function setTray(state: TrayState | null): void {
   }
   if (!tray) {
     tray = new Tray(trayIcon());
-    tray.setToolTip('greyWIRE');
+    tray.setToolTip('grey.wire');
   }
   tray.setTitle(state.title, { fontType: 'monospacedDigit' });
   tray.setContextMenu(
@@ -163,7 +167,7 @@ function setTray(state: TrayState | null): void {
       })),
       { type: 'separator' },
       { label: 'Stop session', enabled: state.canStop, click: () => send('tray-action', { type: 'stop' }) },
-      { label: 'Open greyWIRE', click: () => showWindow() },
+      { label: 'Open grey.wire', click: () => showWindow() },
       { type: 'separator' },
       { label: 'Quit', role: 'quit' },
     ]),

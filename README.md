@@ -1,4 +1,4 @@
-# grey.WIRE
+# grey.wire
 
 ## QUICK START
 
