@@ -12,7 +12,9 @@ import { DEFAULT_DITHER, DEFAULT_PALETTE, resolveColorway, useSettings, type Ato
 import { BACKGROUND_CHANGED } from '../background/DitherCanvas';
 import { ColorField } from '../lighting/ColorField';
 import { ATOMIZER_LABEL, GLASS_LABEL } from '../telemetry/NameplateBadge';
+import { useIntro } from '../../intro/useIntro';
 import { Button, Column, Group, inputClass, Row, Segmented, Switch } from '../ui/controls';
+import { BracketButton } from '../ui/motion';
 import { Slider } from '../ui/Slider';
 import { Tip } from '../ui/Tip';
 import { Scramble } from '../ui/ascii';
@@ -345,6 +347,27 @@ function Battery() {
   );
 }
 
+const compact = { height: 32, padding: '0 8px' };
+
+/** Plays the startup intro again over the app, for checking its animations without reinstalling. */
+function Startup() {
+  const replay = useIntro((s) => s.replay);
+  return (
+    <Group title="Startup">
+      <Row label="Intro" hint="Plays it again over the app.">
+        <div className="flex">
+          <BracketButton style={compact} onClick={() => replay('setup')}>
+            Replay setup
+          </BracketButton>
+          <BracketButton style={compact} onClick={() => replay('splash')}>
+            Welcome
+          </BracketButton>
+        </div>
+      </Row>
+    </Group>
+  );
+}
+
 function Watch() {
   const on = useSettings((s) => s.watchBridge);
   const port = useSettings((s) => s.watchPort);
@@ -405,6 +428,7 @@ export function SettingsTab() {
       <Column className="overflow-y-auto">
         <Sounds />
         <Mac />
+        <Startup />
       </Column>
     </div>
   );
