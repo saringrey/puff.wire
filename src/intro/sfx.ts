@@ -6,13 +6,13 @@
 
 import { soundPrefs } from './host';
 
-/** greyWIRE's own volume setting scales everything. */
+/** grey.wire's own volume setting scales everything. */
 const LEVEL = 0.9 * soundPrefs().volume;
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let enabled = true;
 let ambient: { stop(): void } | null = null;
-/** The main UI's own output: follows greyWIRE's sound settings live, not the intro's sound pill. */
+/** The main UI's own output: follows grey.wire's sound settings live, not the intro's sound pill. */
 let ui: GainNode | null = null;
 
 function audio(): { ctx: AudioContext; out: GainNode } | null {
@@ -93,7 +93,7 @@ export const sfx = {
   tick(): void {
     burst(0, 0.05, 0.05, 5200, 3800, 6);
   },
-  /** The same tick for hovers in the main UI. Silent when greyWIRE's sounds are off. */
+  /** The same tick for hovers in the main UI. Silent when grey.wire's sounds are off. */
   uiTick(): void {
     const prefs = soundPrefs();
     if (!prefs.on || !ctx || ctx.state !== 'running') return;

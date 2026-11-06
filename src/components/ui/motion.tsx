@@ -107,7 +107,7 @@ export function GwSpinner() {
   return <span className="gw-spinner" aria-hidden="true" />;
 }
 
-/** The intro's hover tick, at greyWIRE's own volume (silent when sounds are off). */
+/** The intro's hover tick, at grey.wire's own volume (silent when sounds are off). */
 export const tick = (): void => sfx.uiTick();
 
 interface CtaProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'color'> {

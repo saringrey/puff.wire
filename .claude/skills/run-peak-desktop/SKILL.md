@@ -1,11 +1,11 @@
 ---
 name: run-peak-desktop
-description: Build, run, drive, test and screenshot the greyWIRE (formerly Peak Desktop) Electron app (Puffco Peak Pro companion for macOS) headlessly on Linux, and orient an agent continuing work on it. Use when asked to run, start, launch, build, test, screenshot or keep developing peak-desktop.
+description: Build, run, drive, test and screenshot the grey.wire (formerly Peak Desktop) Electron app (Puffco Peak Pro companion for macOS) headlessly on Linux, and orient an agent continuing work on it. Use when asked to run, start, launch, build, test, screenshot or keep developing peak-desktop.
 ---
 
-# Run greyWIRE
+# Run grey.wire
 
-greyWIRE is an Electron + Vite + React app that controls a Puffco Peak Pro over Web Bluetooth.
+grey.wire is an Electron + Vite + React app that controls a Puffco Peak Pro over Web Bluetooth.
 The app ships **no simulator** (the owner had it removed). There is no Bluetooth in a container, so the
 driver's `fake` command injects a stand-in Peak (`fake-peak.js`) and connects to it, through
 `.claude/skills/run-peak-desktop/driver.cjs`, a stdin REPL over Playwright's `_electron`,
@@ -73,8 +73,8 @@ unsigned macOS zips (built fine on Linux):
 CSC_IDENTITY_AUTO_DISCOVERY=false npx electron-builder --mac zip --arm64 --x64 --publish never
 ```
 
-Output lands in `release/`. Users must run `xattr -cr "greyWIRE.app"` and
-`codesign --force --deep --sign - "greyWIRE.app"` once, because the app is unsigned.
+Output lands in `release/`. Users must run `xattr -cr "grey.wire.app"` and
+`codesign --force --deep --sign - "grey.wire.app"` once, because the app is unsigned.
 
 ## Gotchas
 
@@ -102,8 +102,20 @@ Output lands in `release/`. Users must run `xattr -cr "greyWIRE.app"` and
   then read the pad's `aria-pressed`.
 - **WebGL under xvfb needs SwiftShader**: the driver passes `--use-angle=swiftshader
   --enable-unsafe-swiftshader`, otherwise the liquid-metal buttons log "WebGL is not supported".
-- **Persisted state**: Electron keeps using the old `Peak Desktop` userData folder when it exists
-  (`electron/main.ts`), so the rename did not wipe settings.
+- **Name**: the app is **grey.wire**, lowercase with the dot, everywhere a person sees it (title bar,
+  intro hero word, Device tab word, window title, tray, macOS bundle `grey.wire.app`). `BRAND` in
+  `src/lib/brand.ts`. It was "Peak Desktop", then "greyWIRE". The bundle id stays `dev.greywire.app`
+  and internal keys (`greywire.intro`, `#greywire-intro`, the npm name) stay as they are.
+- **Display face**: headings, titles, giant words and big numbers use the pixel-grid **Code** font
+  (`--font-mega`, `@font-face 'GW Code'` in `src/index.css`, file in `src/assets/fonts/`, CC BY-ND 3.0:
+  never edit the TTF, keep the credit in README and Settings). It is ASCII only and very wide, so every
+  `font-mega` rule carries `--mega-track` (-0.25em) and `°`/`—`/`→` go through `megaText()` in
+  `src/components/ui/ascii.tsx`. `Scramble` there decodes headings through ASCII noise; `gw-caret`
+  adds the blinking `_`. Anton is gone.
+- **Persisted state**: Electron keeps using the old `Peak Desktop` (or `greyWIRE`) userData folder when
+  it exists (`electron/main.ts`), so the renames did not wipe settings.
+- **Hold to shatter under xvfb**: the hold adds at most 0.05 s per frame and SwiftShader runs a few fps,
+  so hold the mouse for ~10 s, not 1.6 s.
 - **The Electron page is 833px tall in xvfb**; web mode is 860. Check `fit` in both.
 - **Headless WebGL is SwiftShader**, which is slow on the CPU. Don't benchmark the background
   there. Use `?render=2d` to force the Canvas2D path when comparing, and measure main-thread
@@ -129,14 +141,14 @@ Output lands in `release/`. Users must run `xattr -cr "greyWIRE.app"` and
 
 | Area | Files |
 | --- | --- |
-| Shell, theme, ⌘K palette, shortcuts, bottom tab bar (`TabBar` in `Header.tsx`), Firmware (`FirmwareEntry.tsx`: opens Puffco's own puffco.app updater in a sandboxed window from `electron/firmwareUpdater.ts`, and holds greyWIRE's connection while it's open) | `src/App.tsx`, `src/components/shell/`, `electron/firmwareUpdater.ts` |
+| Shell, theme, ⌘K palette, shortcuts, bottom tab bar (`TabBar` in `Header.tsx`), Firmware (`FirmwareEntry.tsx`: opens Puffco's own puffco.app updater in a sandboxed window from `electron/firmwareUpdater.ts`, and holds grey.wire's connection while it's open) | `src/App.tsx`, `src/components/shell/`, `electron/firmwareUpdater.ts` |
 | Tabs (three-column, no-scroll layouts) | `src/components/tabs/*Tab.tsx`; shared `Group`, `Column`, `Row` in `src/components/ui/controls.tsx` |
 | Animated background | `src/engine/ditherGL.ts` (WebGL2 shader), `ditherEngine.ts` (2D fallback, FPS caps), `src/components/background/DitherCanvas.tsx` |
 | Frame budget | `src/lib/ticker.ts` (one shared 30fps rAF; 8fps unfocused; off when hidden). Use `onTick` for any new animation, never your own rAF |
 | Device protocol | `src/services/puffcoService.ts` (BLE, Lorax paths in `src/lib/lorax.ts`, auto-reconnect), `fake-peak.js` in this skill (headless stand-in only) |
 | State | `src/store/` (`usePuffcoStore` live device + `useHeatTheme`, `useSessionPlan` profiles/colours/curves/log, `useLighting`, `useSettings`) |
 | Lights | `src/lighting/lightEngine.ts` (zone compute per source, music styles, drop detector, Live pad, Autopilot, crossfade, sleep timer; 80 ms device frames), `presets.ts`, `palette.ts` (album/photo colours), `nowPlaying.ts` (Spotify/Apple Music via `now-playing` IPC + osascript), `livePad.ts` (A–K keys, Q strobe, T tap tempo). `RigPreview.tsx` draws the product photo (`src/assets/devices/peak-pearl.png` / `peak-onyx.png` / `peak-plasma.png`, picked by `photoFor(colorway)`) with the light zones composited on it. The photos are sarin's product shots with the glass made see-through (it carried the white studio backdrop), so the under-glass light is drawn as a fill clipped to the glass (`glassPath`, following each photo's `rim`); before a device connects the photo is drawn with every zone off |
-| Motion and surfaces | The intro's language carries into the app (`src/index.css`, "The intro's language in the main UI"; components in `src/components/ui/motion.tsx`): Anton (`font-mega`) for headlines, big numbers and each tab's giant outlined word (`TabWords` in `App.tsx`, slides like the setup steps), mono caps labels (`gw-label`), `CtaButton` (the ink pill with a coloured well, one per screen) and `BracketButton` ("[ Warm swab ]"), `RevealLines` (lines rise out of a mask), `GwSegmented` and the tab bar's sliding ink chip (`useGwIndicator`), `GwNumber` (eased telemetry), the trailing cursor dot that rings over controls (`CursorDot`), and hover ticks (`sfx.uiTick`, silent when greyWIRE's sounds are off). Utilities shared with the intro: `text-chrome`, `text-outline(-soft)`, `chrome-rim`, `halftone`. Older pieces: `gw-rise` (blur-up entrance, `--gw-delay` or `--d` delay), `gw-stage` on each tab (blocks rise column by column; `Column` adds `gw-col`), `gw-line`/`gw-rule` (hairlines draw open), `gw-row` (hover sheen), `gw-chrome` (liquid-metal rim on hover/selected, `gw-hover-only` keeps an existing selected style), `gw-pill` (the sliding tab indicator in `TabBar`), `gw-shine` (light band through the temperature, needs `data-shine`), click ripples via `useRipples` in `App.tsx`. `gw-hold` pauses the tab entrance until the intro leaves. Tokens: `--gw-ease`, `--gw-glow` (cool steel, the dark-mode glow), `--gw-chrome` |
+| Motion and surfaces | The intro's language carries into the app (`src/index.css`, "The intro's language in the main UI"; components in `src/components/ui/motion.tsx`): the Code pixel face (`font-mega`) for headlines, big numbers and each tab's giant outlined word (`TabWords` in `App.tsx`, slides like the setup steps), mono caps labels (`gw-label`), `CtaButton` (the ink pill with a coloured well, one per screen) and `BracketButton` ("[ Warm swab ]"), `RevealLines` (lines rise out of a mask), `GwSegmented` and the tab bar's sliding ink chip (`useGwIndicator`), `GwNumber` (eased telemetry), the trailing cursor dot that rings over controls (`CursorDot`), and hover ticks (`sfx.uiTick`, silent when grey.wire's sounds are off). Utilities shared with the intro: `text-chrome`, `text-outline(-soft)`, `chrome-rim`, `halftone`. Older pieces: `gw-rise` (blur-up entrance, `--gw-delay` or `--d` delay), `gw-stage` on each tab (blocks rise column by column; `Column` adds `gw-col`), `gw-line`/`gw-rule` (hairlines draw open), `gw-row` (hover sheen), `gw-chrome` (liquid-metal rim on hover/selected, `gw-hover-only` keeps an existing selected style), `gw-pill` (the sliding tab indicator in `TabBar`), `gw-shine` (light band through the temperature, needs `data-shine`), click ripples via `useRipples` in `App.tsx`. `gw-hold` pauses the tab entrance until the intro leaves. Tokens: `--gw-ease`, `--gw-glow` (cool steel, the dark-mode glow), `--gw-chrome` |
 | Buttons | `Button variant="primary"` renders `src/components/ui/liquid-metal-button.tsx` (WebGL, `@paper-design/shaders` 0.0.82); every other variant uses the `.btn-metal` CSS rim in `src/index.css`. Keep WebGL buttons to a handful per screen |
 | Mac extras | `src/services/extras.ts` (power saver, notifications, profile light scenes, clean reminder, CSV), `desktopSync.ts` (Dock icon), `electron/main.ts` (tray, global shortcuts, powerMonitor IPC) |
 

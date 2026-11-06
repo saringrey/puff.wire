@@ -15,6 +15,7 @@ import { ATOMIZER_LABEL, GLASS_LABEL } from '../telemetry/NameplateBadge';
 import { Button, Column, Group, inputClass, Row, Segmented, Switch } from '../ui/controls';
 import { Slider } from '../ui/Slider';
 import { Tip } from '../ui/Tip';
+import { Scramble } from '../ui/ascii';
 
 const MAX_PHOTO_BYTES = 25 * 1024 * 1024;
 const selectClass = `${inputClass} py-1.5 max-w-[170px]`;
@@ -354,7 +355,9 @@ function Watch() {
     <Group
       title={
         <span className="flex items-center gap-1.5">
-          Apple Watch bridge
+          <span>
+            <Scramble text="Apple Watch bridge" />
+          </span>
           <Tip content="A LAN WebSocket that streams JSON: telemetry once a second and haptic cues (tap, double-tap, glide) for a watchOS app or Shortcut. No Watch app ships yet.">
             <Info size={11} className="cursor-help" />
           </Tip>
@@ -392,6 +395,8 @@ export function SettingsTab() {
         <p className="text-[11px] leading-relaxed text-ink-faint">
           Not possible on the Peak Pro: button macros (it does not report presses), custom haptic patterns, and live power, duty or coil resistance.
         </p>
+        {/* The font's licence (CC BY-ND 3.0) asks for this credit. */}
+        <p className="text-[11px] leading-relaxed text-ink-faint">Display font: Code by Janos (FontStruct), CC BY-ND 3.0.</p>
       </Column>
       <Column className="overflow-y-auto">
         <Look />

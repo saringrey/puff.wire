@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// REPL driver for the greyWIRE Electron app. One command per stdin line.
+// REPL driver for the grey.wire Electron app. One command per stdin line.
 // Run under xvfb + tmux (see SKILL.md). Screenshots land in $SHOTS (default /tmp/peak-shots).
 //
 //   launch [web]        start Electron (or "web": Chromium against `vite preview` on :4173)

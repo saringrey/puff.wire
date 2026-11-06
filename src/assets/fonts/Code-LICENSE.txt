@@ -1,0 +1,5 @@
+"Code" by Janos (FontStruct, 2011)
+Licensed under Creative Commons Attribution-NoDerivatives 3.0 (CC BY-ND 3.0)
+https://creativecommons.org/licenses/by-nd/3.0/
+
+grey.wire ships this font file unmodified as its display face for headings and titles.
