@@ -3,11 +3,12 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from 're
 import { Mega, Scramble } from '../components/ui/ascii';
 import { BRAND } from '../lib/brand';
 import { desktop } from '../services/desktop';
-import { apply, current as currentChoices, leave, palette, soundPrefs, type Choice, type PermId } from './host';
+import { apply, current as currentChoices, leave, palette, soundPrefs, welcome, type Choice, type PermId } from './host';
 import { onIntroKey } from './keys';
 import { PeakStage } from './PeakStage';
 import { sfx } from './sfx';
-import { COLORWAYS, useIntro } from './useIntro';
+import { COLORWAYS, previousOpenAt, useIntro } from './useIntro';
+import { WelcomeBack } from './WelcomeBack';
 
 type Phase = 'loading' | 'gate' | 'hold' | 'tiers' | 'exit';
 
@@ -100,6 +101,9 @@ const TIERS: Tier[] = [
 
 const PERMS = TIERS.filter((t): t is PermTier => t.kind === 'perm');
 const HOLD_SECONDS = 1.6;
+/** How long the returning welcome waits before it enters by itself: long enough to read the readouts. */
+const WELCOME_MS = 5000;
+const WELCOME_BARE_MS = 3000;
 const IDLE_RING = ACCENT;
 const OFF_RING = '#5e6678';
 
@@ -183,6 +187,9 @@ export function StartupSequence() {
   const colorwayId = useIntro((s) => s.colorway);
   const reduced = useReducedMotion();
   const [currently] = useState(currentChoices);
+  // Read once: the welcome describes this launch and doesn't change under the user while it plays.
+  const [greet] = useState(() => welcome(previousOpenAt));
+  const welcomeMs = greet.stats.length ? WELCOME_MS : WELCOME_BARE_MS;
 
   const [phase, setPhase] = useState<Phase>('loading');
   const [loadPct, setLoadPct] = useState(0);
@@ -306,11 +313,11 @@ export function StartupSequence() {
     flashRef.current?.animate([{ opacity: 0.9 }, { opacity: 0 }], { duration: 900, easing: 'cubic-bezier(0.22,1,0.36,1)' });
     setPhase('tiers');
     if (mode === 'splash') {
-      window.setTimeout(exit, reducedRef.current ? 300 : 1400);
+      window.setTimeout(exit, welcomeMs);
     } else {
       window.setTimeout(() => sfx.startAmbient(), 600);
     }
-  }, [mode, exit]);
+  }, [mode, exit, welcomeMs]);
 
   const go = useCallback((to: number) => {
     const max = reachable(choicesRef.current);
@@ -618,6 +625,7 @@ export function StartupSequence() {
               [Skip setup]
             </button>
           )}
+          {splash && phase !== 'exit' && <span className="animate-fade-in text-ink-faint tabular-nums">[{greet.stamp}]</span>}
           {splash && phase !== 'exit' && (
             <button type="button" onClick={() => useIntro.getState().runSetup()} className="no-drag text-ink-dim hover:text-ink">
               [Run setup again]
@@ -687,29 +695,27 @@ export function StartupSequence() {
             aria-hidden={tier !== i}
             className="absolute inset-0 opacity-0"
           >
-            {t.kind === 'hero' && (
+            {t.kind === 'hero' && splash && (phase === 'tiers' || phase === 'exit') && <WelcomeBack data={greet} ms={welcomeMs} />}
+
+            {t.kind === 'hero' && !splash && (
               <div className="absolute inset-x-0 bottom-9 flex flex-col items-center gap-3 text-center">
                 <div className="overflow-hidden">
                   <p data-line className="font-mega text-[clamp(22px,2.4vw,34px)] leading-[1.02] text-ink uppercase">
-                    <Scramble text={splash ? 'Welcome back.' : 'A control room for your Peak Pro.'} play={phase === 'tiers' && tier === 0} />
+                    <Scramble text="A control room for your Peak Pro." play={phase === 'tiers' && tier === 0} />
                   </p>
                 </div>
-                {!splash && (
-                  <div className="overflow-hidden">
-                    <p data-line className="font-mega text-[clamp(22px,2.4vw,34px)] leading-[1.02] text-ink uppercase">
-                      <Scramble text="Four quick choices and you’re in." play={phase === 'tiers' && tier === 0} />
-                    </p>
-                  </div>
-                )}
-                {!splash && (
-                  <button
-                    type="button"
-                    onClick={() => go(1)}
-                    className="no-drag mt-2 flex items-center gap-2 font-mono text-[12px] tracking-[0.14em] text-ink uppercase"
-                  >
-                    <span className="scroll-cue" aria-hidden="true" /> Scroll to begin
-                  </button>
-                )}
+                <div className="overflow-hidden">
+                  <p data-line className="font-mega text-[clamp(22px,2.4vw,34px)] leading-[1.02] text-ink uppercase">
+                    <Scramble text="Four quick choices and you’re in." play={phase === 'tiers' && tier === 0} />
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => go(1)}
+                  className="no-drag mt-2 flex items-center gap-2 font-mono text-[12px] tracking-[0.14em] text-ink uppercase"
+                >
+                  <span className="scroll-cue" aria-hidden="true" /> Scroll to begin
+                </button>
               </div>
             )}
 

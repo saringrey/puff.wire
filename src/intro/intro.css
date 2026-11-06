@@ -135,13 +135,24 @@
 .intro-cursor {
   margin: -6px 0 0 -6px;
 }
+/* grey.wire's own pointer, as in the app: no system cursor anywhere in the intro. */
+:host,
+*,
+*::before,
+*::after {
+  cursor: none !important;
+}
+/* The dot and the hover disc show the negative of what is under them; the hold orb keeps its ink. */
+.intro-cursor:not([data-mode='hold']) {
+  mix-blend-mode: difference;
+}
 .intro-cursor > span {
   display: grid;
   place-items: center;
   width: 12px;
   height: 12px;
   border-radius: 999px;
-  background: var(--color-ink);
+  background: #fff;
   color: var(--color-void);
   font: 500 10px/1.15 var(--font-mono);
   letter-spacing: 0.12em;
@@ -154,14 +165,11 @@
     margin 380ms var(--ease-out),
     background-color 300ms var(--ease-out),
     opacity 200ms;
-  opacity: 0.9;
 }
 .intro-cursor[data-grow] > span {
-  width: 46px;
-  height: 46px;
-  margin: -17px 0 0 -17px;
-  background: transparent;
-  border: 1.5px solid var(--color-ink);
+  width: 48px;
+  height: 48px;
+  margin: -18px 0 0 -18px;
 }
 .intro-cursor[data-mode='hold'] > span {
   width: 108px;
@@ -171,9 +179,6 @@
   box-shadow:
     0 0 0 6px rgb(238 241 247 / 0.12),
     0 0 40px rgb(238 241 247 / 0.25);
-}
-.intro-cursor[data-mode='hold'][data-grow] > span {
-  border: none;
 }
 .intro .orb {
   transition:
@@ -215,8 +220,9 @@
   animation: scroll-cue 1.4s var(--ease-out) infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  .intro-cursor {
-    display: none;
+  /* Still drawn (it is the only pointer), just without the size animation. */
+  .intro-cursor > span {
+    transition: none;
   }
 }
 
@@ -242,6 +248,34 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .gw-caret::after {
+    animation: none;
+  }
+}
+
+/* The returning welcome: hairlines draw open over each readout, and a line fills while it waits. */
+.welcome-rule {
+  animation: welcome-rule 700ms var(--ease-out) backwards;
+}
+@keyframes welcome-rule {
+  from {
+    transform: scaleX(0);
+  }
+}
+.welcome-timer {
+  transform-origin: left;
+  animation: welcome-timer var(--welcome-ms, 4000ms) linear forwards;
+}
+@keyframes welcome-timer {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome-rule,
+  .welcome-timer {
     animation: none;
   }
 }
