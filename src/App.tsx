@@ -167,7 +167,7 @@ export function App() {
       {/* Scrim, dark mode: the splash sits on the same background at near black; the app lifts it a little. The photo leads on Device; work tabs dim it more so text stays readable. */}
       <div
         className="pointer-events-none fixed inset-0 z-0 bg-[#030305] transition-opacity duration-700"
-        style={{ opacity: tab === 'device' ? 0.62 : 0.78 }}
+        style={{ opacity: tab === 'device' ? 0.5 : 0.78 }}
         aria-hidden
       />
       {/* Horizon: a second, finer ordered-dither field rising off the bottom edge, screen-blended over the photo. */}

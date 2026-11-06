@@ -1,12 +1,14 @@
-import { Bluetooth, Droplets, Flame, Square, Zap } from 'lucide-react';
-import { useRef, type CSSProperties } from 'react';
+import { Bluetooth, Droplets, Flame, Sparkles, Square, Zap } from 'lucide-react';
+import { useMemo, useRef, type CSSProperties } from 'react';
 import type { Telemetry } from '../../services/types';
 import { BOOST, toUnit, usePuffcoStore, type LiveSession } from '../../store/usePuffcoStore';
 import { useProfileColor, useSessionPlan } from '../../store/useSessionPlan';
 import { useSettings } from '../../store/useSettings';
 import { RigPreview } from '../lighting/RigPreview';
-import { DeviceMetrics } from '../telemetry/DeviceMetrics';
-import { Scramble } from '../ui/ascii';
+import { BatteryHud } from '../telemetry/BatteryHud';
+import { ChamberHealthCard } from '../telemetry/ChamberHealthCard';
+import { Button } from '../ui/controls';
+import { megaText, Scramble } from '../ui/ascii';
 import { BracketButton, CtaButton, GwNumber, RevealLines, useGwFocusKeeper } from '../ui/motion';
 
 const PHASE_LINE = {
@@ -15,6 +17,62 @@ const PHASE_LINE = {
   ACTIVE: 'At temperature',
   FADE: 'Winding down',
 } as const;
+
+const DAY = 86_400_000;
+
+/** Sessions per day for the last 14 days, oldest first. */
+function useDailyCounts(): number[] {
+  const log = useSessionPlan((s) => s.log);
+  return useMemo(() => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const start = today.getTime() - 13 * DAY;
+    const days = Array.from({ length: 14 }, () => 0);
+    for (const r of log) {
+      const i = Math.floor((r.startedAt - start) / DAY);
+      if (i >= 0 && i < 14) days[i]! += 1;
+    }
+    return days;
+  }, [log]);
+}
+
+function Usage() {
+  const t = usePuffcoStore((s) => s.telemetry);
+  const cleanEvery = useSettings((s) => s.cleanEvery);
+  const cleanedAt = useSettings((s) => s.cleanedAtDabs);
+  const set = useSettings((s) => s.set);
+  const days = useDailyCounts();
+  const max = Math.max(1, ...days);
+  const total = days.reduce((a, b) => a + b, 0);
+  const sinceClean = t?.dabs != null && cleanedAt !== null ? t.dabs - cleanedAt : null;
+  const due = sinceClean !== null && cleanEvery > 0 && sinceClean >= cleanEvery;
+
+  return (
+    <div>
+      <div className="gw-label">Usage</div>
+      <div className="mt-1 flex items-baseline gap-2">
+        <span className="num font-mega text-[34px] leading-none">{megaText(t?.dabs?.toLocaleString() ?? '--')}</span>
+        <span className="text-[12px] text-ink-dim">lifetime dabs</span>
+      </div>
+      <div className="mt-3 flex h-8 items-end gap-[3px]" aria-label={`${total} sessions in the last 14 days`} role="img">
+        {days.map((n, i) => (
+          <span key={i} className={`flex-1 rounded-[2px] ${i === 13 ? 'bg-accent' : 'bg-white/25'}`} style={{ height: `${Math.max(6, (n / max) * 100)}%`, opacity: n ? 1 : 0.35 }} />
+        ))}
+      </div>
+      <div className="mt-1.5 text-[11.5px] text-ink-dim">{total} sessions in 14 days</div>
+      {sinceClean !== null && cleanEvery > 0 && (
+        <div className="mt-2.5 flex items-center justify-between gap-2 text-[12px]">
+          <span className={due ? 'text-heat' : 'text-ink-dim'}>
+            {due ? 'Time to clean' : 'Clean in'} <span className="num text-ink">{due ? `${sinceClean}` : `${cleanEvery - sinceClean}`}</span> {due ? 'dabs since' : 'dabs'}
+          </span>
+          <Button size="sm" variant="ghost" icon={<Sparkles size={12} />} onClick={() => t?.dabs != null && set('cleanedAtDabs', t.dabs)}>
+            Cleaned
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
 
 /** Live session progress: heating toward target, then time at temperature. Laid out whenever connected so starting a session never shifts the hero. */
 function SessionProgress({ t, live }: { t: Telemetry; live: boolean }) {
@@ -130,7 +188,35 @@ export function DeviceTab() {
           <span className="menu-rig-caption">[{t?.deviceName ?? 'Peak Pro'}]</span>
         </div>
       </section>
-      <DeviceMetrics />
+      <section key={t ? 'on' : 'off'} className="menu-metrics gw-stagger" aria-label="Device details">
+        {t ? (
+          <>
+            <BatteryHud />
+            <ChamberHealthCard />
+            <Usage />
+          </>
+        ) : (
+          <>
+            <div className="menu-offline-metric">
+              <span className="gw-label">Battery</span>
+              <strong>
+                --<small>%</small>
+              </strong>
+              <p>Charge level appears when connected.</p>
+            </div>
+            <div className="menu-offline-metric">
+              <span className="gw-label">Chamber</span>
+              <strong>--</strong>
+              <p>Your chamber is detected automatically.</p>
+            </div>
+            <div className="menu-offline-metric">
+              <span className="gw-label">Usage</span>
+              <strong>--</strong>
+              <p>Device stats appear when connected.</p>
+            </div>
+          </>
+        )}
+      </section>
     </div>
   );
 }
