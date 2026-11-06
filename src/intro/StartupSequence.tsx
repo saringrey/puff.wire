@@ -1,6 +1,6 @@
 import { ArrowRight, Check, Minus, RotateCcw } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
-import { Scramble } from '../components/ui/ascii';
+import { Mega, Scramble } from '../components/ui/ascii';
 import { BRAND } from '../lib/brand';
 import { desktop } from '../services/desktop';
 import { apply, current as currentChoices, leave, palette, soundPrefs, type Choice, type PermId } from './host';
@@ -583,7 +583,7 @@ export function StartupSequence() {
             className={`absolute top-[50%] left-0 w-full text-center font-mega leading-[0.8] whitespace-nowrap opacity-0 ${t.kind === 'hero' ? 'text-chrome py-[0.2em]' : 'text-outline-soft uppercase'}`}
             style={{ fontSize: `min(24vw, ${172 / t.word.length}vw)` }}
           >
-            {t.word}
+            <Mega text={t.word} />
           </span>
         ))}
       </div>
@@ -604,7 +604,9 @@ export function StartupSequence() {
       <header className={`drag absolute inset-x-0 top-0 z-[35] flex h-16 items-center justify-between pr-6 ${desktop.isMac ? 'pl-[96px]' : 'pl-6'}`}>
         <span className="flex items-baseline text-ink">
           {/* Same face and size as the app's header wordmark (.menu-brand). */}
-          <span className="font-mega text-[24px] leading-none">{BRAND}</span>
+          <span className="font-mega text-[24px] leading-none">
+            <Mega text={BRAND} />
+          </span>
         </span>
         <nav className="flex items-center gap-6 font-mono text-[12px] tracking-[0.08em] text-ink uppercase">
           {phase === 'tiers' && !splash && permIndex > 0 && (
@@ -638,9 +640,13 @@ export function StartupSequence() {
       {phase === 'gate' && (
         <div className="absolute inset-0 z-30 flex flex-col items-center justify-center">
           <div className="flex animate-fade-up items-center gap-6">
-            <span className="text-chrome font-mega text-[min(7.4vw,104px)] leading-none whitespace-nowrap">IGNITE</span>
+            <span className="text-chrome font-mega text-[min(7.4vw,104px)] leading-none whitespace-nowrap">
+              <Mega text="IGNITE" />
+            </span>
             <OrbButton label="Start" onClick={start} />
-            <span className="text-chrome font-mega text-[min(7.4vw,104px)] leading-none whitespace-nowrap">THE PEAK</span>
+            <span className="text-chrome font-mega text-[min(7.4vw,104px)] leading-none whitespace-nowrap">
+              <Mega text="THE PEAK" />
+            </span>
             <ArrowRight aria-hidden="true" strokeWidth={2.6} className="h-[min(7vw,96px)] w-[min(7vw,96px)] text-ink" />
           </div>
           <div className="absolute bottom-10 flex flex-col items-center gap-5">
@@ -774,7 +780,7 @@ export function StartupSequence() {
                       key={perm.id}
                       className={`font-mega text-[clamp(36px,6.6vw,110px)] leading-[0.8] uppercase ${choices[perm.id] === 'allow' ? 'text-ink' : 'text-outline'}`}
                     >
-                      {perm.word}
+                      <Mega text={perm.word} />
                     </span>
                   ))}
                 </div>
