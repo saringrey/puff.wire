@@ -59,7 +59,7 @@ export function isBluetoothAvailable(): boolean {
 }
 
 /**
- * The Bluetooth driver. Agent tooling (the run-peak-desktop skill) can hand in a stand-in
+ * The Bluetooth driver. Test tooling can hand in a stand-in
  * through `window.__GREYWIRE_TEST_DRIVER__` to drive the UI without a Peak; the app ships none.
  */
 export function createDriver(): PuffcoDriver {

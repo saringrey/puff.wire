@@ -31,7 +31,7 @@ interface Photo {
 
 export type DevicePhoto = 'pearl' | 'onyx' | 'plasma';
 
-/** sarin's product shots, cut for the dark UI (the glass is see-through, not studio white). */
+/** Product shots, cut for the dark UI (the glass is see-through, not studio white). */
 const PHOTOS: Record<DevicePhoto, Photo> = {
   pearl: { url: pearlUrl, aspect: 397 / 1068, foot: [0.118, 0.935], glass: [0.708, 0.58], glassTop: 0.0, glassLeft: 0.413, button: [0.259, 0.788], buttonR: 0.014, rim: [[0.413, 0.555], [0.657, 0.578], [0.783, 0.595], [0.909, 0.63], [0.947, 0.648]] },
   onyx: { url: onyxUrl, aspect: 426 / 1079, foot: [0.157, 0.854], glass: [0.653, 0.563], glassTop: 0.0, glassLeft: 0.432, button: [0.265, 0.794], buttonR: 0.015, rim: [[0.432, 0.554], [0.606, 0.563], [0.723, 0.581], [0.84, 0.601], [0.887, 0.632]] },
