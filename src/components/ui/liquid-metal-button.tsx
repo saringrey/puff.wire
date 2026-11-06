@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 /**
- * Liquid metal button (after the 21st.dev component sarin supplied): a chrome rim drawn by
+ * Liquid metal button (after the 21st.dev component): a chrome rim drawn by
  * Paper's liquid-metal shader around a black halftone pill. Adapted for the app: the width follows
  * the label, it takes an icon, a size and `disabled`, and the shader idles slower to save GPU.
  * Each one is a WebGL canvas, so it is used for primary actions; other buttons get the CSS rim.
