@@ -1,5 +1,6 @@
 import { Command, CornerDownLeft } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useIntro } from '../../intro/useIntro';
 import { BUILT_IN_PRESETS } from '../../lighting/presets';
 import { useLighting } from '../../store/useLighting';
 import { profileColor, useSessionPlan } from '../../store/useSessionPlan';
@@ -52,6 +53,8 @@ function useActions(setTab: (t: TabId) => void): Action[] {
     );
     list.push({ id: 'lights-off', group: 'Lights', label: 'Lights off', run: () => useLighting.getState().set('source', 'off') });
     list.push({ id: 'connect', group: 'App', label: 'Connect to my Peak', run: () => void P().connect() });
+    list.push({ id: 'replay-setup', group: 'App', label: 'Replay setup and intro', run: () => useIntro.getState().replay('setup') });
+    list.push({ id: 'replay-welcome', group: 'App', label: 'Preview welcome screen', run: () => useIntro.getState().replay('splash') });
     return list;
   }, [profiles, live, setTab]);
 }

@@ -90,11 +90,20 @@ Output lands in `release/`. Users must run `xattr -cr "grey.wire.app"` and
   click and hold (1.6 s) → the chrome-tile shell around the 3D stage shatters (a violet bloom, never a
   white flash) → setup steps Bluetooth, Alerts, Music, Covers (each needs Allow or Not now before you
   can scroll on; ArrowDown/wheel advance) → Ready → Enter. Later launches play the short splash
-  ("Welcome back.") and leave on their own; "[Run setup again]" reruns setup. The stage
+  into the **welcome** (`WelcomeBack.tsx`, copy built by the pure `welcome.ts` from what `host.ts`
+  gathers: time-of-day greeting with the Peak's name, battery / last session / sessions this week /
+  dabs since clean from `settings.lastSeen` and the session log) and enter on their own after ~5 s,
+  or on any click or key; "[Run setup again]" reruns setup. Settings → Startup ("Replay setup",
+  "Welcome") and the ⌘K palette replay either one over the running app (`useIntro.replay`). The stage
   (`PeakStage.ts`, three.js) shows the real product photo of your colourway, lit through
   `paintDevice()` from `RigPreview.tsx`. A key guard (`keys.ts`) swallows every key until the intro
   has gone so Space can't heat the Peak behind it. `enter` in the driver skips setup or waits out the
   splash. Bluetooth shows as off under xvfb, which is expected.
+- **Pointer**: the system cursor is hidden everywhere (`html.gw-own-cursor`, and `*` in intro.css inside the
+  shadow root). `CursorDot` (a manual popover, so it stays above `<dialog>`s) and the intro's `.intro-cursor`
+  draw a white dot under `mix-blend-mode: difference` that opens into a 48px disc over pressable things, so
+  it shows the negative of what is under it; over text fields it is a caret bar. The intro's hold orb keeps
+  its ink fill. On macOS the window's drag strip still shows the system arrow (drag regions are native).
 - **Offline, `RigPreview` shows your real Peak with its lights off** (the colourway from Settings or
   the last device); connecting lights it up.
 - To test held keys (Live pad is hold-to-light), `key` presses and releases; instead use

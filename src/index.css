@@ -492,11 +492,28 @@ p.gw-swap { display: block; }
 .gw-bracket:active:not(:disabled) { transform: scale(0.96); }
 .gw-bracket:disabled { opacity: 0.4; cursor: not-allowed; }
 
-/* The intro's cursor: a dot that trails the pointer and opens into a ring over controls. */
+/*
+ * grey.wire's own pointer (CursorDot): a dot that trails the mouse and opens into a solid disc over
+ * anything you can press. Pure white under `difference`, so the disc shows the negative of what is
+ * under it. The system cursor is hidden everywhere once it runs.
+ */
+html.gw-own-cursor,
+html.gw-own-cursor *,
+html.gw-own-cursor *::before,
+html.gw-own-cursor *::after {
+  cursor: none !important;
+}
 .gw-cursor {
   position: fixed;
-  top: 0;
-  left: 0;
+  /* It is a manual popover (top layer): undo the popover defaults. */
+  inset: 0 auto auto 0;
+  width: 0;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: visible;
   z-index: 60;
   pointer-events: none;
   opacity: 0;
@@ -509,12 +526,13 @@ p.gw-swap { display: block; }
   width: 10px;
   height: 10px;
   margin: -5px 0 0 -5px;
-  border: 1.5px solid transparent;
   border-radius: 999px;
-  background: #eef1f7;
-  transition: width 0.38s var(--gw-out), height 0.38s var(--gw-out), margin 0.38s var(--gw-out), background-color 0.3s, border-color 0.3s;
+  background: #fff;
+  transition: width 0.38s var(--gw-out), height 0.38s var(--gw-out), margin 0.38s var(--gw-out), border-radius 0.38s var(--gw-out);
 }
-.gw-cursor[data-grow] > span { width: 44px; height: 44px; margin: -22px 0 0 -22px; background: transparent; border-color: #eef1f7; }
+.gw-cursor[data-grow] > span { width: 48px; height: 48px; margin: -24px 0 0 -24px; }
+/* Over a text field: a caret-sized bar, so you can see where a click will land. */
+.gw-cursor[data-text] > span { width: 2px; height: 20px; margin: -10px 0 0 -1px; border-radius: 1px; }
 
 /* Each section's giant word, behind everything; switching tabs slides them like the setup's steps. */
 .gw-word {
@@ -794,7 +812,7 @@ p.gw-swap { display: block; }
 @media (prefers-reduced-motion: reduce) {
   .gw-swap, .gw-stagger > *, .gw-reveal > span, .gw-pop, .menu-status-dot-live::after, .menu-rig-stage-live::before, .menu-rig-stage-pending::before, .session-content.gw-view > * { animation: none !important; }
   .gw-cta, .gw-bracket, .gw-bracket > span, .menu-connect, .menu-tab, .menu-tab > svg, .menu-tab-indicator[data-ready], .gw-segmented-thumb[data-ready], .gw-segmented-option, .gw-word, .menu-progress > span, .session-profile, .session-profile-dot, .session-details-shell, .session-details, .gw-plus::before, .gw-plus::after { transition: none !important; }
-  .gw-cursor { display: none; }
+  .gw-cursor, .gw-cursor > span { transition: none; }
   .gw-spinner { animation-duration: 2.4s; }
 }
 

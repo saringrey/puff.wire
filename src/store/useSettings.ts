@@ -40,10 +40,21 @@ export const DEFAULT_DITHER: DitherOverrides = {
   animStyle: 'ripple',
 };
 
+export interface LastSeen {
+  name: string;
+  batteryPct: number | null;
+  charging: boolean | null;
+  dabs: number | null;
+  /** When these were read (ms epoch). */
+  at: number;
+}
+
 interface SettingsState {
   unit: TempUnit;
   /** The colourway of the last Peak that connected, so the device view is right while offline. */
   lastColorway: Colorway | null;
+  /** What the last Peak said about itself, for the welcome screen at the next launch. */
+  lastSeen: LastSeen | null;
   /** Startup checklist: macOS already granted system-audio capture / app control. */
   musicAllowed: boolean;
   albumAllowed: boolean;
@@ -105,6 +116,7 @@ export const useSettings = create<SettingsState>()(
     (set) => ({
       unit: 'F',
       lastColorway: null,
+      lastSeen: null,
       musicAllowed: false,
       albumAllowed: false,
       visualizer: 'dial',
@@ -144,7 +156,7 @@ export const useSettings = create<SettingsState>()(
     }),
     {
       name: 'peak.settings',
-      version: 4,
+      version: 5,
       // v2: the nameplate and colourway now come from the device unless the user set them.
       migrate: (old, version) => {
         const o = old as Record<string, unknown>;
@@ -157,6 +169,8 @@ export const useSettings = create<SettingsState>()(
         // v4: the simulator is gone.
         delete o.mockMode;
         o.lastColorway ??= null;
+        // v5: the welcome screen remembers the last Peak's name, battery and dab count.
+        o.lastSeen ??= null;
         return o as unknown as SettingsState;
       },
     },
