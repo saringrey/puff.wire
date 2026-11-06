@@ -15,6 +15,7 @@ import { ATOMIZER_LABEL, GLASS_LABEL } from '../telemetry/NameplateBadge';
 import { Button, Column, Group, inputClass, Row, Segmented, Switch } from '../ui/controls';
 import { Slider } from '../ui/Slider';
 import { Tip } from '../ui/Tip';
+import { Scramble } from '../ui/ascii';
 
 const MAX_PHOTO_BYTES = 25 * 1024 * 1024;
 const selectClass = `${inputClass} py-1.5 max-w-[170px]`;
@@ -354,7 +355,9 @@ function Watch() {
     <Group
       title={
         <span className="flex items-center gap-1.5">
-          Apple Watch bridge
+          <span>
+            <Scramble text="Apple Watch bridge" />
+          </span>
           <Tip content="A LAN WebSocket that streams JSON: telemetry once a second and haptic cues (tap, double-tap, glide) for a watchOS app or Shortcut. No Watch app ships yet.">
             <Info size={11} className="cursor-help" />
           </Tip>
