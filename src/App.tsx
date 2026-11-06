@@ -60,6 +60,9 @@ function useRipples(): void {
  * The intro's giant word for each section, outlined, behind the content. Switching tabs slides the
  * words sideways exactly as the setup's steps do.
  */
+/** Lighting Studio and Settings move through chapters with their own giant words. */
+const OWN_WORDS = new Set<TabId>(['lighting', 'settings']);
+
 function TabWords({ tab }: { tab: TabId }) {
   const at = TABS.findIndex((t) => t.id === tab);
   return (
@@ -69,7 +72,7 @@ function TabWords({ tab }: { tab: TabId }) {
           key={t.id}
           className="gw-word text-outline-soft font-mega"
           // The name keeps its lowercase; the other words are set in caps.
-          style={{ fontSize: `min(24vw, ${172 / t.word.length}vw)`, transform: `translate3d(${(i - at) * 22}vw, -50%, 0)`, opacity: i === at ? 1 : 0, textTransform: t.word === BRAND ? 'none' : undefined }}
+          style={{ fontSize: `min(24vw, ${172 / t.word.length}vw)`, transform: `translate3d(${(i - at) * 22}vw, -50%, 0)`, opacity: i === at && !OWN_WORDS.has(t.id) ? 1 : 0, textTransform: t.word === BRAND ? 'none' : undefined }}
         >
           <Mega text={t.word} />
         </span>
@@ -161,17 +164,17 @@ export function App() {
   return (
     <Tooltip.Provider delayDuration={250}>
       <DitherCanvas />
-      {/* Scrim, dark mode: the splash sits on the same background at near black; the app lifts it a little. The photo leads on Device; work tabs dim it so text stays readable. */}
+      {/* Scrim, dark mode: the splash sits on the same background at near black; the app lifts it a little. The photo leads on Device; work tabs dim it more so text stays readable. */}
       <div
         className="pointer-events-none fixed inset-0 z-0 bg-[#030305] transition-opacity duration-700"
-        style={{ opacity: tab === 'device' ? 0.5 : 0.7 }}
+        style={{ opacity: tab === 'device' ? 0.62 : 0.78 }}
         aria-hidden
       />
       {/* Horizon: a second, finer ordered-dither field rising off the bottom edge, screen-blended over the photo. */}
       <DitherField
         pattern="horizon"
         color={['#2e1065', '#8b5cf6', '#ede9fe']}
-        intensity={heat ? 0.75 : 0.45}
+        intensity={heat ? 0.7 : 0.38}
         fps={saver ? 15 : 30}
         className="pointer-events-none fixed inset-0 z-0 mix-blend-screen"
         aria-hidden
