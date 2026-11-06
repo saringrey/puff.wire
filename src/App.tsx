@@ -15,6 +15,7 @@ import { SettingsTab } from './components/tabs/SettingsTab';
 import { Mega } from './components/ui/ascii';
 import { Intro } from './intro/Intro';
 import { sfx } from './intro/sfx';
+import { useIntro } from './intro/useIntro';
 import { BRAND } from './lib/brand';
 import { startLightEngine } from './lighting/lightEngine';
 import { startNowPlaying } from './lighting/nowPlaying';
@@ -132,6 +133,11 @@ export function App() {
   const [tab, setTab] = useState<TabId>('device');
   const [splash, setSplash] = useState(true);
   const revealApp = useCallback(() => setSplash(false), []);
+  // Settings can replay the intro: the app steps back behind it again until it leaves.
+  const introMode = useIntro((s) => s.mode);
+  useEffect(() => {
+    if (introMode) setSplash(true);
+  }, [introMode]);
   const heat = usePalette();
   const saver = usePowerSaver((st) => st.active);
   useRipples();
