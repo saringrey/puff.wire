@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { create } from 'zustand';
 import { desktop } from '../../services/desktop';
 import { usePuffcoStore } from '../../store/usePuffcoStore';
+import { Scramble } from '../ui/ascii';
 import { BracketButton, CtaButton } from '../ui/motion';
 
 const useUpdater = create<{ open: boolean }>(() => ({ open: false }));
@@ -96,7 +97,9 @@ export function FirmwareEntry() {
             ×
           </button>
         </div>
-        <h2 id="firmware-title">Puffco firmware</h2>
+        <h2 id="firmware-title" className="gw-caret">
+          <Scramble text="Puffco firmware" />
+        </h2>
         <div className="firmware-version">
           <span>Reported version</span>
           <strong>{reported || 'Connect your Peak to read it'}</strong>

@@ -42,9 +42,7 @@ export function Header() {
 
   return (
     <header className={`drag menu-header ${BAR_INSET}`}>
-      <span className="menu-brand">
-        grey.<span>wire</span>
-      </span>
+      <span className="menu-brand">{BRAND}</span>
       <span className="menu-header-divider" aria-hidden="true" />
       <div className="menu-device-identity">
         <NameplateBadge />
