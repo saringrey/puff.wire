@@ -8,6 +8,7 @@ import { RigPreview } from '../lighting/RigPreview';
 import { BatteryHud } from '../telemetry/BatteryHud';
 import { ChamberHealthCard } from '../telemetry/ChamberHealthCard';
 import { Button } from '../ui/controls';
+import { Scramble } from '../ui/ascii';
 import { BracketButton, CtaButton, GwNumber, RevealLines, useGwFocusKeeper } from '../ui/motion';
 
 const PHASE_LINE = {
@@ -141,7 +142,7 @@ export function DeviceTab() {
               </h1>
             ) : (
               <h1 className="menu-welcome">
-                <RevealLines lines={['Ready when', 'you are']} />
+                <RevealLines lines={[<Scramble key="a" text="Ready when" />, <span key="b" className="gw-caret"><Scramble text="you are" /></span>]} />
               </h1>
             )}
           </div>

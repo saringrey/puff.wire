@@ -1,5 +1,6 @@
 import { ArrowRight, Check, Minus, RotateCcw } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { Scramble } from '../components/ui/ascii';
 import { BRAND } from '../lib/brand';
 import { desktop } from '../services/desktop';
 import { apply, current as currentChoices, leave, palette, soundPrefs, type Choice, type PermId } from './host';
@@ -602,9 +603,8 @@ export function StartupSequence() {
           step layer (z-30, full-window sections) so [Skip setup] stays clickable during the steps. */}
       <header className={`drag absolute inset-x-0 top-0 z-[35] flex h-16 items-center justify-between pr-6 ${desktop.isMac ? 'pl-[96px]' : 'pl-6'}`}>
         <span className="flex items-baseline text-ink">
-          <span className="text-[20px] leading-none font-normal tracking-[-0.01em]">
-            grey.<span className="font-semibold">wire</span>
-          </span>
+          {/* Same face and size as the app's header wordmark (.menu-brand). */}
+          <span className="font-mega text-[24px] leading-none">{BRAND}</span>
         </span>
         <nav className="flex items-center gap-6 font-mono text-[12px] tracking-[0.08em] text-ink uppercase">
           {phase === 'tiers' && !splash && permIndex > 0 && (
@@ -638,9 +638,9 @@ export function StartupSequence() {
       {phase === 'gate' && (
         <div className="absolute inset-0 z-30 flex flex-col items-center justify-center">
           <div className="flex animate-fade-up items-center gap-6">
-            <span className="text-chrome font-mega text-[min(11vw,150px)] leading-none">IGNITE</span>
+            <span className="text-chrome font-mega text-[min(7.4vw,104px)] leading-none whitespace-nowrap">IGNITE</span>
             <OrbButton label="Start" onClick={start} />
-            <span className="text-chrome font-mega text-[min(11vw,150px)] leading-none">THE PEAK</span>
+            <span className="text-chrome font-mega text-[min(7.4vw,104px)] leading-none whitespace-nowrap">THE PEAK</span>
             <ArrowRight aria-hidden="true" strokeWidth={2.6} className="h-[min(7vw,96px)] w-[min(7vw,96px)] text-ink" />
           </div>
           <div className="absolute bottom-10 flex flex-col items-center gap-5">
@@ -656,8 +656,12 @@ export function StartupSequence() {
       {phase === 'hold' && !splash && (
         <div className="absolute inset-x-[10%] bottom-12 z-30 animate-fade-up">
           <div className="mb-2 flex items-end justify-between font-mega text-[clamp(22px,2.6vw,40px)] leading-none text-ink uppercase">
-            <span>Ready to heat things up?</span>
-            <span>Click and hold</span>
+            <span>
+              <Scramble text="Ready to heat things up?" />
+            </span>
+            <span className="gw-caret">
+              <Scramble text="Click and hold" />
+            </span>
           </div>
           <div className="h-3 overflow-hidden rounded-full border border-hair-strong">
             <div ref={holdBarRef} className="h-full origin-left bg-[linear-gradient(90deg,#5e6678,#eef1f7)]" style={{ transform: 'scaleX(0)' }} />
@@ -681,13 +685,13 @@ export function StartupSequence() {
               <div className="absolute inset-x-0 bottom-9 flex flex-col items-center gap-3 text-center">
                 <div className="overflow-hidden">
                   <p data-line className="font-mega text-[clamp(22px,2.4vw,34px)] leading-[1.02] text-ink uppercase">
-                    {splash ? 'Welcome back.' : 'A control room for your Peak Pro.'}
+                    <Scramble text={splash ? 'Welcome back.' : 'A control room for your Peak Pro.'} play={phase === 'tiers' && tier === 0} />
                   </p>
                 </div>
                 {!splash && (
                   <div className="overflow-hidden">
                     <p data-line className="font-mega text-[clamp(22px,2.4vw,34px)] leading-[1.02] text-ink uppercase">
-                      Four quick choices and you’re in.
+                      <Scramble text="Four quick choices and you’re in." play={phase === 'tiers' && tier === 0} />
                     </p>
                   </div>
                 )}
@@ -710,6 +714,7 @@ export function StartupSequence() {
                 choice={choices[t.id]}
                 note={notes[t.id]}
                 nudge={tier === i && max === i ? nudge : 0}
+                active={phase === 'tiers' && tier === i}
                 currently={currently[t.id]}
                 onDecide={(c) => decide(t, c)}
               />
@@ -725,12 +730,12 @@ export function StartupSequence() {
                   </div>
                   <div className="overflow-hidden">
                     <h2 data-line className="mt-2 font-mega text-[clamp(40px,4.6vw,72px)] leading-[0.92] text-ink uppercase">
-                      Ready when
+                      <Scramble text="Ready when" play={phase === 'tiers' && tier === i} />
                     </h2>
                   </div>
                   <div className="overflow-hidden">
-                    <h2 data-line className="font-mega text-[clamp(40px,4.6vw,72px)] leading-[0.92] text-ink uppercase">
-                      you are
+                    <h2 data-line className="gw-caret font-mega text-[clamp(40px,4.6vw,72px)] leading-[0.92] text-ink uppercase">
+                      <Scramble text="you are" play={phase === 'tiers' && tier === i} />
                     </h2>
                   </div>
                   <ul className="mt-6 flex flex-col gap-2 font-mono text-[12px] tracking-[0.06em] text-ink uppercase">
@@ -870,6 +875,7 @@ function PermissionCard({
   choice,
   note,
   nudge,
+  active,
   currently,
   onDecide,
 }: {
@@ -878,6 +884,8 @@ function PermissionCard({
   choice: Choice | undefined;
   note: string | undefined;
   nudge: number;
+  /** This step is on screen: its title decodes in. */
+  active: boolean;
   currently: string | undefined;
   onDecide(c: Choice): void;
 }) {
@@ -895,10 +903,10 @@ function PermissionCard({
         </p>
       </div>
       <h2 className="mt-3">
-        {tier.title.map((line) => (
+        {tier.title.map((line, n) => (
           <span key={line} className="block overflow-hidden">
-            <span data-line className="block font-mega text-[clamp(40px,5vw,78px)] leading-[0.92] text-ink uppercase">
-              {line}
+            <span data-line className={`block font-mega text-[clamp(34px,4.2vw,64px)] leading-[0.92] text-ink uppercase ${n === tier.title.length - 1 ? 'gw-caret' : ''}`}>
+              <Scramble text={line} play={active} />
             </span>
           </span>
         ))}

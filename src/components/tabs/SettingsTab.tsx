@@ -392,6 +392,8 @@ export function SettingsTab() {
         <p className="text-[11px] leading-relaxed text-ink-faint">
           Not possible on the Peak Pro: button macros (it does not report presses), custom haptic patterns, and live power, duty or coil resistance.
         </p>
+        {/* The font's licence (CC BY-ND 3.0) asks for this credit. */}
+        <p className="text-[11px] leading-relaxed text-ink-faint">Display font: Code by Janos (FontStruct), CC BY-ND 3.0.</p>
       </Column>
       <Column className="overflow-y-auto">
         <Look />

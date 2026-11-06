@@ -39,6 +39,7 @@ import { ColorField } from "../lighting/ColorField";
 import { CurveDesigner } from "../thermal/CurveDesigner";
 import { DrawMeter } from "../thermal/DrawMeter";
 import { HeatCurve as HeatChart } from "../thermal/HeatCurveChart";
+import { megaText, Scramble } from "../ui/ascii";
 import {
   Button,
   Group,
@@ -345,20 +346,24 @@ function Live({ slot }: { slot: number }) {
           <h1 key={live ? `live-${session?.name}` : `idle-${profile?.name}`}>
             <RevealLines
               lines={[
-                live ? session!.name : (profile?.name ?? "Your next session"),
+                <span key="name" className="gw-caret">
+                  <Scramble text={live ? session!.name : (profile?.name ?? "Your next session")} />
+                </span>,
               ]}
             />
           </h1>
           {effective && t && (
             <div className="session-target num">
               <span>
-                {deg(
-                  live
-                    ? (t.targetF ?? effective.tempF)
-                    : curve
-                      ? curve.stages[0]!.tempF
-                      : effective.tempF,
-                  unit,
+                {megaText(
+                  deg(
+                    live
+                      ? (t.targetF ?? effective.tempF)
+                      : curve
+                        ? curve.stages[0]!.tempF
+                        : effective.tempF,
+                    unit,
+                  ),
                 )}
               </span>
               <span className="session-target-divider" />

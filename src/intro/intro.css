@@ -18,7 +18,8 @@
 
   --font-sans: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
-  --font-mega: 'Anton', 'Impact', ui-sans-serif, sans-serif;
+  /* The pixel-grid "Code" face, declared in the app's document stylesheet (index.css). */
+  --font-mega: 'GW Code', 'JetBrains Mono', ui-monospace, monospace;
 
   --animate-fade-in: fade-in 220ms var(--ease-out) backwards;
   --animate-fade-up: fade-up 420ms var(--ease-out) backwards;
@@ -216,5 +217,31 @@
 @media (prefers-reduced-motion: reduce) {
   .intro-cursor {
     display: none;
+  }
+}
+
+/* The pixel face's tracking, as in the app (index.css --mega-track): one grid cell between letters. */
+.font-mega {
+  letter-spacing: -0.25em;
+  font-synthesis: none;
+}
+
+/* A terminal caret after the screen's main title: a blinking underscore in the same pixel face. */
+.gw-caret::after {
+  content: '_';
+  animation: gw-caret 1.06s steps(1, end) infinite;
+}
+@keyframes gw-caret {
+  50% {
+    opacity: 0;
+  }
+}
+/* Symbols Code lacks (°, —, →) fall back to the mono at its own spacing; see megaText(). */
+.gw-glyph {
+  letter-spacing: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gw-caret::after {
+    animation: none;
   }
 }
