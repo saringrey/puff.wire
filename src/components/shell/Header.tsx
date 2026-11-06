@@ -4,10 +4,8 @@ import { BRAND } from '../../lib/brand';
 import { desktop } from '../../services/desktop';
 import type { ConnectionState } from '../../services/types';
 import { usePuffcoStore } from '../../store/usePuffcoStore';
-import { NameplateBadge } from '../telemetry/NameplateBadge';
 import { Mega } from '../ui/ascii';
 import { GwNumber, GwSpinner, tick, useGwIndicator } from '../ui/motion';
-import { FirmwareEntry } from './FirmwareEntry';
 
 export const TABS = [
   { id: 'device', label: 'Device', icon: Gauge, word: BRAND },
@@ -32,7 +30,7 @@ const STATE: Record<ConnectionState, { label: string; dot: string }> = {
   READY: { label: 'Ready', dot: 'bg-accent' },
 };
 
-/** Draggable title bar: the wordmark, the nameplate, firmware, status and the connection control. */
+/** Draggable title bar: the wordmark, status and the connection control. Firmware lives in Settings. */
 export function Header() {
   const connection = usePuffcoStore((s) => s.connection);
   const battery = usePuffcoStore((s) => s.telemetry?.batteryPct ?? null);
@@ -46,12 +44,7 @@ export function Header() {
       <span className="menu-brand">
         <Mega text={BRAND} />
       </span>
-      <span className="menu-header-divider" aria-hidden="true" />
-      <div className="menu-device-identity">
-        <NameplateBadge />
-      </div>
       <div className="flex-1" />
-      <FirmwareEntry />
       <div className="menu-status" role="status" data-state={connection.toLowerCase()}>
         <span className={`menu-status-dot ${status.dot} ${pulsing ? 'menu-status-dot-live' : ''}`} aria-hidden="true" />
         <span key={status.label} className="gw-swap">

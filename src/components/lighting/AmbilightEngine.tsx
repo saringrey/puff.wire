@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { ambilight, type EdgeColors } from '../../lighting/ambilight';
 import { toHex } from '../../lighting/color';
 import { useLighting } from '../../store/useLighting';
-import { Button } from '../ui/controls';
+import { CtaButton } from '../ui/motion';
 
 /** Screen ambilight: the rig takes on the colours at the edges of your display. */
 export function AmbilightEngine() {
@@ -47,18 +47,18 @@ export function AmbilightEngine() {
 
   return (
     <div>
-      <div className="flex items-center gap-4">
+      <div className="chapter-actions !mt-0">
         {running ? (
-          <Button icon={<Square size={12} fill="currentColor" />} onClick={() => (ambilight.stop(), setRunning(false))}>
+          <CtaButton color="#ff5a6a" icon={<Square size={11} fill="currentColor" />} onClick={() => (ambilight.stop(), setRunning(false))}>
             Stop sampling
-          </Button>
+          </CtaButton>
         ) : (
-          <Button variant="primary" icon={<Monitor size={15} />} onClick={() => void start()}>
+          <CtaButton icon={<Monitor size={14} />} onClick={() => void start()}>
             Sample my screen
-          </Button>
+          </CtaButton>
         )}
-        <span className="text-[12px] text-ink-faint">About 10 frames a second, downscaled to 64×36 and never saved.</span>
       </div>
+      <p className="mt-3 text-[11.5px] text-ink-faint">About 10 frames a second, downscaled to 64×36 and never saved.</p>
       {error && <p className="mt-3 rounded-xl border border-ember/40 bg-ember/10 px-3 py-2 text-[12.5px] text-ember">{error}</p>}
       <div className="mt-5 grid grid-cols-2 gap-4">
         {swatch('Bottom edge', edges?.bottom, 'Base ring')}

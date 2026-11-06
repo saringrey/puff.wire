@@ -126,8 +126,9 @@
 }
 .intro-flash {
   background:
-    radial-gradient(circle at 50% 46%, rgb(237 233 254 / 0.32), transparent 22%),
-    radial-gradient(circle at 50% 46%, rgb(139 92 246 / 0.42), transparent 58%);
+    radial-gradient(circle at 50% 46%, rgb(236 242 255 / 0.55), transparent 16%),
+    radial-gradient(circle at 50% 46%, rgb(160 190 255 / 0.32), transparent 38%),
+    radial-gradient(circle at 50% 46%, rgb(139 92 246 / 0.4), transparent 70%);
 }
 .intro section [data-line] {
   will-change: transform;

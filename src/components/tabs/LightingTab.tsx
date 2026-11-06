@@ -1,23 +1,22 @@
-import { AudioLines, Clapperboard, Disc, Cpu, Disc3, Grid3x3, Info, Monitor, Moon, Palette, PowerOff, Sparkles } from 'lucide-react';
+import { Info, Moon } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ambilight } from '../../lighting/ambilight';
 import { audioReactive } from '../../lighting/audioReactive';
 import { hex } from '../../lighting/color';
-import { AMBIENT_PRESETS, BUILT_IN_PRESETS } from '../../lighting/presets';
 import { useLighting, useLightRuntime, type LightSource } from '../../store/useLighting';
 import { usePuffcoStore } from '../../store/usePuffcoStore';
-import { useSettings } from '../../store/useSettings';
+import { AlbumArt } from '../lighting/AlbumArt';
 import { AmbilightEngine } from '../lighting/AmbilightEngine';
 import { AudioReactiveEngine } from '../lighting/AudioReactiveEngine';
-import { AlbumArt } from '../lighting/AlbumArt';
 import { Autopilot } from '../lighting/Autopilot';
-import { LivePad } from '../lighting/LivePad';
 import { HardwareModes } from '../lighting/HardwareModes';
 import { KeyframeChoreographer } from '../lighting/KeyframeChoreographer';
+import { LivePad } from '../lighting/LivePad';
 import { PresetBuilder } from '../lighting/PresetBuilder';
-import { PresetGallery, previewHandlers } from '../lighting/PresetGallery';
+import { PresetGallery } from '../lighting/PresetGallery';
 import { RigPreview } from '../lighting/RigPreview';
-import { Column, Group, Switch } from '../ui/controls';
+import { Chapters, type Chapter } from '../ui/chapters';
+import { BracketButton, CtaButton, GwSegmented } from '../ui/motion';
 import { Slider } from '../ui/Slider';
 import { Tip } from '../ui/Tip';
 
@@ -72,44 +71,195 @@ function SleepTimer() {
   );
 }
 
-const SOURCES: Array<{ id: LightSource; label: string; hint: string; icon: ReactNode }> = [
-  { id: 'preset', label: 'Presets', hint: 'Dynamic scenes', icon: <Sparkles size={15} /> },
-  { id: 'custom', label: 'My presets', hint: 'Your patterns', icon: <Palette size={15} /> },
-  { id: 'show', label: 'Timeline', hint: 'Keyframed shows', icon: <Clapperboard size={15} /> },
-  { id: 'audio', label: 'Music sync', hint: 'What your Mac plays', icon: <AudioLines size={15} /> },
-  { id: 'album', label: 'Album art', hint: 'Colours from the cover', icon: <Disc size={15} /> },
-  { id: 'autopilot', label: 'Autopilot', hint: 'A DJ for scenes', icon: <Disc3 size={15} /> },
-  { id: 'pad', label: 'Live pad', hint: 'Play the lights', icon: <Grid3x3 size={15} /> },
-  { id: 'screen', label: 'Screen sync', hint: 'Display edges', icon: <Monitor size={15} /> },
-  { id: 'hardware', label: 'Device modes', hint: 'Built into the Peak', icon: <Cpu size={15} /> },
-  { id: 'off', label: 'Off', hint: 'Leave lights alone', icon: <PowerOff size={15} /> },
-];
+type ChapterId = 'music' | 'album' | 'scenes' | 'auto' | 'make' | 'pad' | 'screen' | 'peak';
 
-const EDITOR: Record<LightSource, { title: string; hint: string; body: ReactNode } | null> = {
-  preset: { title: 'Presets', hint: 'Hover to preview on the rig, click to keep. Thermal, Progress and Heartbeat follow the session.', body: <PresetGallery /> },
-  custom: { title: 'My presets', hint: 'A pattern, up to four colours, speed and spread. Drop in a photo to make a preset from its colours.', body: <PresetBuilder /> },
-  show: { title: 'Timeline', hint: 'Choreograph each LED zone over up to two minutes.', body: <KeyframeChoreographer /> },
-  audio: { title: 'Music sync', hint: 'Pick a look, then tweak its colours. Bass drives the base ring, mids the glass, highs the logo.', body: <AudioReactiveEngine /> },
-  album: { title: 'Album art', hint: 'Two colours from the cover of what Spotify or Apple Music is playing, moving on the Peak. They change with every song.', body: <AlbumArt /> },
-  autopilot: { title: 'Autopilot', hint: 'Plays your pick of scenes in turn with crossfades, changing on the beat when music plays.', body: <Autopilot /> },
-  pad: { title: 'Live pad', hint: 'Hit a pad and the Peak lights up that colour instantly. Made for parties.', body: <LivePad /> },
-  screen: { title: 'Screen sync', hint: 'The rig takes the colours at the edges of your screen.', body: <AmbilightEngine /> },
-  hardware: { title: 'Device modes', hint: 'Hand the lights back to the Peak’s own firmware.', body: <HardwareModes /> },
-  off: null,
+/** Which chapter holds each light source. */
+const HOME: Record<LightSource, ChapterId> = {
+  audio: 'music',
+  album: 'album',
+  preset: 'scenes',
+  autopilot: 'auto',
+  custom: 'make',
+  show: 'make',
+  pad: 'pad',
+  screen: 'screen',
+  hardware: 'peak',
+  off: 'peak',
 };
 
-/** Lighting Studio: preview, what drives the LEDs, and the editor for it. Three columns, no scrolling. */
+/** The chapter you were last on, so leaving the tab and coming back keeps your place. */
+let lastChapter: ChapterId | null = null;
+
+/** "Put it on the Peak" for a source that does not start itself, or nothing once it is live. */
+function UseIt({ source, children }: { source: LightSource; children: ReactNode }) {
+  const live = useLighting((s) => s.source === source);
+  if (live) return null;
+  return (
+    <div className="chapter-actions !mt-0 mb-5">
+      <CtaButton onClick={() => useLighting.getState().set('source', source)}>{children}</CtaButton>
+    </div>
+  );
+}
+
+/** Your own patterns, or a keyframed show: two ways to make a look, one chapter. */
+function MakeYourOwn() {
+  const source = useLighting((s) => s.source);
+  const [mode, setMode] = useState<'custom' | 'show'>(source === 'show' ? 'show' : 'custom');
+  return (
+    <div>
+      <div className="mb-5 flex flex-wrap items-center gap-3">
+        <GwSegmented<'custom' | 'show'>
+          label="Make"
+          value={mode}
+          onChange={setMode}
+          options={[
+            { value: 'custom', label: 'Pattern' },
+            { value: 'show', label: 'Timeline' },
+          ]}
+        />
+        {source !== mode && (
+          <CtaButton onClick={() => useLighting.getState().set('source', mode)}>{mode === 'custom' ? 'Light it with this' : 'Play this show'}</CtaButton>
+        )}
+      </div>
+      {mode === 'custom' ? <PresetBuilder /> : <KeyframeChoreographer />}
+    </div>
+  );
+}
+
+/** The Peak's own lantern modes, or the app stepping back from the lights altogether. */
+function PeakModes() {
+  const source = useLighting((s) => s.source);
+  const set = useLighting((s) => s.set);
+  return (
+    <div>
+      <UseIt source="hardware">Hand the lights to the Peak</UseIt>
+      <HardwareModes />
+      <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-line pt-4 text-[12.5px] text-ink-dim">
+        {source === 'off' ? (
+          <>
+            <span>The app is leaving the lights alone.</span>
+            <BracketButton onClick={() => set('source', 'preset')}>Light them again</BracketButton>
+          </>
+        ) : (
+          <>
+            <span>Or let the app step back entirely.</span>
+            <BracketButton onClick={() => set('source', 'off')}>Leave the lights alone</BracketButton>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+const CHAPTERS: Array<Omit<Chapter, 'live' | 'status'> & { sources: LightSource[] }> = [
+  {
+    id: 'music',
+    rail: 'Music',
+    word: 'MUSIC',
+    eyebrow: 'Reacts to what your Mac plays',
+    title: ['Music', 'sync'],
+    hint: 'Pick a look, then press start. Bass drives the base ring, mids the glass, highs the logo.',
+    body: <AudioReactiveEngine />,
+    sources: ['audio'],
+  },
+  {
+    id: 'album',
+    rail: 'Album',
+    word: 'ALBUM',
+    eyebrow: 'Colours from the cover',
+    title: ['Album art', 'color sync'],
+    hint: 'The two strongest colours on the cover of what Spotify or Apple Music is playing. They change with every song.',
+    body: (
+      <>
+        <UseIt source="album">Use album colours</UseIt>
+        <AlbumArt />
+      </>
+    ),
+    sources: ['album'],
+  },
+  {
+    id: 'scenes',
+    rail: 'Scenes',
+    word: 'SCENES',
+    eyebrow: 'Living scenes',
+    title: ['Scenes'],
+    hint: 'Hover one to try it on the rig, click to keep it. Thermal, Progress and Heartbeat follow your session.',
+    body: <PresetGallery />,
+    sources: ['preset'],
+  },
+  {
+    id: 'auto',
+    rail: 'Autopilot',
+    word: 'AUTO',
+    eyebrow: 'A DJ for scenes',
+    title: ['Autopilot'],
+    hint: 'Plays your pick of scenes in turn with crossfades, changing on the beat when music plays.',
+    body: (
+      <>
+        <UseIt source="autopilot">Start autopilot</UseIt>
+        <Autopilot />
+      </>
+    ),
+    sources: ['autopilot'],
+  },
+  {
+    id: 'make',
+    rail: 'Make',
+    word: 'MAKE',
+    eyebrow: 'Patterns and shows',
+    title: ['Make', 'your own'],
+    hint: 'A pattern of up to four colours (drop a photo in for its colours), or a show you choreograph zone by zone.',
+    body: <MakeYourOwn />,
+    sources: ['custom', 'show'],
+  },
+  {
+    id: 'pad',
+    rail: 'Live pad',
+    word: 'PAD',
+    eyebrow: 'Play the lights',
+    title: ['Live pad'],
+    hint: 'Hit a pad and the Peak lights up that colour instantly. Made for parties.',
+    body: (
+      <>
+        <UseIt source="pad">Play the pad</UseIt>
+        <LivePad />
+      </>
+    ),
+    sources: ['pad'],
+  },
+  {
+    id: 'screen',
+    rail: 'Screen',
+    word: 'SCREEN',
+    eyebrow: 'Display edges',
+    title: ['Screen', 'sync'],
+    hint: 'The rig takes the colours at the edges of your screen.',
+    body: <AmbilightEngine />,
+    sources: ['screen'],
+  },
+  {
+    id: 'peak',
+    rail: 'Peak modes',
+    word: 'PEAK',
+    eyebrow: 'Built into the Peak',
+    title: ['Peak', 'modes'],
+    hint: 'Hand the lights back to the Peak’s own firmware, or have the app leave them alone.',
+    body: <PeakModes />,
+    sources: ['hardware', 'off'],
+  },
+];
+
+/**
+ * Lighting Studio: one way to light the Peak at a time, moved through like the setup's steps, with
+ * the rig staying put on the right.
+ */
 export function LightingTab() {
   const source = useLighting((s) => s.source);
   const brightness = useLighting((s) => s.brightness);
-  const transitionMs = useLighting((s) => s.transitionMs);
-  const ambientPresetId = useLighting((s) => s.ambientPresetId);
   const set = useLighting((s) => s.set);
   const ambient = useLightRuntime((s) => s.ambient);
-  const ambientArt = useSettings((s) => s.ambientArt);
-  const ambientAfter = useSettings((s) => s.ambientAfterMin);
-  const setSetting = useSettings((s) => s.set);
   const connected = usePuffcoStore((s) => s.telemetry !== null);
+  const [at, setAt] = useState<ChapterId>(() => lastChapter ?? HOME[source]);
 
   // Release the microphone or screen capture when their source is no longer in use.
   useEffect(() => {
@@ -124,94 +274,43 @@ export function LightingTab() {
   // Never leave a hover preview stuck on after leaving the tab.
   useEffect(() => () => useLightRuntime.getState().set({ preview: null }), []);
 
-  const editor = EDITOR[source];
+  const chapters: Chapter[] = CHAPTERS.map(({ sources, ...c }) => {
+    const live = sources.includes(source) && source !== 'off';
+    return { ...c, live, status: live ? <span className="chapter-status">On your Peak now</span> : undefined };
+  });
+
+  const aside = (
+    <>
+      <div className="relative min-h-0 flex-1">
+        <RigPreview labels className="h-full" />
+        {ambient && (
+          <span className="absolute top-1 left-1/2 -translate-x-1/2 rounded-full border border-line bg-black/70 px-3 py-1 text-[11.5px] whitespace-nowrap text-ink-dim">
+            Desk art. Move the mouse to wake.
+          </span>
+        )}
+      </div>
+      <Slider label="Brightness" value={Math.round(brightness * 100)} min={5} max={100} step={1} display={`${Math.round(brightness * 100)}%`} onChange={(v) => set('brightness', v / 100)} />
+      <SleepTimer />
+      <p className="flex items-center gap-1.5 text-[11.5px] text-ink-faint">
+        <LinkStatus connected={connected} source={source} />
+        <Tip content="The Peak Pro shows one colour at a time plus a brightness per zone. Four-colour designs blend to one hue on the device; the previews show the design.">
+          <Info size={12} className="cursor-help" />
+        </Tip>
+      </p>
+    </>
+  );
 
   return (
-    <div className="mx-auto grid h-full max-w-[1400px] grid-cols-[minmax(260px,340px)_230px_minmax(0,1fr)] px-8 pt-2 pb-2 [&>*]:px-6 [&>*:first-child]:pl-0 [&>*:last-child]:pr-0 [&>*+*]:border-l [&>*+*]:border-line">
-      <Column>
-        <div className="relative min-h-0 flex-1">
-          <RigPreview labels className="h-full" />
-          {ambient && (
-            <span className="absolute top-1 left-1/2 -translate-x-1/2 rounded-full border border-line bg-black/70 px-3 py-1 text-[11.5px] whitespace-nowrap text-ink-dim">
-              Desk art. Move the mouse to wake.
-            </span>
-          )}
-        </div>
-        <Slider label="Brightness" value={Math.round(brightness * 100)} min={5} max={100} step={1} display={`${Math.round(brightness * 100)}%`} onChange={(v) => set('brightness', v / 100)} />
-        <Slider label="Crossfade" value={transitionMs} min={0} max={3000} step={100} display={transitionMs ? `${(transitionMs / 1000).toFixed(1)} s` : 'Cut'} onChange={(v) => set('transitionMs', v)} />
-        <SleepTimer />
-        <p className="flex items-center gap-1.5 text-[11.5px] text-ink-faint">
-          <LinkStatus connected={connected} source={source} />
-          <Tip content="The Peak Pro shows one colour at a time plus a brightness per zone. Four-colour designs blend to one hue on the device; the preview shows the design.">
-            <Info size={12} className="cursor-help" />
-          </Tip>
-        </p>
-      </Column>
-
-      <Column>
-        <Group title="Source">
-          <ul className="grid grid-cols-2 gap-1" role="radiogroup" aria-label="Light source">
-            {SOURCES.map((s) => {
-              const on = s.id === source;
-              return (
-                <li key={s.id}>
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={on}
-                    title={s.hint}
-                    onClick={() => set('source', s.id)}
-                    className={`gw-chrome no-drag flex w-full flex-col items-start gap-1 rounded-xl border border-transparent px-2.5 py-2 text-left ${on ? 'bg-white/[0.08]' : 'hover:bg-white/[0.04]'}`}
-                  >
-                    <span className={on ? 'text-accent' : 'text-ink-dim'}>{s.icon}</span>
-                    <span className="block text-[12.5px] leading-tight text-ink">{s.label}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </Group>
-        <Group title="Desk art" action={<Switch label="Ambient desk art" checked={ambientArt} onChange={(v) => setSetting('ambientArt', v)} />}>
-          <p className="text-[11.5px] text-ink-dim">A calm scene after {ambientAfter} idle minutes.</p>
-          {ambientArt && (
-            <>
-              <div className="mt-2.5">
-                <Slider label="Idle time" value={ambientAfter} min={1} max={30} step={1} display={`${ambientAfter} min`} onChange={(v) => setSetting('ambientAfterMin', v)} />
-              </div>
-              <div className="mt-2.5 flex flex-wrap gap-1.5">
-                {AMBIENT_PRESETS.map((id) => {
-                  const p = BUILT_IN_PRESETS.find((x) => x.id === id);
-                  if (!p) return null;
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      title={p.name}
-                      aria-label={p.name}
-                      aria-pressed={id === ambientPresetId}
-                      {...previewHandlers('preset', id)}
-                      onClick={() => set('ambientPresetId', id)}
-                      className={`no-drag h-7 w-7 rounded-full transition ${id === ambientPresetId ? 'ring-2 ring-accent ring-offset-2 ring-offset-black' : 'opacity-80 hover:opacity-100'}`}
-                      style={{ background: `linear-gradient(135deg, ${p.swatch.join(',')})` }}
-                    />
-                  );
-                })}
-              </div>
-            </>
-          )}
-        </Group>
-      </Column>
-
-      <Column className="overflow-y-auto">
-        {editor ? (
-          <Group title={editor.title}>
-            <p className="mb-3 text-[12px] text-ink-dim">{editor.hint}</p>
-            {editor.body}
-          </Group>
-        ) : (
-          <p className="pt-8 text-[13px] text-ink-dim">The app is leaving the Peak’s lights alone.</p>
-        )}
-      </Column>
-    </div>
+    <Chapters
+      label="Lighting Studio"
+      chapters={chapters}
+      value={at}
+      onChange={(id) => {
+        lastChapter = id as ChapterId;
+        setAt(id as ChapterId);
+      }}
+      aside={aside}
+      className="mx-auto max-w-[1500px]"
+    />
   );
 }

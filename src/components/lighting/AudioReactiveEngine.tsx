@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 import { audioReactive, listInputs, type AudioSource } from '../../lighting/audioReactive';
 import { currentBands } from '../../lighting/lightEngine';
 import { useLighting, useLightRuntime } from '../../store/useLighting';
-import { Button, inputClass, Row, Segmented, Switch } from '../ui/controls';
+import { inputClass, Row, Switch } from '../ui/controls';
+import { CtaButton, GwSegmented } from '../ui/motion';
 import { Slider } from '../ui/Slider';
 import { useCanvasLoop } from '../visualizers/live';
 import { ColorField } from './ColorField';
@@ -108,9 +109,18 @@ export function AudioReactiveEngine() {
   };
 
   return (
-    <div>
-      <div className="flex flex-wrap items-center gap-4">
-        <Segmented<AudioSource>
+    <div className="flex flex-col gap-4">
+      <div className="chapter-actions !mt-0">
+        {running ? (
+          <CtaButton color="#ff5a6a" icon={<Square size={11} fill="currentColor" />} onClick={stop}>
+            Stop listening
+          </CtaButton>
+        ) : (
+          <CtaButton busy={pending} onClick={() => void start()} disabled={pending}>
+            {pending ? 'Asking macOS' : 'Start listening'}
+          </CtaButton>
+        )}
+        <GwSegmented<AudioSource>
           label="Audio source"
           value={audio.input}
           onChange={(v) => {
@@ -118,72 +128,64 @@ export function AudioReactiveEngine() {
             setAudio({ input: v });
           }}
           options={[
-            { value: 'system', label: <><MonitorSpeaker size={14} /> This Mac</> },
-            { value: 'input', label: <><Mic size={14} /> Input device</> },
+            { value: 'system', label: <span className="inline-flex items-center gap-1.5"><MonitorSpeaker size={13} /> This Mac</span> },
+            { value: 'input', label: <span className="inline-flex items-center gap-1.5"><Mic size={13} /> Input</span> },
           ]}
         />
-        {audio.input === 'input' && (
-          <select className={`${inputClass} max-w-[260px]`} value={audio.deviceId} aria-label="Input device" onChange={(e) => (stop(), setAudio({ deviceId: e.target.value }))}>
-            <option value="">Default input</option>
-            {inputs.map((d) => (
-              <option key={d.deviceId} value={d.deviceId}>
-                {d.label || 'Unnamed input'}
-              </option>
-            ))}
-          </select>
-        )}
-        {running ? (
-          <Button icon={<Square size={12} fill="currentColor" />} onClick={stop}>
-            Stop listening
-          </Button>
-        ) : (
-          <Button variant="primary" onClick={() => void start()} disabled={pending}>
-            {pending ? 'Asking macOS' : 'Start listening'}
-          </Button>
-        )}
       </div>
-      <p className="mt-2 text-[11.5px] leading-relaxed text-ink-faint">
-        {audio.input === 'system'
-          ? 'Follows whatever your Mac plays. Nothing is recorded or sent anywhere. macOS 13 or later.'
-          : 'A microphone reacts to a speaker in the room; BlackHole routes a single app.'}
-      </p>
-      {error && <p className="mt-3 rounded-xl border border-ember/40 bg-ember/10 px-3 py-2 text-[12.5px] text-ember">{error}</p>}
+      {error && <p className="rounded-xl border border-ember/40 bg-ember/10 px-3 py-2 text-[12.5px] text-ember">{error}</p>}
 
-      <div className="mt-2.5">
-        <MusicPresets />
-      </div>
-      <div className="mt-2.5">
-        <NowPlayingCard />
-      </div>
-      <div className="mt-2.5 rounded-2xl border border-line bg-black/25 p-2">
-        <Spectrum />
-      </div>
+      <MusicPresets />
+      <NowPlayingCard />
 
-      <div className="mt-3 grid grid-cols-2 gap-6">
-        <Slider label="Sensitivity" value={audio.sensitivity} min={0.5} max={3} step={0.1} display={`${audio.sensitivity.toFixed(1)}×`} onChange={(v) => setAudio({ sensitivity: v })} />
-        <div className="flex items-end gap-5">
-          {(
-            [
-              ['bass', 'Bass → base ring'],
-              ['mid', 'Mids → under-glass'],
-              ['high', 'Highs → logo'],
-            ] as const
-          ).map(([k, label]) => (
-            <label key={k} className="flex flex-col items-center gap-1.5 text-[11px] text-ink-dim">
-              <ColorField label={label} value={audio[k]} onChange={(v) => setAudio({ [k]: v })} />
-              {label.split(' → ')[0]}
-            </label>
-          ))}
+      <details className="ch-more">
+        <summary>Fine tune</summary>
+        <div className="flex flex-col gap-3 pt-3">
+          {audio.input === 'input' && (
+            <select className={`${inputClass} max-w-[320px]`} value={audio.deviceId} aria-label="Input device" onChange={(e) => (stop(), setAudio({ deviceId: e.target.value }))}>
+              <option value="">Default input</option>
+              {inputs.map((d) => (
+                <option key={d.deviceId} value={d.deviceId}>
+                  {d.label || 'Unnamed input'}
+                </option>
+              ))}
+            </select>
+          )}
+          <p className="text-[11.5px] leading-relaxed text-ink-faint">
+            {audio.input === 'system'
+              ? 'Follows whatever your Mac plays. Nothing is recorded or sent anywhere. macOS 13 or later.'
+              : 'A microphone reacts to a speaker in the room; BlackHole routes a single app.'}
+          </p>
+          <div className="rounded-2xl border border-line bg-black/40 p-2">
+            <Spectrum />
+          </div>
+          <div className="grid grid-cols-2 gap-6">
+            <Slider label="Sensitivity" value={audio.sensitivity} min={0.5} max={3} step={0.1} display={`${audio.sensitivity.toFixed(1)}×`} onChange={(v) => setAudio({ sensitivity: v })} />
+            <div className="flex items-end gap-5">
+              {(
+                [
+                  ['bass', 'Bass → base ring'],
+                  ['mid', 'Mids → under-glass'],
+                  ['high', 'Highs → logo'],
+                ] as const
+              ).map(([k, label]) => (
+                <label key={k} className="flex flex-col items-center gap-1.5 text-[11px] text-ink-dim">
+                  <ColorField label={label} value={audio[k]} onChange={(v) => setAudio({ [k]: v })} />
+                  {label.split(' → ')[0]}
+                </label>
+              ))}
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-x-6">
+            <Row label="Beat flash" hint="Kicks flash the lights.">
+              <Switch label="Beat flash" checked={audio.beatFlash} onChange={(v) => setAudio({ beatFlash: v })} />
+            </Row>
+            <Row label="Drop detector" hint="Goes off when the beat drops.">
+              <Switch label="Drop detector" checked={audio.drops} onChange={(v) => setAudio({ drops: v })} />
+            </Row>
+          </div>
         </div>
-      </div>
-      <div className="mt-1 grid grid-cols-2 gap-x-6">
-        <Row label="Beat flash" hint="Kicks flash the lights.">
-          <Switch label="Beat flash" checked={audio.beatFlash} onChange={(v) => setAudio({ beatFlash: v })} />
-        </Row>
-        <Row label="Drop detector" hint="Goes off when the beat drops.">
-          <Switch label="Drop detector" checked={audio.drops} onChange={(v) => setAudio({ drops: v })} />
-        </Row>
-      </div>
+      </details>
     </div>
   );
 }
