@@ -14,9 +14,14 @@ import { StartupSequence } from './StartupSequence';
 import { useIntro } from './useIntro';
 
 // Installed when this module loads, before the app registers its own shortcuts, so it runs first.
-let releaseKeys: (() => void) | null = guardKeys(() => useIntro.getState().mode !== null);
+// A replay from Settings puts it back; it is a capturing listener on window, so it still goes first.
+const introOn = (): boolean => useIntro.getState().mode !== null;
+let releaseKeys: (() => void) | null = guardKeys(introOn);
 useIntro.subscribe((s) => {
-  if (s.mode !== null) return;
+  if (s.mode !== null) {
+    releaseKeys ??= guardKeys(introOn);
+    return;
+  }
   releaseKeys?.();
   releaseKeys = null;
 });

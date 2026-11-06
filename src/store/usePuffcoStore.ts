@@ -93,6 +93,12 @@ function message(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
 }
 
+/** The Peak was readable until now: the welcome's "seen 2 hours ago" counts from here. */
+function stampLastSeen(): void {
+  const s = useSettings.getState();
+  if (s.lastSeen) s.set('lastSeen', { ...s.lastSeen, at: Date.now() });
+}
+
 function connectionFor(t: Telemetry): ConnectionState {
   if (t.phase === 'PREHEAT') return 'HEATING';
   if (t.phase === 'ACTIVE' || t.phase === 'FADE') return 'READY';
@@ -229,6 +235,15 @@ export const usePuffcoStore = create<PuffcoState>((set, get) => {
     set({ drawIndex: v, session: { ...s } });
   };
 
+  /** Keeps name, battery and dabs for the next launch's welcome. Writes only when one of them changes. */
+  const rememberDevice = (t: Telemetry, now: number): void => {
+    const s = useSettings.getState();
+    const prev = s.lastSeen;
+    const next = { name: t.deviceName, batteryPct: t.batteryPct ?? prev?.batteryPct ?? null, charging: t.charging, dabs: t.dabs ?? prev?.dabs ?? null };
+    if (prev && prev.name === next.name && prev.batteryPct === next.batteryPct && prev.charging === next.charging && prev.dabs === next.dabs) return;
+    s.set('lastSeen', { ...next, at: now });
+  };
+
   const trackDevice = (t: Telemetry, now: number): void => {
     const settings = useSettings.getState();
     // Heater-on hours.
@@ -274,6 +289,7 @@ export const usePuffcoStore = create<PuffcoState>((set, get) => {
     // Remember which Peak this is, so the device view shows it even before it connects.
     const cw = detectColorway(t.model, t.deviceName);
     if (cw && cw !== useSettings.getState().lastColorway) useSettings.getState().set('lastColorway', cw);
+    rememberDevice(t, now);
 
     // A session started from the device itself (button press) still gets tracked.
     if (t.phase !== 'IDLE' && !get().session) {
@@ -344,6 +360,7 @@ export const usePuffcoStore = create<PuffcoState>((set, get) => {
           onDisconnect: (reason) => {
             if (driver !== d) return;
             driver = null;
+            stampLastSeen();
             set({ connection: 'DISCONNECTED', telemetry: null, session: null, error: reason, lightStatus: null });
           },
         });
@@ -356,6 +373,7 @@ export const usePuffcoStore = create<PuffcoState>((set, get) => {
     async disconnect() {
       const d = driver;
       driver = null;
+      if (get().telemetry) stampLastSeen();
       set({ connection: 'DISCONNECTED', telemetry: null, session: null, lightStatus: null });
       await d?.disconnect().catch(() => undefined);
     },
@@ -496,6 +514,13 @@ export const usePuffcoStore = create<PuffcoState>((set, get) => {
     dismissNotice: () => set({ notice: null }),
   };
 });
+
+// Quitting while connected: the Peak was still in reach at this moment.
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', () => {
+    if (usePuffcoStore.getState().telemetry) stampLastSeen();
+  });
+}
 
 /**
  * The colour the whole UI takes on while a profile heats, or null when idle.
