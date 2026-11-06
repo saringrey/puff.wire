@@ -94,6 +94,7 @@ function createWindow(): void {
     minHeight: 720,
     show: false,
     backgroundColor: '#05060a',
+    title: app.getName(),
     titleBarStyle: 'hiddenInset',
     trafficLightPosition: { x: 18, y: 20 },
     webPreferences: {
@@ -110,6 +111,11 @@ function createWindow(): void {
 
   installBluetoothChooser(win);
   win.once('ready-to-show', () => win?.show());
+  // With the inset title bar macOS still prints the window title, centred along the top, in full
+  // screen. The window keeps its name for Mission Control and the Window menu, but not on screen.
+  win.on('page-title-updated', (e) => e.preventDefault());
+  win.on('enter-full-screen', () => win?.setTitle(''));
+  win.on('leave-full-screen', () => win?.setTitle(app.getName()));
   win.on('closed', () => (win = null));
 
   win.webContents.setWindowOpenHandler(({ url }) => {

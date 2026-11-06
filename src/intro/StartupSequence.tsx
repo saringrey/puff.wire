@@ -85,15 +85,15 @@ const TIERS: Tier[] = [
   {
     kind: 'perm',
     id: 'album',
-    word: 'COVERS',
+    word: 'ALBUM ART',
     rail: 'ART',
     color: '#f59e0b',
-    title: ['Paint the lights', 'with album art'],
+    title: ['Album art', 'color sync'],
     body: 'Reads the cover of what’s playing in Spotify or Apple Music and lights your Peak Pro to match it.',
-    allow: 'Allow album colours',
+    allow: 'Allow color sync',
     decline: 'Not now',
-    allowNote: 'Album colours on.',
-    declineNote: 'Album colours off. Allow them later from Lighting Studio.',
+    allowNote: 'Album art color sync on.',
+    declineNote: 'Album art color sync off. Turn it on later from Lighting Studio.',
     side: 'right',
   },
   { kind: 'ready', word: 'READY', rail: 'GO' },
@@ -210,6 +210,9 @@ export function StartupSequence() {
   const holdBarRef = useRef<HTMLDivElement>(null);
   const cursorRef = useRef<HTMLDivElement>(null);
   const flashRef = useRef<HTMLDivElement>(null);
+  const fxRef = useRef<HTMLCanvasElement>(null);
+  const heroCopyRef = useRef<HTMLDivElement>(null);
+  const heroMeasure = useRef(true);
 
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
@@ -231,7 +234,7 @@ export function StartupSequence() {
   useEffect(() => {
     let stage: PeakStage | null = null;
     try {
-      stage = new PeakStage(canvasRef.current!);
+      stage = new PeakStage(canvasRef.current!, fxRef.current);
     } catch {
       setStageFailed(true);
       ready.current.stage = true;
@@ -242,10 +245,14 @@ export function StartupSequence() {
       ready.current.stage = true;
     };
     stage.start();
-    const onResize = (): void => stage!.resize();
+    const onResize = (): void => {
+      stage!.resize();
+      heroMeasure.current = true;
+    };
     window.addEventListener('resize', onResize);
     void document.fonts.ready.then(() => {
       ready.current.fonts = true;
+      heroMeasure.current = true;
     });
     return () => {
       window.removeEventListener('resize', onResize);
@@ -304,13 +311,20 @@ export function StartupSequence() {
     window.setTimeout(() => useIntro.getState().finish(), reducedRef.current ? 400 : 1500);
   }, []);
 
-  const shatter = useCallback(() => {
+  /** The hold is complete: the charge discharges through the cage. */
+  const discharge = useCallback(() => {
     holdSound.current?.stop();
     holdSound.current = null;
     hold.current = 1;
-    if (stageRef.current) stageRef.current.input.shatterAt = performance.now();
-    sfx.shatter();
-    flashRef.current?.animate([{ opacity: 0.9 }, { opacity: 0 }], { duration: 900, easing: 'cubic-bezier(0.22,1,0.36,1)' });
+    if (stageRef.current) stageRef.current.input.zapAt = performance.now();
+    sfx.discharge();
+    // A lightning flash: a strike, a gap, a second strike, then the afterglow.
+    flashRef.current?.animate(
+      reducedRef.current
+        ? [{ opacity: 0.6 }, { opacity: 0 }]
+        : [{ opacity: 0 }, { opacity: 1, offset: 0.04 }, { opacity: 0.15, offset: 0.1 }, { opacity: 0.85, offset: 0.16 }, { opacity: 0.3, offset: 0.3 }, { opacity: 0 }],
+      { duration: reducedRef.current ? 500 : 1100, easing: 'linear' },
+    );
     setPhase('tiers');
     if (mode === 'splash') {
       window.setTimeout(exit, welcomeMs);
@@ -438,7 +452,7 @@ export function StartupSequence() {
       const p = phaseRef.current;
       const red = reducedRef.current;
 
-      // Hold to shatter. The splash fills itself.
+      // Hold to charge. The splash charges itself.
       if (p === 'hold') {
         if (mode === 'splash') {
           splashHoldFrom ||= now;
@@ -454,7 +468,7 @@ export function StartupSequence() {
         }
         holdSound.current?.set(hold.current);
         if (holdBarRef.current) holdBarRef.current.style.transform = `scaleX(${hold.current})`;
-        if (hold.current >= 1) shatter();
+        if (hold.current >= 1) discharge();
       }
 
       // Lenis-style eased virtual scroll.
@@ -465,7 +479,7 @@ export function StartupSequence() {
 
       if (stage) {
         stage.input.progress = c;
-        stage.input.hold = p === 'hold' ? hold.current : stage.input.shatterAt ? 0 : hold.current;
+        stage.input.hold = p === 'hold' ? hold.current : stage.input.zapAt ? 0 : hold.current;
         stage.input.px = (pointer.current.x / window.innerWidth) * 2 - 1;
         stage.input.py = (pointer.current.y / window.innerHeight) * 2 - 1;
       }
@@ -491,6 +505,19 @@ export function StartupSequence() {
         el.style.opacity = String(clamp(1 - Math.abs(d) * 1.5, 0, 1) * shown);
         el.style.transform = `translate3d(${-d * 22}vw, -50%, 0)`;
       });
+
+      // The hero's copy sits under the "grey" of the giant word: measure where that word landed.
+      const word = wordRefs.current[0]?.firstElementChild;
+      const copy = heroCopyRef.current;
+      if (heroMeasure.current && word && copy && (p === 'hold' || p === 'tiers')) {
+        heroMeasure.current = false;
+        const r = word.getBoundingClientRect();
+        const left = r.left + c * 0.22 * window.innerWidth;
+        copy.style.left = `${Math.max(24, left)}px`;
+        copy.style.top = `${r.bottom + Math.max(16, r.height * 0.15)}px`;
+        // "grey" is a little under half of "grey.wire".
+        copy.style.width = `${Math.max(260, r.width * 0.5)}px`;
+      }
 
       // Progress rail.
       const frac = c / (TIERS.length - 1);
@@ -531,7 +558,7 @@ export function StartupSequence() {
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [mode, shatter]);
+  }, [mode, discharge]);
 
   // Only the current tier is focusable.
   useEffect(() => {
@@ -590,7 +617,9 @@ export function StartupSequence() {
             className={`absolute top-[50%] left-0 w-full text-center font-mega leading-[0.8] whitespace-nowrap opacity-0 ${t.kind === 'hero' ? 'text-chrome py-[0.2em]' : 'text-outline-soft uppercase'}`}
             style={{ fontSize: `min(24vw, ${172 / t.word.length}vw)` }}
           >
-            <Mega text={t.word} />
+            <span className="inline-block">
+              <Mega text={t.word} />
+            </span>
           </span>
         ))}
       </div>
@@ -602,7 +631,9 @@ export function StartupSequence() {
         style={{ opacity: sceneVisible && !stageFailed ? 1 : 0, transition: 'opacity 900ms var(--ease-out)' }}
       />
       <div aria-hidden="true" className="halftone pointer-events-none absolute inset-0 z-20" />
-      {/* The shatter's flash: a violet bloom out of the device, never a white screen. */}
+      {/* The electricity: arcs, sparks and the shockwave, drawn by the stage over the 3D scene. */}
+      <canvas ref={fxRef} aria-hidden="true" className="pointer-events-none absolute inset-0 z-[25] h-full w-full" />
+      {/* The discharge's flash: a cold blue-white strike with a violet bloom, never a flat white screen. */}
       <div ref={flashRef} aria-hidden="true" className="intro-flash pointer-events-none absolute inset-0 z-40 opacity-0" />
 
       {/* Top bar: wordmark, step, skip. */}
@@ -698,25 +729,26 @@ export function StartupSequence() {
             {t.kind === 'hero' && splash && (phase === 'tiers' || phase === 'exit') && <WelcomeBack data={greet} ms={welcomeMs} />}
 
             {t.kind === 'hero' && !splash && (
-              <div className="absolute inset-x-0 bottom-9 flex flex-col items-center gap-3 text-center">
-                <div className="overflow-hidden">
-                  <p data-line className="font-mega text-[clamp(22px,2.4vw,34px)] leading-[1.02] text-ink uppercase">
-                    <Scramble text="A control room for your Peak Pro." play={phase === 'tiers' && tier === 0} />
-                  </p>
+              <>
+                {/* Under the "grey" of the giant word; placed by the frame loop once the word has laid out. */}
+                <div ref={heroCopyRef} className="absolute top-[64%] left-[12vw] flex w-[34vw] flex-col items-start gap-2 text-left">
+                  <div className="overflow-hidden">
+                    <p data-line className="font-mono text-[12px] tracking-[0.16em] text-ink-dim uppercase">
+                      [A control room for your Peak Pro]
+                    </p>
+                  </div>
+                  <div className="overflow-hidden">
+                    <p data-line className="gw-caret font-mega text-[clamp(24px,2.6vw,40px)] leading-[1.02] text-ink uppercase">
+                      <Scramble text="Four clicks to freedom" play={phase === 'tiers' && tier === 0} />
+                    </p>
+                  </div>
                 </div>
-                <div className="overflow-hidden">
-                  <p data-line className="font-mega text-[clamp(22px,2.4vw,34px)] leading-[1.02] text-ink uppercase">
-                    <Scramble text="Four quick choices and you’re in." play={phase === 'tiers' && tier === 0} />
-                  </p>
+                <div className="absolute inset-x-0 bottom-9 flex justify-center">
+                  <button type="button" onClick={() => go(1)} className="no-drag flex items-center gap-2 font-mono text-[12px] tracking-[0.14em] text-ink uppercase">
+                    <span className="scroll-cue" aria-hidden="true" /> Scroll to begin
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => go(1)}
-                  className="no-drag mt-2 flex items-center gap-2 font-mono text-[12px] tracking-[0.14em] text-ink uppercase"
-                >
-                  <span className="scroll-cue" aria-hidden="true" /> Scroll to begin
-                </button>
-              </div>
+              </>
             )}
 
             {t.kind === 'perm' && (
@@ -784,7 +816,7 @@ export function StartupSequence() {
                   {PERMS.map((perm) => (
                     <span
                       key={perm.id}
-                      className={`font-mega text-[clamp(36px,6.6vw,110px)] leading-[0.8] uppercase ${choices[perm.id] === 'allow' ? 'text-ink' : 'text-outline'}`}
+                      className={`font-mega text-[clamp(30px,5.4vw,92px)] leading-[0.8] whitespace-nowrap uppercase ${choices[perm.id] === 'allow' ? 'text-ink' : 'text-outline'}`}
                     >
                       <Mega text={perm.word} />
                     </span>

@@ -1,5 +1,8 @@
-import { BUILT_IN_PRESETS } from '../../lighting/presets';
+import { useState, type CSSProperties } from 'react';
+import { BUILT_IN_PRESETS, type LightEnv, type PresetDef } from '../../lighting/presets';
 import { useLighting, useLightRuntime } from '../../store/useLighting';
+import { useCanvasLoop, type LiveFrame } from '../visualizers/live';
+import { paintZones } from './orb';
 
 /** Hover a preset to try it on the rig (and the Peak); click to keep it. */
 export function previewHandlers(kind: 'preset' | 'custom', id: string) {
@@ -12,40 +15,78 @@ export function previewHandlers(kind: 'preset' | 'custom', id: string) {
   };
 }
 
-/** Built-in dynamic presets. Some react to temperature, session progress or draws. */
+/**
+ * What a preview reacts to. During a session it is the real one; otherwise a stand-in session loops,
+ * so Thermal, Progress and Heartbeat show their colours instead of sitting idle.
+ */
+function previewEnv(t: number, f: LiveFrame): LightEnv {
+  if (f.phase && f.phase !== 'IDLE') return { tempF: f.tempF, targetF: f.targetF, phase: f.phase, progress: f.progress, draw: f.draw };
+  const loop = (t % 12) / 12;
+  const heating = loop < 0.4;
+  return {
+    tempF: heating ? 180 + (loop / 0.4) * 370 : 550,
+    targetF: 550,
+    phase: heating ? 'PREHEAT' : 'ACTIVE',
+    progress: heating ? 0 : (loop - 0.4) / 0.6,
+    draw: Math.max(0, Math.sin(t * 1.3)) ** 6 * 100,
+  };
+}
+
+/** A small live orb playing a preset: one glow per zone, so its colours all show. */
+export function PresetOrb({ preset, size = 56 }: { preset: PresetDef; size?: number }) {
+  const ref = useCanvasLoop((ctx, w, h, t, f) => paintZones(ctx, w, h, preset.render(t, previewEnv(t, f)), t, true));
+  return <canvas ref={ref} className="block shrink-0" style={{ width: size, height: size }} aria-hidden />;
+}
+
+/** Built-in scenes as live orbs. Hover to try one on the rig and the Peak, click to keep it. */
 export function PresetGallery() {
   const presetId = useLighting((s) => s.presetId);
   const source = useLighting((s) => s.source);
   const set = useLighting((s) => s.set);
+  const [hover, setHover] = useState<PresetDef | null>(null);
+  const kept = BUILT_IN_PRESETS.find((p) => p.id === presetId) ?? null;
+  const shown = hover ?? kept;
   return (
-    <div className="grid grid-cols-2 gap-x-3 gap-y-0.5">
-      {BUILT_IN_PRESETS.map((p) => {
-        const on = source === 'preset' && p.id === presetId;
-        return (
-          <button
-            key={p.id}
-            type="button"
-            {...previewHandlers('preset', p.id)}
-            onClick={() => {
-              set('presetId', p.id);
-              set('source', 'preset');
-              useLightRuntime.getState().set({ preview: null });
-            }}
-            aria-pressed={on}
-            className={`gw-chrome no-drag flex items-center gap-3 rounded-xl px-2.5 py-2 text-left ${on ? 'bg-white/[0.09]' : 'hover:bg-white/[0.045]'}`}
-          >
-            <span
-              className={`h-8 w-8 shrink-0 rounded-full ${on ? 'ring-2 ring-accent ring-offset-2 ring-offset-black' : ''}`}
-              style={{ background: `conic-gradient(${[...p.swatch, p.swatch[0]].join(',')})` }}
-              aria-hidden
-            />
-            <span className="min-w-0">
-              <span className="block text-[13px] text-ink">{p.name}</span>
-              <span className="block truncate text-[11.5px] text-ink-dim">{p.description}</span>
-            </span>
-          </button>
-        );
-      })}
+    <div>
+      <div className="preset-grid" role="radiogroup" aria-label="Scenes">
+        {BUILT_IN_PRESETS.map((p, i) => {
+          const on = source === 'preset' && p.id === presetId;
+          const pv = previewHandlers('preset', p.id);
+          return (
+            <button
+              key={p.id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              aria-label={p.name}
+              title={p.description}
+              style={{ '--r': i } as CSSProperties}
+              onPointerEnter={() => (pv.onPointerEnter(), setHover(p))}
+              onPointerLeave={() => (pv.onPointerLeave(), setHover(null))}
+              onFocus={() => (pv.onFocus(), setHover(p))}
+              onBlur={() => (pv.onBlur(), setHover(null))}
+              onClick={() => {
+                set('presetId', p.id);
+                set('source', 'preset');
+                useLightRuntime.getState().set({ preview: null });
+              }}
+              className="preset-tile no-drag"
+            >
+              <PresetOrb preset={p} />
+              <span className="preset-tile-name">{p.name}</span>
+            </button>
+          );
+        })}
+      </div>
+      <p className="preset-caption" aria-live="polite">
+        {shown ? (
+          <>
+            <span>{shown.name}</span> {shown.description}
+          </>
+        ) : (
+          'Hover a scene to try it, click to keep it.'
+        )}
+      </p>
     </div>
   );
 }

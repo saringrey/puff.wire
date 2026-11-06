@@ -116,11 +116,42 @@ export const sfx = {
     tone(196, 0, 0.16, 0.35, 'triangle');
     tone(146.83, 0.07, 0.1, 0.4, 'sine');
   },
-  /** Glass breaking: a bright noise burst plus scattered high pings. */
-  shatter(): void {
-    burst(0, 0.32, 0.9, 6000, 900, 0.6);
-    burst(0, 0.18, 0.25, 180, 60, 0.7);
-    for (let i = 0; i < 9; i++) tone(2200 + Math.random() * 3200, 0.02 + Math.random() * 0.5, 0.025, 0.4 + Math.random() * 0.6);
+  /** The discharge: a crack of static, a falling electric buzz, a low thump and a tail of crackle. */
+  discharge(): void {
+    const a = audio();
+    if (!a) return;
+    burst(0, 0.34, 0.32, 7200, 1400, 0.5);
+    burst(0.07, 0.2, 0.18, 5200, 2200, 0.7);
+    const t = a.ctx.currentTime;
+    // Buzz: two detuned saws through a lowpass that drops, like an arc cutting out.
+    const f = a.ctx.createBiquadFilter();
+    f.type = 'lowpass';
+    f.Q.value = 9;
+    f.frequency.setValueAtTime(5200, t);
+    f.frequency.exponentialRampToValueAtTime(160, t + 0.7);
+    const g = a.ctx.createGain();
+    env(g, t, 0.09, 0.005, 0.75);
+    for (const hz of [92, 138.5]) {
+      const o = a.ctx.createOscillator();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(hz * 2, t);
+      o.frequency.exponentialRampToValueAtTime(hz, t + 0.4);
+      o.connect(f);
+      o.start(t);
+      o.stop(t + 0.85);
+    }
+    f.connect(g).connect(a.out);
+    // Thump.
+    const sub = a.ctx.createOscillator();
+    const sg = a.ctx.createGain();
+    sub.frequency.setValueAtTime(70, t);
+    sub.frequency.exponentialRampToValueAtTime(32, t + 0.5);
+    env(sg, t, 0.22, 0.01, 0.5);
+    sub.connect(sg).connect(a.out);
+    sub.start(t);
+    sub.stop(t + 0.6);
+    // Crackle as the panes burn out.
+    for (let i = 0; i < 14; i++) burst(0.12 + Math.random() * 0.9, 0.035 + Math.random() * 0.04, 0.03 + Math.random() * 0.04, 6500, 3000, 4);
   },
   /** A rising tone while the user holds. Call `set(progress)` every frame and `stop()` on release. */
   hold(): { set(p: number): void; stop(): void } {
