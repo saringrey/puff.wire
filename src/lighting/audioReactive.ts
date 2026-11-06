@@ -40,7 +40,7 @@ export class AudioReactive {
       stream = await navigator.mediaDevices.getDisplayMedia({ audio: true, video: true });
       stream.getVideoTracks().forEach((t) => t.stop());
       if (stream.getAudioTracks().length === 0) {
-        throw new Error('macOS did not share system audio. Allow audio capture for greyWIRE, or pick an input device.');
+        throw new Error('macOS did not share system audio. Allow audio capture for grey.wire, or pick an input device.');
       }
     } else {
       stream = await navigator.mediaDevices.getUserMedia({

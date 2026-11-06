@@ -1,4 +1,4 @@
-# grey.WIRE
+# grey.wire
 
 ## QUICK START
 
@@ -13,4 +13,6 @@ npm test           # protocol, colour pipeline and thermal-model tests
 npm run dist:mac   # unsigned .dmg in release/ (arm64 + x64)
 ```
 
+## Credits
 
+Headings and titles use **Code** by Janos (FontStruct, 2011), licensed [CC BY-ND 3.0](https://creativecommons.org/licenses/by-nd/3.0/). It ships unmodified in `src/assets/fonts/`.
