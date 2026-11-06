@@ -23,8 +23,14 @@ function Readout({ stat, n, right }: { stat: WelcomeStat; n: number; right: bool
       <div className={`mt-2.5 font-mega text-[clamp(36px,3.8vw,56px)] leading-none ${stat.warn ? 'text-ember' : 'text-chrome'}`}>
         <Scramble text={stat.value} duration={720} />
       </div>
-      <div className={`mt-2 truncate font-mono text-[11px] tracking-[0.08em] uppercase ${stat.warn ? 'text-ember' : 'text-ink'}`} title={stat.note}>
-        {stat.note}
+      {/* Two lines at most, breaking between parts ("HIGH FLAVOR · 490°F"), never cut mid-word. */}
+      <div className={`mt-2 line-clamp-2 font-mono text-[11px] leading-snug tracking-[0.08em] uppercase ${stat.warn ? 'text-ember' : 'text-ink'}`} title={stat.note}>
+        {stat.note.split(' · ').map((part, i) => (
+          <span key={i} className="whitespace-nowrap">
+            {i > 0 && ' · '}
+            {part}
+          </span>
+        ))}
       </div>
     </div>
   );
