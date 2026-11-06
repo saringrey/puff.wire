@@ -1,5 +1,15 @@
 @import 'tailwindcss';
 
+/* "Code" by Janos (FontStruct, CC BY-ND 3.0, shipped unmodified; see assets/fonts/Code-LICENSE.txt).
+   Declared here, in the document, so the intro's shadow root can use it too. */
+@font-face {
+  font-family: 'GW Code';
+  src: url('./assets/fonts/Code.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
 @theme {
   --color-void: #030305;
   --color-ink: #eef1f7;
@@ -17,8 +27,9 @@
   --font-display: 'Unbounded', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
-  /* The startup intro's display face: giant words, headlines and big numbers. */
-  --font-mega: 'Anton', 'Impact', ui-sans-serif, sans-serif;
+  /* The display face for headings, titles, giant words and big numbers: the pixel-grid "Code".
+     It is ASCII only, so °, — and → fall back to the mono. */
+  --font-mega: 'GW Code', 'JetBrains Mono', ui-monospace, monospace;
 }
 
 :root {
@@ -26,6 +37,8 @@
   --card-border: rgba(255, 255, 255, 0.07);
   /* The splash's curve: quick out of the gate, long soft landing. Every grey.wire transition uses it. */
   --gw-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* "Code" carries a wide built-in gap; this pulls it to one grid cell, so headings read as words. */
+  --mega-track: -0.25em;
   /* The intro's springy settle (buttons, sliding indicators) and its quick press. */
   --gw-spring: cubic-bezier(0.3, 1.32, 0.5, 1);
   --gw-press: cubic-bezier(0.3, 0, 0.6, 1);
@@ -369,7 +382,7 @@
 
 /*
  * ── The intro's language in the main UI ──────────────────────────────────────────────────────
- * Mono caps for labels and buttons, Anton for headlines and big numbers, the ink pill with a
+ * Mono caps for labels and buttons, the Code pixel face for headlines and big numbers, the ink pill with a
  * coloured dot for the one main action, bracketed text for the quieter one, and lines that rise
  * out of a mask. Everything here mirrors src/intro/StartupSequence.tsx.
  */
@@ -555,8 +568,8 @@ p.gw-swap { display: block; }
 
 /* ── Shell: the intro's top bar continues as the app's header ── */
 .menu-header { position: relative; z-index: 20; display: flex; align-items: center; gap: 18px; height: 64px; flex-shrink: 0; padding-right: 24px; }
-.menu-brand { font-size: 20px; line-height: 1; letter-spacing: -0.01em; color: var(--color-ink); white-space: nowrap; }
-.menu-brand > span { font-weight: 600; }
+/* The wordmark in the pixel face, like sarin's dotted grey.wire logo. Same size as the intro's top bar. */
+.menu-brand { font-family: var(--font-mega); font-size: 24px; line-height: 1; color: var(--color-ink); white-space: nowrap; }
 .menu-header-divider { height: 22px; width: 1px; background: rgb(255 255 255 / 0.12); }
 .menu-device-identity > div > span:first-child { display: none; }
 .menu-device-identity .font-display { font-family: var(--font-sans); font-size: 12.5px; }
@@ -637,8 +650,8 @@ p.gw-swap { display: block; }
 .menu-hero { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.15fr 1fr; gap: 32px; align-items: center; }
 .menu-hero-copy { padding: 12px 0 24px; }
 .menu-eyebrow { font: 500 11px/1 var(--font-mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-ink-dim); margin-bottom: 16px; }
-.menu-welcome { font-family: var(--font-mega); font-weight: 400; font-size: clamp(58px, 7.2vw, 108px); line-height: 0.92; text-transform: uppercase; color: var(--color-ink); }
-.menu-temperature { display: flex; align-items: flex-start; font-family: var(--font-mega); font-weight: 400; font-size: clamp(120px, 14vw, 196px); line-height: 0.84; }
+.menu-welcome { font-family: var(--font-mega); letter-spacing: var(--mega-track); font-weight: 400; font-size: clamp(58px, 7.2vw, 108px); line-height: 0.92; text-transform: uppercase; color: var(--color-ink); }
+.menu-temperature { display: flex; align-items: flex-start; font-family: var(--font-mega); letter-spacing: var(--mega-track); font-weight: 400; font-size: clamp(120px, 14vw, 196px); line-height: 0.62; }
 .menu-temperature { color: transparent; background: linear-gradient(180deg, #ffffff 0%, #dcdcec 45%, #8e88ad 100%); -webkit-background-clip: text; background-clip: text; }
 .menu-temperature-active { background-image: linear-gradient(180deg, #ffffff 0%, var(--color-accent) 62%, color-mix(in srgb, var(--color-accent) 55%, #04060b) 100%); }
 .menu-temperature > span { margin: 0.1em 0 0 10px; font: 500 15px/1 var(--font-mono); letter-spacing: 0.14em; color: var(--color-ink-dim); -webkit-text-fill-color: var(--color-ink-dim); }
@@ -661,7 +674,7 @@ p.gw-swap { display: block; }
 .menu-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); flex-shrink: 0; border: 1px solid var(--card-border); background: rgb(6 7 11 / 0.78); border-radius: 18px; padding: 20px 0; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08); }
 .menu-metrics > div { min-width: 0; padding: 0 26px; }
 .menu-metrics > div + div { border-left: 1px solid var(--color-line); }
-.menu-offline-metric strong { display: block; margin: 8px 0 12px; font-family: var(--font-mega); font-weight: 400; font-size: 34px; line-height: 1; color: var(--color-ink-faint); }
+.menu-offline-metric strong { display: block; margin: 8px 0 12px; font-family: var(--font-mega); letter-spacing: var(--mega-track); font-weight: 400; font-size: 34px; line-height: 1; color: var(--color-ink-faint); }
 .menu-offline-metric small { font: 400 13px var(--font-mono); margin-left: 5px; }
 .menu-offline-metric p { font-size: 12px; line-height: 1.5; color: var(--color-ink-dim); }
 @media (max-height: 760px) {
@@ -722,8 +735,8 @@ p.gw-swap { display: block; }
 .session-visual-select select { padding: 6px 26px 6px 10px; border: 1px solid var(--color-line-strong); border-radius: 999px; background: #0b0c11; color: var(--color-ink); font: 500 11px var(--font-mono); letter-spacing: 0.06em; }
 .session-focus { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: 12px; }
 .session-eyebrow { font: 500 11px/1 var(--font-mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-ink-dim); }
-.session-focus h1 { max-width: 100%; font-family: var(--font-mega); font-weight: 400; font-size: clamp(40px, 4.6vw, 70px); line-height: 0.92; text-transform: uppercase; color: var(--color-ink); overflow-wrap: anywhere; }
-.session-target { display: flex; align-items: center; gap: 16px; font-family: var(--font-mega); font-size: 30px; line-height: 1; color: var(--color-ink); }
+.session-focus h1 { max-width: 100%; font-family: var(--font-mega); letter-spacing: var(--mega-track); font-weight: 400; font-size: clamp(40px, 4.6vw, 70px); line-height: 0.92; text-transform: uppercase; color: var(--color-ink); overflow-wrap: anywhere; }
+.session-target { display: flex; align-items: center; gap: 16px; font-family: var(--font-mega); letter-spacing: var(--mega-track); font-size: 30px; line-height: 1; color: var(--color-ink); }
 .session-target-divider { height: 20px; width: 1px; background: rgb(255 255 255 / 0.2); }
 .session-mode { margin-top: -4px; text-transform: uppercase; letter-spacing: 0.1em; font-size: 10.5px; }
 .session-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
@@ -766,7 +779,7 @@ p.gw-swap { display: block; }
 .firmware-kicker { font: 500 10.5px/1 var(--font-mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-ink-dim); }
 .firmware-close { font-size: 24px; line-height: 1; min-width: 30px; min-height: 30px; color: var(--color-ink-dim); }
 .firmware-close:hover { color: var(--color-ink); }
-.firmware-dialog h2 { margin: 12px 0 22px; font-family: var(--font-mega); font-weight: 400; font-size: 44px; line-height: 0.92; text-transform: uppercase; }
+.firmware-dialog h2 { margin: 12px 0 22px; font-family: var(--font-mega); letter-spacing: var(--mega-track); font-weight: 400; font-size: 44px; line-height: 0.92; text-transform: uppercase; }
 .firmware-version { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px; border: 1px solid var(--color-line); border-radius: 12px; font: 400 11.5px var(--font-mono); color: var(--color-ink-dim); }
 .firmware-version strong { color: var(--color-ink); font-weight: 500; text-align: right; }
 .firmware-dialog p { font-size: 13px; line-height: 1.6; color: #b7bdcd; margin-top: 18px; }
@@ -783,4 +796,33 @@ p.gw-swap { display: block; }
   .gw-cta, .gw-bracket, .gw-bracket > span, .menu-connect, .menu-tab, .menu-tab > svg, .menu-tab-indicator[data-ready], .gw-segmented-thumb[data-ready], .gw-segmented-option, .gw-word, .menu-progress > span, .session-profile, .session-profile-dot, .session-details-shell, .session-details, .gw-plus::before, .gw-plus::after { transition: none !important; }
   .gw-cursor { display: none; }
   .gw-spinner { animation-duration: 2.4s; }
+}
+
+/* The display face everywhere it is set by class: tight pixel tracking, and never a faux bold or
+   italic (a synthesised weight smears the grid). */
+.font-mega,
+.gw-word,
+.menu-brand {
+  letter-spacing: var(--mega-track);
+  font-synthesis: none;
+}
+
+/* A terminal caret after the screen's main title: a blinking underscore in the same pixel face. */
+.gw-caret::after {
+  content: '_';
+  animation: gw-caret 1.06s steps(1, end) infinite;
+}
+@keyframes gw-caret {
+  50% {
+    opacity: 0;
+  }
+}
+/* Symbols Code lacks (°, —, →) fall back to the mono at its own spacing; see megaText(). */
+.gw-glyph {
+  letter-spacing: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gw-caret::after {
+    animation: none;
+  }
 }
