@@ -99,6 +99,11 @@ Output lands in `release/`. Users must run `xattr -cr "grey.wire.app"` and
   `paintDevice()` from `RigPreview.tsx`. A key guard (`keys.ts`) swallows every key until the intro
   has gone so Space can't heat the Peak behind it. `enter` in the driver skips setup or waits out the
   splash. Bluetooth shows as off under xvfb, which is expected.
+- **Pointer**: the system cursor is hidden everywhere (`html.gw-own-cursor`, and `*` in intro.css inside the
+  shadow root). `CursorDot` (a manual popover, so it stays above `<dialog>`s) and the intro's `.intro-cursor`
+  draw a white dot under `mix-blend-mode: difference` that opens into a 48px disc over pressable things, so
+  it shows the negative of what is under it; over text fields it is a caret bar. The intro's hold orb keeps
+  its ink fill. On macOS the window's drag strip still shows the system arrow (drag regions are native).
 - **Offline, `RigPreview` shows your real Peak with its lights off** (the colourway from Settings or
   the last device); connecting lights it up.
 - To test held keys (Live pad is hold-to-light), `key` presses and releases; instead use
