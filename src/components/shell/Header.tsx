@@ -1,5 +1,6 @@
 import * as Tabs from '@radix-ui/react-tabs';
 import { Bluetooth, Flame, Gauge, Power, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { BRAND } from '../../lib/brand';
 import { desktop } from '../../services/desktop';
 import type { ConnectionState } from '../../services/types';
 import { usePuffcoStore } from '../../store/usePuffcoStore';
@@ -8,7 +9,7 @@ import { GwNumber, GwSpinner, tick, useGwIndicator } from '../ui/motion';
 import { FirmwareEntry } from './FirmwareEntry';
 
 export const TABS = [
-  { id: 'device', label: 'Device', icon: Gauge, word: 'Peak Pro' },
+  { id: 'device', label: 'Device', icon: Gauge, word: BRAND },
   { id: 'session', label: 'Session', icon: Flame, word: 'Session' },
   { id: 'lighting', label: 'Lighting Studio', icon: Sparkles, word: 'Lights' },
   { id: 'settings', label: 'Settings', icon: SlidersHorizontal, word: 'Settings' },
@@ -16,7 +17,7 @@ export const TABS = [
 export type TabId = (typeof TABS)[number]['id'];
 
 /**
- * Same left inset as the startup intro's top bar, so the greyWIRE wordmark stays exactly where it was
+ * Same left inset as the startup intro's top bar, so the grey.wire wordmark stays exactly where it was
  * while the intro fades away.
  */
 export const BAR_INSET = desktop.isMac ? 'pl-[96px]' : 'pl-6';
@@ -42,7 +43,7 @@ export function Header() {
   return (
     <header className={`drag menu-header ${BAR_INSET}`}>
       <span className="menu-brand">
-        grey<span>WIRE</span>
+        grey.<span>wire</span>
       </span>
       <span className="menu-header-divider" aria-hidden="true" />
       <div className="menu-device-identity">

@@ -1,7 +1,7 @@
-/* Lives inside the intro's shadow root, so Tailwind's preflight and tokens stay out of greyWIRE. */
+/* Lives inside the intro's shadow root, so Tailwind's preflight and tokens stay out of grey.wire. */
 @import 'tailwindcss' source('./');
 
-/* greyWIRE's palette. The accent follows the user's theme (Settings → Appearance). */
+/* grey.wire's palette. The accent follows the user's theme (Settings → Appearance). */
 @theme {
   --color-void: #04060b;
   --color-glass: rgb(14 16 22 / 0.65);
@@ -80,7 +80,7 @@
   -webkit-app-region: no-drag;
 }
 
-/* The fine dot screen greyWIRE lays over its backgrounds. */
+/* The fine dot screen grey.wire lays over its backgrounds. */
 @utility halftone {
   background-image: radial-gradient(rgb(238 241 247 / 0.07) 0.75px, transparent 1.15px);
   background-size: 5px 5px;
@@ -101,7 +101,7 @@
   -webkit-background-clip: text;
   background-clip: text;
 }
-/* The chrome-rimmed pill from greyWIRE's own splash. */
+/* The chrome-rimmed pill from grey.wire's own splash. */
 @utility chrome-rim {
   border: 1px solid transparent;
   background:
@@ -113,7 +113,7 @@
 }
 
 /*
- * Black, in the app's own colours: the intro is see-through enough that greyWIRE's dithered
+ * Black, in the app's own colours: the intro is see-through enough that grey.wire's dithered
  * Milky Way and violet horizon show behind it, exactly as they sit behind the main UI.
  */
 .intro {

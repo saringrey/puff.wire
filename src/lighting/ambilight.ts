@@ -2,7 +2,7 @@ import type { Rgb } from '../services/types';
 
 /**
  * Screen ambilight: samples the edges of the main display a few times a second.
- * Needs macOS Screen Recording permission for greyWIRE.
+ * Needs macOS Screen Recording permission for grey.wire.
  */
 export interface EdgeColors {
   top: Rgb;

@@ -163,8 +163,12 @@ export const useSettings = create<SettingsState>()(
   ),
 );
 
-/** The colourway to draw: the user's pick, or what the connected device says it is. */
+/**
+ * The colourway to draw: the user's pick, or what the connected device says it is. Before any device
+ * has connected it is the owner's own Peak, the Pearl, so the intro and the Device tab open on the real
+ * thing instead of a stand-in finish.
+ */
 export function resolveColorway(finish: Finish, model: string | null | undefined, name: string | null | undefined, remembered: Colorway | null = null): Colorway {
   if (finish !== 'auto') return finish;
-  return detectColorway(model, name) ?? remembered ?? 'onyx';
+  return detectColorway(model, name) ?? remembered ?? 'pearl';
 }
