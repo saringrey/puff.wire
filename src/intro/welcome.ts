@@ -103,8 +103,12 @@ function temp(f: number | null, unit: 'F' | 'C'): string | null {
 
 const pad2 = (n: number): string => String(Math.max(0, n)).padStart(2, '0');
 
+/** Heats stopped within a few seconds are false starts, not sessions worth greeting you with. */
+export const MIN_SESSION_S = 10;
+
 export function buildWelcome(input: WelcomeInput): Welcome {
-  const { now, log, unit } = input;
+  const { now, unit } = input;
+  const log = input.log.filter((r) => r.durationS >= MIN_SESSION_S);
   const name = input.name?.trim() || null;
   const greeting = `${greetingFor(new Date(now).getHours())}${name ? `, ${name}` : ''}.`;
   const stats: WelcomeStat[] = [];
