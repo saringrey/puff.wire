@@ -1,6 +1,7 @@
 import { usePuffcoStore } from '../../store/usePuffcoStore';
 import { useSettings } from '../../store/useSettings';
 import { Tip } from '../ui/Tip';
+import { Mega } from '../ui/ascii';
 
 /** Contact resistance bands, in ohms. */
 export const RESISTANCE = { cleanSoon: 1.25, critical: 1.45 } as const;
@@ -30,7 +31,7 @@ export function ChamberHealthCard() {
   return (
     <div>
       <div className="gw-label">Chamber</div>
-      <div className="mt-1.5 font-mega text-[30px] leading-none uppercase">{chamber ? TYPE[chamber] : '--'}</div>
+      <div className="mt-1.5 font-mega text-[30px] leading-none uppercase"><Mega text={(chamber && TYPE[chamber]) || '--'} /></div>
       {ohm !== null && st ? (
         <>
           <div className="mt-3 flex items-baseline justify-between text-[12.5px]">

@@ -8,6 +8,7 @@ import { RigPreview } from '../lighting/RigPreview';
 import { BatteryHud } from '../telemetry/BatteryHud';
 import { ChamberHealthCard } from '../telemetry/ChamberHealthCard';
 import { Button } from '../ui/controls';
+import { megaText, Scramble } from '../ui/ascii';
 import { BracketButton, CtaButton, GwNumber, RevealLines, useGwFocusKeeper } from '../ui/motion';
 
 const PHASE_LINE = {
@@ -50,7 +51,7 @@ function Usage() {
     <div>
       <div className="gw-label">Usage</div>
       <div className="mt-1 flex items-baseline gap-2">
-        <span className="num font-mega text-[34px] leading-none">{t?.dabs?.toLocaleString() ?? '--'}</span>
+        <span className="num font-mega text-[34px] leading-none">{megaText(t?.dabs?.toLocaleString() ?? '--')}</span>
         <span className="text-[12px] text-ink-dim">lifetime dabs</span>
       </div>
       <div className="mt-3 flex h-8 items-end gap-[3px]" aria-label={`${total} sessions in the last 14 days`} role="img">
@@ -141,7 +142,7 @@ export function DeviceTab() {
               </h1>
             ) : (
               <h1 className="menu-welcome">
-                <RevealLines lines={['Ready when', 'you are']} />
+                <RevealLines lines={[<Scramble key="a" text="Ready when" />, <span key="b" className="gw-caret"><Scramble text="you are" /></span>]} />
               </h1>
             )}
           </div>

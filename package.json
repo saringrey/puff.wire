@@ -1,6 +1,6 @@
 {
   "name": "greywire",
-  "productName": "greyWIRE",
+  "productName": "grey.wire",
   "version": "1.0.0",
   "description": "macOS desktop controller for the Puffco Peak Pro over Bluetooth LE",
   "private": true,
@@ -16,7 +16,7 @@
   },
   "build": {
     "appId": "dev.greywire.app",
-    "productName": "greyWIRE",
+    "productName": "grey.wire",
     "files": [
       "dist/**",
       "dist-electron/**",
@@ -37,17 +37,16 @@
         }
       ],
       "extendInfo": {
-        "NSBluetoothAlwaysUsageDescription": "greyWIRE uses Bluetooth to connect to your Puffco Peak Pro.",
-        "NSBluetoothPeripheralUsageDescription": "greyWIRE uses Bluetooth to connect to your Puffco Peak Pro.",
-        "NSAudioCaptureUsageDescription": "greyWIRE listens to what your Mac is playing so the Peak Pro lights can react to music.",
-        "NSAppleEventsUsageDescription": "greyWIRE asks Spotify or Apple Music what is playing so the lights can take the album colours.",
-        "NSMicrophoneUsageDescription": "greyWIRE can use a microphone or audio input so the Peak Pro lights can react to sound."
+        "NSBluetoothAlwaysUsageDescription": "grey.wire uses Bluetooth to connect to your Puffco Peak Pro.",
+        "NSBluetoothPeripheralUsageDescription": "grey.wire uses Bluetooth to connect to your Puffco Peak Pro.",
+        "NSAudioCaptureUsageDescription": "grey.wire listens to what your Mac is playing so the Peak Pro lights can react to music.",
+        "NSAppleEventsUsageDescription": "grey.wire asks Spotify or Apple Music what is playing so the lights can take the album colours.",
+        "NSMicrophoneUsageDescription": "grey.wire can use a microphone or audio input so the Peak Pro lights can react to sound."
       }
     }
   },
   "dependencies": {
     "@fontsource-variable/hanken-grotesk": "^5.3.0",
-    "@fontsource/anton": "^5.3.0",
     "@fontsource/jetbrains-mono": "^5.3.0",
     "@fontsource/unbounded": "^5.3.0",
     "@paper-design/shaders": "^0.0.82",

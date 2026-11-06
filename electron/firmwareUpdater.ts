@@ -1,6 +1,6 @@
 /**
  * Opens Puffco's own updater (puffco.app) in a separate, sandboxed window so firmware updates come
- * from Puffco, never from greyWIRE. That window gets no preload, no Node, its own session, Bluetooth
+ * from Puffco, never from grey.wire. That window gets no preload, no Node, its own session, Bluetooth
  * permission only, and can't navigate off Puffco's site.
  */
 import { BrowserWindow, dialog, ipcMain, session, type IpcMainInvokeEvent } from 'electron';
@@ -33,12 +33,12 @@ export function installFirmwareUpdater(getController: () => BrowserWindow | null
   };
 
   ipcMain.handle('firmware-updater-state', (event) => {
-    if (!trustedSender(event)) throw new Error('Only greyWIRE can access the updater.');
+    if (!trustedSender(event)) throw new Error('Only grey.wire can access the updater.');
     return state();
   });
 
   ipcMain.handle('firmware-updater-open', async (event) => {
-    if (!trustedSender(event)) throw new Error('Only greyWIRE can open the updater.');
+    if (!trustedSender(event)) throw new Error('Only grey.wire can open the updater.');
     if (updater && !updater.isDestroyed()) {
       updater.show();
       updater.focus();

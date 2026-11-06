@@ -1,5 +1,5 @@
 /**
- * What the startup intro needs from greyWIRE: settings, permissions, sound preferences and the hand-off
+ * What the startup intro needs from grey.wire: settings, permissions, sound preferences and the hand-off
  * to the app shell. The intro started life as a separate bundle bridged in at runtime; now it imports
  * the app's stores directly.
  */
@@ -19,7 +19,7 @@ export function palette(): { accent: string } {
   return { accent: accent && HEX.test(accent) ? accent : '#d8b46a' };
 }
 
-/** greyWIRE's sound settings: the intro stays silent when the app is muted. */
+/** grey.wire's sound settings: the intro stays silent when the app is muted. */
 export function soundPrefs(): { on: boolean; volume: number } {
   const { soundPack, volume } = useSettings.getState();
   return { on: soundPack !== 'off' && volume > 0, volume: Math.min(1, Math.max(0.15, volume)) };
@@ -42,7 +42,7 @@ export function apply(id: PermId, choice: Choice, note: (text: string) => void):
   const set = useSettings.getState().set;
   switch (id) {
     case 'bluetooth':
-      // macOS asks for Bluetooth itself the first time greyWIRE connects; nothing to store here.
+      // macOS asks for Bluetooth itself the first time grey.wire connects; nothing to store here.
       if (allow && !isBluetoothAvailable()) note('Bluetooth is off. Turn it on in Control Centre, then connect.');
       break;
     case 'alerts':
@@ -51,7 +51,7 @@ export function apply(id: PermId, choice: Choice, note: (text: string) => void):
           .catch(() => 'denied' as NotificationPermission)
           .then((p) => {
             const ok = p === 'granted';
-            if (!ok) note('macOS blocked notifications. Allow greyWIRE in System Settings → Notifications.');
+            if (!ok) note('macOS blocked notifications. Allow grey.wire in System Settings → Notifications.');
             set('notify', ok);
           });
       } else {
@@ -71,7 +71,7 @@ export function apply(id: PermId, choice: Choice, note: (text: string) => void):
         })
         .catch(() => {
           set('musicAllowed', false);
-          note('macOS said no. Allow greyWIRE under Privacy & Security → Screen & System Audio Recording.');
+          note('macOS said no. Allow grey.wire under Privacy & Security → Screen & System Audio Recording.');
         });
       break;
     case 'album':

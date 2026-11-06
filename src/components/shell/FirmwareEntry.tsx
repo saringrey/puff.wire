@@ -1,22 +1,23 @@
 /**
  * Firmware: shows the version the Peak reports and opens Puffco's own updater (puffco.app) in a
- * sandboxed window. greyWIRE never supplies firmware itself. While Puffco's window is open, greyWIRE
+ * sandboxed window. grey.wire never supplies firmware itself. While Puffco's window is open, grey.wire
  * lets go of the Bluetooth connection and won't reconnect until it closes.
  */
 import { useEffect, useRef, useState } from 'react';
 import { create } from 'zustand';
 import { desktop } from '../../services/desktop';
 import { usePuffcoStore } from '../../store/usePuffcoStore';
+import { Scramble } from '../ui/ascii';
 import { BracketButton, CtaButton } from '../ui/motion';
 
 const useUpdater = create<{ open: boolean }>(() => ({ open: false }));
 
-// Hold greyWIRE's connection while Puffco Connect has the device.
+// Hold grey.wire's connection while Puffco Connect has the device.
 const connect = usePuffcoStore.getState().connect;
 usePuffcoStore.setState({
   connect: async (...args: Parameters<typeof connect>) => {
     if (useUpdater.getState().open) {
-      usePuffcoStore.setState({ notice: 'Close Puffco Connect before reconnecting greyWIRE.' });
+      usePuffcoStore.setState({ notice: 'Close Puffco Connect before reconnecting grey.wire.' });
       return;
     }
     return connect(...args);
@@ -96,7 +97,9 @@ export function FirmwareEntry() {
             ×
           </button>
         </div>
-        <h2 id="firmware-title">Puffco firmware</h2>
+        <h2 id="firmware-title" className="gw-caret">
+          <Scramble text="Puffco firmware" />
+        </h2>
         <div className="firmware-version">
           <span>Reported version</span>
           <strong>{reported || 'Connect your Peak to read it'}</strong>
@@ -104,14 +107,14 @@ export function FirmwareEntry() {
         <p>Puffco Connect checks for updates and installs the official firmware over Bluetooth.</p>
         <ol>
           <li>Keep your Peak charged and nearby.</li>
-          <li>greyWIRE disconnects while Puffco Connect is open.</li>
+          <li>grey.wire disconnects while Puffco Connect is open.</li>
           <li>
             In Puffco Connect, choose <strong>Menu → Device Settings → Firmware.</strong>
           </li>
         </ol>
         {updaterOpen && (
           <p className="firmware-status" role="status">
-            Puffco Connect is open. Close its window when finished, then reconnect greyWIRE.
+            Puffco Connect is open. Close its window when finished, then reconnect grey.wire.
           </p>
         )}
         {active && (
@@ -135,7 +138,7 @@ export function FirmwareEntry() {
         <p className="firmware-footnote">
           {desktop.canUpdateFirmware
             ? 'Opens puffco.app in a separate window. Close other Puffco apps before pairing. Keep that window open until Puffco confirms the update is complete.'
-            : 'The updater opens from the greyWIRE desktop app.'}
+            : 'The updater opens from the grey.wire desktop app.'}
         </p>
       </dialog>
     </>

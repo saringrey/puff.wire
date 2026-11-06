@@ -1,5 +1,7 @@
 import { ArrowRight, Check, Minus, RotateCcw } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { Mega, Scramble } from '../components/ui/ascii';
+import { BRAND } from '../lib/brand';
 import { desktop } from '../services/desktop';
 import { apply, current as currentChoices, leave, palette, soundPrefs, type Choice, type PermId } from './host';
 import { onIntroKey } from './keys';
@@ -36,14 +38,14 @@ interface StaticTier {
 type Tier = PermTier | StaticTier;
 
 const TIERS: Tier[] = [
-  { kind: 'hero', word: 'PEAK PRO', rail: 'START' },
+  { kind: 'hero', word: BRAND, rail: 'START' },
   {
     kind: 'perm',
     id: 'bluetooth',
     word: 'BLUETOOTH',
     rail: 'BT',
     color: '#a9c1ff',
-    title: ['Let greyWIRE', 'reach your', 'Peak Pro'],
+    title: ['Let grey.wire', 'reach your', 'Peak Pro'],
     body: 'Bluetooth LE finds your Peak Pro and carries heat and light commands to it. macOS asks once, the first time you connect.',
     allow: 'Allow Bluetooth',
     decline: 'Not now',
@@ -58,7 +60,7 @@ const TIERS: Tier[] = [
     rail: 'ALERT',
     color: '#5fd3a0',
     title: ['Tell me when', 'it’s ready'],
-    body: 'Ready to dab, session done and unplug reminders, while greyWIRE is behind other windows.',
+    body: 'Ready to dab, session done and unplug reminders, while grey.wire is behind other windows.',
     allow: 'Allow notifications',
     decline: 'Not now',
     allowNote: 'Notifications on. Only the moments that matter.',
@@ -72,7 +74,7 @@ const TIERS: Tier[] = [
     rail: 'MUSIC',
     color: ACCENT,
     title: ['Let the lights', 'follow your', 'music'],
-    body: 'greyWIRE listens to what your Mac plays so the Peak Pro’s lights move with it. macOS lists this under Screen & System Audio Recording.',
+    body: 'grey.wire listens to what your Mac plays so the Peak Pro’s lights move with it. macOS lists this under Screen & System Audio Recording.',
     allow: 'Allow music sync',
     decline: 'Not now',
     allowNote: 'Music sync on. Pick a music preset in Lighting Studio.',
@@ -561,7 +563,7 @@ export function StartupSequence() {
       ref={rootRef}
       role="dialog"
       aria-modal="true"
-      aria-label={splash ? 'greyWIRE is starting' : 'Set up greyWIRE'}
+      aria-label={splash ? 'grey.wire is starting' : 'Set up grey.wire'}
       data-phase={phase}
       className={`intro fixed inset-0 z-[100] overflow-hidden select-none ${phase === 'hold' && !splash ? 'cursor-none' : ''}`}
       style={{
@@ -578,10 +580,10 @@ export function StartupSequence() {
             ref={(el) => {
               wordRefs.current[i] = el;
             }}
-            className={`absolute top-[50%] left-0 w-full text-center font-mega leading-[0.8] whitespace-nowrap uppercase opacity-0 ${t.kind === 'hero' ? 'text-chrome' : 'text-outline-soft'}`}
+            className={`absolute top-[50%] left-0 w-full text-center font-mega leading-[0.8] whitespace-nowrap opacity-0 ${t.kind === 'hero' ? 'text-chrome py-[0.2em]' : 'text-outline-soft uppercase'}`}
             style={{ fontSize: `min(24vw, ${172 / t.word.length}vw)` }}
           >
-            {t.word}
+            <Mega text={t.word} />
           </span>
         ))}
       </div>
@@ -597,11 +599,13 @@ export function StartupSequence() {
       <div ref={flashRef} aria-hidden="true" className="intro-flash pointer-events-none absolute inset-0 z-40 opacity-0" />
 
       {/* Top bar: wordmark, step, skip. */}
-      {/* Same inset as the app's header, so the wordmark doesn't move when the intro hands over. */}
-      <header className={`drag absolute inset-x-0 top-0 z-30 flex h-16 items-center justify-between pr-6 ${desktop.isMac ? 'pl-[96px]' : 'pl-6'}`}>
+      {/* Same inset as the app's header, so the wordmark doesn't move when the intro hands over. Above the
+          step layer (z-30, full-window sections) so [Skip setup] stays clickable during the steps. */}
+      <header className={`drag absolute inset-x-0 top-0 z-[35] flex h-16 items-center justify-between pr-6 ${desktop.isMac ? 'pl-[96px]' : 'pl-6'}`}>
         <span className="flex items-baseline text-ink">
-          <span className="text-[20px] leading-none font-normal tracking-[-0.01em]">
-            grey<span className="font-semibold">WIRE</span>
+          {/* Same face and size as the app's header wordmark (.menu-brand). */}
+          <span className="font-mega text-[24px] leading-none">
+            <Mega text={BRAND} />
           </span>
         </span>
         <nav className="flex items-center gap-6 font-mono text-[12px] tracking-[0.08em] text-ink uppercase">
@@ -636,9 +640,13 @@ export function StartupSequence() {
       {phase === 'gate' && (
         <div className="absolute inset-0 z-30 flex flex-col items-center justify-center">
           <div className="flex animate-fade-up items-center gap-6">
-            <span className="text-chrome font-mega text-[min(11vw,150px)] leading-none">IGNITE</span>
+            <span className="text-chrome font-mega text-[min(7.4vw,104px)] leading-none whitespace-nowrap">
+              <Mega text="IGNITE" />
+            </span>
             <OrbButton label="Start" onClick={start} />
-            <span className="text-chrome font-mega text-[min(11vw,150px)] leading-none">THE PEAK</span>
+            <span className="text-chrome font-mega text-[min(7.4vw,104px)] leading-none whitespace-nowrap">
+              <Mega text="THE PEAK" />
+            </span>
             <ArrowRight aria-hidden="true" strokeWidth={2.6} className="h-[min(7vw,96px)] w-[min(7vw,96px)] text-ink" />
           </div>
           <div className="absolute bottom-10 flex flex-col items-center gap-5">
@@ -654,8 +662,12 @@ export function StartupSequence() {
       {phase === 'hold' && !splash && (
         <div className="absolute inset-x-[10%] bottom-12 z-30 animate-fade-up">
           <div className="mb-2 flex items-end justify-between font-mega text-[clamp(22px,2.6vw,40px)] leading-none text-ink uppercase">
-            <span>Ready to heat things up?</span>
-            <span>Click and hold</span>
+            <span>
+              <Scramble text="Ready to heat things up?" />
+            </span>
+            <span className="gw-caret">
+              <Scramble text="Click and hold" />
+            </span>
           </div>
           <div className="h-3 overflow-hidden rounded-full border border-hair-strong">
             <div ref={holdBarRef} className="h-full origin-left bg-[linear-gradient(90deg,#5e6678,#eef1f7)]" style={{ transform: 'scaleX(0)' }} />
@@ -679,13 +691,13 @@ export function StartupSequence() {
               <div className="absolute inset-x-0 bottom-9 flex flex-col items-center gap-3 text-center">
                 <div className="overflow-hidden">
                   <p data-line className="font-mega text-[clamp(22px,2.4vw,34px)] leading-[1.02] text-ink uppercase">
-                    {splash ? 'Welcome back.' : 'A control room for your Peak Pro.'}
+                    <Scramble text={splash ? 'Welcome back.' : 'A control room for your Peak Pro.'} play={phase === 'tiers' && tier === 0} />
                   </p>
                 </div>
                 {!splash && (
                   <div className="overflow-hidden">
                     <p data-line className="font-mega text-[clamp(22px,2.4vw,34px)] leading-[1.02] text-ink uppercase">
-                      Four quick choices and you’re in.
+                      <Scramble text="Four quick choices and you’re in." play={phase === 'tiers' && tier === 0} />
                     </p>
                   </div>
                 )}
@@ -708,6 +720,7 @@ export function StartupSequence() {
                 choice={choices[t.id]}
                 note={notes[t.id]}
                 nudge={tier === i && max === i ? nudge : 0}
+                active={phase === 'tiers' && tier === i}
                 currently={currently[t.id]}
                 onDecide={(c) => decide(t, c)}
               />
@@ -723,12 +736,12 @@ export function StartupSequence() {
                   </div>
                   <div className="overflow-hidden">
                     <h2 data-line className="mt-2 font-mega text-[clamp(40px,4.6vw,72px)] leading-[0.92] text-ink uppercase">
-                      Ready when
+                      <Scramble text="Ready when" play={phase === 'tiers' && tier === i} />
                     </h2>
                   </div>
                   <div className="overflow-hidden">
-                    <h2 data-line className="font-mega text-[clamp(40px,4.6vw,72px)] leading-[0.92] text-ink uppercase">
-                      you are
+                    <h2 data-line className="gw-caret font-mega text-[clamp(40px,4.6vw,72px)] leading-[0.92] text-ink uppercase">
+                      <Scramble text="you are" play={phase === 'tiers' && tier === i} />
                     </h2>
                   </div>
                   <ul className="mt-6 flex flex-col gap-2 font-mono text-[12px] tracking-[0.06em] text-ink uppercase">
@@ -767,7 +780,7 @@ export function StartupSequence() {
                       key={perm.id}
                       className={`font-mega text-[clamp(36px,6.6vw,110px)] leading-[0.8] uppercase ${choices[perm.id] === 'allow' ? 'text-ink' : 'text-outline'}`}
                     >
-                      {perm.word}
+                      <Mega text={perm.word} />
                     </span>
                   ))}
                 </div>
@@ -868,6 +881,7 @@ function PermissionCard({
   choice,
   note,
   nudge,
+  active,
   currently,
   onDecide,
 }: {
@@ -876,6 +890,8 @@ function PermissionCard({
   choice: Choice | undefined;
   note: string | undefined;
   nudge: number;
+  /** This step is on screen: its title decodes in. */
+  active: boolean;
   currently: string | undefined;
   onDecide(c: Choice): void;
 }) {
@@ -893,10 +909,10 @@ function PermissionCard({
         </p>
       </div>
       <h2 className="mt-3">
-        {tier.title.map((line) => (
+        {tier.title.map((line, n) => (
           <span key={line} className="block overflow-hidden">
-            <span data-line className="block font-mega text-[clamp(40px,5vw,78px)] leading-[0.92] text-ink uppercase">
-              {line}
+            <span data-line className={`block font-mega text-[clamp(34px,4.2vw,64px)] leading-[0.92] text-ink uppercase ${n === tier.title.length - 1 ? 'gw-caret' : ''}`}>
+              <Scramble text={line} play={active} />
             </span>
           </span>
         ))}

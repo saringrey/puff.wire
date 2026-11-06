@@ -11,7 +11,7 @@ import { MusicPresets } from './MusicPresets';
 
 function why(e: unknown): string {
   if (e instanceof DOMException && e.name === 'NotAllowedError') {
-    return 'macOS blocked the capture. Allow greyWIRE under System Settings → Privacy & Security → Screen & System Audio Recording (or Microphone), then try again.';
+    return 'macOS blocked the capture. Allow grey.wire under System Settings → Privacy & Security → Screen & System Audio Recording (or Microphone), then try again.';
   }
   return e instanceof Error ? e.message : String(e);
 }
