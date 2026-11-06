@@ -27,7 +27,7 @@ export function AmbilightEngine() {
     } catch (e) {
       setError(
         e instanceof DOMException && e.name === 'NotAllowedError'
-          ? 'macOS blocked screen capture. Allow greyWIRE under System Settings → Privacy & Security → Screen & System Audio Recording, then reopen the app.'
+          ? 'macOS blocked screen capture. Allow grey.wire under System Settings → Privacy & Security → Screen & System Audio Recording, then reopen the app.'
           : e instanceof Error
             ? e.message
             : String(e),

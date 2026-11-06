@@ -24,7 +24,7 @@
 :root {
   --card-bg: rgba(10, 11, 15, 0.72);
   --card-border: rgba(255, 255, 255, 0.07);
-  /* The splash's curve: quick out of the gate, long soft landing. Every greyWIRE transition uses it. */
+  /* The splash's curve: quick out of the gate, long soft landing. Every grey.wire transition uses it. */
   --gw-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   /* The intro's springy settle (buttons, sliding indicators) and its quick press. */
   --gw-spring: cubic-bezier(0.3, 1.32, 0.5, 1);
@@ -177,7 +177,7 @@
 }
 
 /*
- * ── greyWIRE motion ──────────────────────────────────────────────────────────────────────────
+ * ── grey.wire motion ──────────────────────────────────────────────────────────────────────────
  * One vocabulary for the splash and the app, so both read as the same object:
  *   rise   things arrive out of a soft blur, lifting a few pixels (splash steps, every tab block)
  *   line   hairlines draw open from the centre (splash rule, the Device stats rule)

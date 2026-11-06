@@ -28,7 +28,7 @@ interface Persisted {
   colorway: DevicePhoto;
 }
 
-/** The finish greyWIRE detected on the real device (or the one picked in Settings). */
+/** The finish grey.wire detected on the real device (or the one picked in Settings). */
 function deviceColorway(): DevicePhoto {
   const s = useSettings.getState();
   return photoFor(resolveColorway(s.dockFinish, null, null, s.lastColorway));

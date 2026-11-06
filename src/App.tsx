@@ -14,6 +14,7 @@ import { SessionTab } from './components/tabs/SessionTab';
 import { SettingsTab } from './components/tabs/SettingsTab';
 import { Intro } from './intro/Intro';
 import { sfx } from './intro/sfx';
+import { BRAND } from './lib/brand';
 import { startLightEngine } from './lighting/lightEngine';
 import { startNowPlaying } from './lighting/nowPlaying';
 import { startLivePad } from './lighting/livePad';
@@ -65,7 +66,8 @@ function TabWords({ tab }: { tab: TabId }) {
         <span
           key={t.id}
           className="gw-word text-outline-soft font-mega"
-          style={{ fontSize: `min(24vw, ${172 / t.word.length}vw)`, transform: `translate3d(${(i - at) * 22}vw, -50%, 0)`, opacity: i === at ? 1 : 0 }}
+          // The name keeps its lowercase; the other words are set in caps.
+          style={{ fontSize: `min(24vw, ${172 / t.word.length}vw)`, transform: `translate3d(${(i - at) * 22}vw, -50%, 0)`, opacity: i === at ? 1 : 0, textTransform: t.word === BRAND ? 'none' : undefined }}
         >
           {t.word}
         </span>

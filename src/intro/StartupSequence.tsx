@@ -1,5 +1,6 @@
 import { ArrowRight, Check, Minus, RotateCcw } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { BRAND } from '../lib/brand';
 import { desktop } from '../services/desktop';
 import { apply, current as currentChoices, leave, palette, soundPrefs, type Choice, type PermId } from './host';
 import { onIntroKey } from './keys';
@@ -36,14 +37,14 @@ interface StaticTier {
 type Tier = PermTier | StaticTier;
 
 const TIERS: Tier[] = [
-  { kind: 'hero', word: 'PEAK PRO', rail: 'START' },
+  { kind: 'hero', word: BRAND, rail: 'START' },
   {
     kind: 'perm',
     id: 'bluetooth',
     word: 'BLUETOOTH',
     rail: 'BT',
     color: '#a9c1ff',
-    title: ['Let greyWIRE', 'reach your', 'Peak Pro'],
+    title: ['Let grey.wire', 'reach your', 'Peak Pro'],
     body: 'Bluetooth LE finds your Peak Pro and carries heat and light commands to it. macOS asks once, the first time you connect.',
     allow: 'Allow Bluetooth',
     decline: 'Not now',
@@ -58,7 +59,7 @@ const TIERS: Tier[] = [
     rail: 'ALERT',
     color: '#5fd3a0',
     title: ['Tell me when', 'it’s ready'],
-    body: 'Ready to dab, session done and unplug reminders, while greyWIRE is behind other windows.',
+    body: 'Ready to dab, session done and unplug reminders, while grey.wire is behind other windows.',
     allow: 'Allow notifications',
     decline: 'Not now',
     allowNote: 'Notifications on. Only the moments that matter.',
@@ -72,7 +73,7 @@ const TIERS: Tier[] = [
     rail: 'MUSIC',
     color: ACCENT,
     title: ['Let the lights', 'follow your', 'music'],
-    body: 'greyWIRE listens to what your Mac plays so the Peak Pro’s lights move with it. macOS lists this under Screen & System Audio Recording.',
+    body: 'grey.wire listens to what your Mac plays so the Peak Pro’s lights move with it. macOS lists this under Screen & System Audio Recording.',
     allow: 'Allow music sync',
     decline: 'Not now',
     allowNote: 'Music sync on. Pick a music preset in Lighting Studio.',
@@ -561,7 +562,7 @@ export function StartupSequence() {
       ref={rootRef}
       role="dialog"
       aria-modal="true"
-      aria-label={splash ? 'greyWIRE is starting' : 'Set up greyWIRE'}
+      aria-label={splash ? 'grey.wire is starting' : 'Set up grey.wire'}
       data-phase={phase}
       className={`intro fixed inset-0 z-[100] overflow-hidden select-none ${phase === 'hold' && !splash ? 'cursor-none' : ''}`}
       style={{
@@ -578,7 +579,7 @@ export function StartupSequence() {
             ref={(el) => {
               wordRefs.current[i] = el;
             }}
-            className={`absolute top-[50%] left-0 w-full text-center font-mega leading-[0.8] whitespace-nowrap uppercase opacity-0 ${t.kind === 'hero' ? 'text-chrome' : 'text-outline-soft'}`}
+            className={`absolute top-[50%] left-0 w-full text-center font-mega leading-[0.8] whitespace-nowrap opacity-0 ${t.kind === 'hero' ? 'text-chrome py-[0.2em]' : 'text-outline-soft uppercase'}`}
             style={{ fontSize: `min(24vw, ${172 / t.word.length}vw)` }}
           >
             {t.word}
@@ -597,11 +598,12 @@ export function StartupSequence() {
       <div ref={flashRef} aria-hidden="true" className="intro-flash pointer-events-none absolute inset-0 z-40 opacity-0" />
 
       {/* Top bar: wordmark, step, skip. */}
-      {/* Same inset as the app's header, so the wordmark doesn't move when the intro hands over. */}
-      <header className={`drag absolute inset-x-0 top-0 z-30 flex h-16 items-center justify-between pr-6 ${desktop.isMac ? 'pl-[96px]' : 'pl-6'}`}>
+      {/* Same inset as the app's header, so the wordmark doesn't move when the intro hands over. Above the
+          step layer (z-30, full-window sections) so [Skip setup] stays clickable during the steps. */}
+      <header className={`drag absolute inset-x-0 top-0 z-[35] flex h-16 items-center justify-between pr-6 ${desktop.isMac ? 'pl-[96px]' : 'pl-6'}`}>
         <span className="flex items-baseline text-ink">
           <span className="text-[20px] leading-none font-normal tracking-[-0.01em]">
-            grey<span className="font-semibold">WIRE</span>
+            grey.<span className="font-semibold">wire</span>
           </span>
         </span>
         <nav className="flex items-center gap-6 font-mono text-[12px] tracking-[0.08em] text-ink uppercase">
