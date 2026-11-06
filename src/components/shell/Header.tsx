@@ -5,6 +5,7 @@ import { desktop } from '../../services/desktop';
 import type { ConnectionState } from '../../services/types';
 import { usePuffcoStore } from '../../store/usePuffcoStore';
 import { NameplateBadge } from '../telemetry/NameplateBadge';
+import { Mega } from '../ui/ascii';
 import { GwNumber, GwSpinner, tick, useGwIndicator } from '../ui/motion';
 import { FirmwareEntry } from './FirmwareEntry';
 
@@ -42,7 +43,9 @@ export function Header() {
 
   return (
     <header className={`drag menu-header ${BAR_INSET}`}>
-      <span className="menu-brand">{BRAND}</span>
+      <span className="menu-brand">
+        <Mega text={BRAND} />
+      </span>
       <span className="menu-header-divider" aria-hidden="true" />
       <div className="menu-device-identity">
         <NameplateBadge />
