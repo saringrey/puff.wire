@@ -83,6 +83,18 @@ describe('welcome', () => {
     expect(w.line).toBe('45 dabs since the last clean. Time to swab the chamber.');
   });
 
+  it('skips false starts (heats stopped within seconds)', () => {
+    const w = buildWelcome({
+      ...base,
+      log: [
+        { startedAt: NOW - 10 * MIN, durationS: 1, name: 'High Flavor', targetF: 490 },
+        { startedAt: NOW - 5 * HOUR, durationS: 55, name: 'Clouds', targetF: 560 },
+      ],
+    });
+    expect(w.stats.find((s) => s.id === 'last')).toMatchObject({ value: '5H', note: 'Clouds · 560°F' });
+    expect(w.stats.find((s) => s.id === 'week')).toMatchObject({ value: '01', note: 'session' });
+  });
+
   it('falls back to lifetime dabs before the first clean', () => {
     const w = buildWelcome({ ...base, dabs: 7 });
     expect(w.stats).toEqual([{ id: 'clean', label: 'Lifetime', value: '07', note: 'dabs' }]);
