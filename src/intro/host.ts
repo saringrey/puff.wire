@@ -6,7 +6,10 @@
 import { audioReactive } from '../lighting/audioReactive';
 import { desktop } from '../services/desktop';
 import { isBluetoothAvailable } from '../services/puffcoService';
+import { usePuffcoStore } from '../store/usePuffcoStore';
+import { useSessionPlan } from '../store/useSessionPlan';
 import { useSettings } from '../store/useSettings';
+import { buildWelcome, type Welcome } from './welcome';
 
 export type PermId = 'bluetooth' | 'alerts' | 'music' | 'album';
 export type Choice = 'allow' | 'decline';
@@ -84,8 +87,40 @@ export function apply(id: PermId, choice: Choice, note: (text: string) => void):
   }
 }
 
+/**
+ * The returning welcome, from what grey.wire remembers: the Peak live if it is already connected
+ * (a replay from Settings), otherwise as it was last seen, plus the session log.
+ */
+export function welcome(lastOpenAt: number | null, now = Date.now()): Welcome {
+  const s = useSettings.getState();
+  const t = usePuffcoStore.getState().telemetry;
+  const seen = s.lastSeen;
+  const battery =
+    t?.batteryPct != null
+      ? { pct: t.batteryPct, charging: t.charging, at: null }
+      : seen?.batteryPct != null
+        ? { pct: seen.batteryPct, charging: seen.charging, at: seen.at }
+        : null;
+  return buildWelcome({
+    now,
+    name: s.nickname || t?.deviceName || seen?.name || null,
+    lastOpenAt,
+    battery,
+    dabs: t?.dabs ?? seen?.dabs ?? null,
+    cleanedAtDabs: s.cleanedAtDabs,
+    cleanEvery: s.cleanEvery,
+    log: useSessionPlan.getState().log,
+    unit: s.unit,
+  });
+}
+
 let onLeave: (() => void) | null = null;
 let leaveRequested = false;
+
+/** Before the intro plays again (Settings → Replay): the app waits for the new intro to leave. */
+export function resetLeave(): void {
+  leaveRequested = false;
+}
 
 /** The app shell registers how to reveal itself. */
 export function setLeave(fn: () => void): void {

@@ -245,3 +245,31 @@
     animation: none;
   }
 }
+
+/* The returning welcome: hairlines draw open over each readout, and a line fills while it waits. */
+.welcome-rule {
+  animation: welcome-rule 700ms var(--ease-out) backwards;
+}
+@keyframes welcome-rule {
+  from {
+    transform: scaleX(0);
+  }
+}
+.welcome-timer {
+  transform-origin: left;
+  animation: welcome-timer var(--welcome-ms, 4000ms) linear forwards;
+}
+@keyframes welcome-timer {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome-rule,
+  .welcome-timer {
+    animation: none;
+  }
+}
