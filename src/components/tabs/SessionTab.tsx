@@ -368,11 +368,13 @@ function Live({ slot }: { slot: number }) {
               </span>
               <span className="session-target-divider" />
               <span>
-                {live
-                  ? formatClock(t.totalTimeS ?? effective.durationS)
-                  : curve
-                    ? `${totalDuration(curve)}s`
-                    : `${effective.durationS}s`}
+                {megaText(
+                  live
+                    ? formatClock(t.totalTimeS ?? effective.durationS)
+                    : curve
+                      ? `${totalDuration(curve)}s`
+                      : `${effective.durationS}s`,
+                )}
               </span>
             </div>
           )}

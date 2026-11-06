@@ -1,5 +1,5 @@
 import { Children, isValidElement, type ButtonHTMLAttributes, type ReactNode } from 'react';
-import { megaText, Scramble } from './ascii';
+import { Mega, Scramble } from './ascii';
 import { LiquidMetalButton } from './liquid-metal-button';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
@@ -136,7 +136,7 @@ export function Stat({ label, value, sub, tone = 'text-ink' }: { label: string; 
   return (
     <div className="min-w-0">
       <div className="gw-label">{label}</div>
-      <div className={`num mt-1.5 font-mega text-[26px] leading-none ${tone}`}>{typeof value === 'string' ? megaText(value) : value}</div>
+      <div className={`num mt-1.5 font-mega text-[26px] leading-none ${tone}`}>{typeof value === 'string' ? <Mega text={value} /> : value}</div>
       {sub && <div className="mt-1 text-[12px] text-ink-dim">{sub}</div>}
     </div>
   );
