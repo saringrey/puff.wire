@@ -4,7 +4,6 @@ import { BRAND } from '../../lib/brand';
 import { desktop } from '../../services/desktop';
 import type { ConnectionState } from '../../services/types';
 import { usePuffcoStore } from '../../store/usePuffcoStore';
-import { Mega } from '../ui/ascii';
 import { GwNumber, GwSpinner, tick, useGwIndicator } from '../ui/motion';
 
 export const TABS = [
@@ -16,8 +15,8 @@ export const TABS = [
 export type TabId = (typeof TABS)[number]['id'];
 
 /**
- * Same left inset as the startup intro's top bar, so the grey.wire wordmark stays exactly where it was
- * while the intro fades away.
+ * Left inset that clears the macOS window controls; shared with the startup intro's top bar so the
+ * two bars line up while the intro fades away.
  */
 export const BAR_INSET = desktop.isMac ? 'pl-[96px]' : 'pl-6';
 
@@ -30,7 +29,7 @@ const STATE: Record<ConnectionState, { label: string; dot: string }> = {
   READY: { label: 'Ready', dot: 'bg-accent' },
 };
 
-/** Draggable title bar: the wordmark, status and the connection control. Firmware lives in Settings. */
+/** Draggable title bar: the status and the connection control. Firmware lives in Settings. */
 export function Header() {
   const connection = usePuffcoStore((s) => s.connection);
   const battery = usePuffcoStore((s) => s.telemetry?.batteryPct ?? null);
@@ -41,9 +40,6 @@ export function Header() {
 
   return (
     <header className={`drag menu-header ${BAR_INSET}`}>
-      <span className="menu-brand">
-        <Mega text={BRAND} />
-      </span>
       <div className="flex-1" />
       <div className="menu-status" role="status" data-state={connection.toLowerCase()}>
         <span className={`menu-status-dot ${status.dot} ${pulsing ? 'menu-status-dot-live' : ''}`} aria-hidden="true" />
