@@ -636,16 +636,9 @@ export function StartupSequence() {
       {/* The discharge's flash: a cold blue-white strike with a violet bloom, never a flat white screen. */}
       <div ref={flashRef} aria-hidden="true" className="intro-flash pointer-events-none absolute inset-0 z-40 opacity-0" />
 
-      {/* Top bar: wordmark, step, skip. */}
-      {/* Same inset as the app's header, so the wordmark doesn't move when the intro hands over. Above the
-          step layer (z-30, full-window sections) so [Skip setup] stays clickable during the steps. */}
-      <header className={`drag absolute inset-x-0 top-0 z-[35] flex h-16 items-center justify-between pr-6 ${desktop.isMac ? 'pl-[96px]' : 'pl-6'}`}>
-        <span className="flex items-baseline text-ink">
-          {/* Same face and size as the app's header wordmark (.menu-brand). */}
-          <span className="font-mega text-[24px] leading-none">
-            <Mega text={BRAND} />
-          </span>
-        </span>
+      {/* Top bar: step and skip. Above the step layer (z-30, full-window sections) so [Skip setup] stays
+          clickable during the steps. */}
+      <header className={`drag absolute inset-x-0 top-0 z-[35] flex h-16 items-center justify-end pr-6 ${desktop.isMac ? 'pl-[96px]' : 'pl-6'}`}>
         <nav className="flex items-center gap-6 font-mono text-[12px] tracking-[0.08em] text-ink uppercase">
           {phase === 'tiers' && !splash && permIndex > 0 && (
             <span className="animate-fade-in tabular-nums">[Setup {String(permIndex).padStart(2, '0')}/04]</span>
@@ -738,7 +731,7 @@ export function StartupSequence() {
                     </p>
                   </div>
                   <div className="overflow-hidden">
-                    <p data-line className="gw-caret font-mega text-[clamp(24px,2.6vw,40px)] leading-[1.02] text-ink uppercase">
+                    <p data-line className="gw-caret font-mega text-[16px] leading-[1.1] text-ink/75 uppercase">
                       <Scramble text="Four clicks to freedom" play={phase === 'tiers' && tier === 0} />
                     </p>
                   </div>
@@ -867,10 +860,7 @@ export function StartupSequence() {
         </>
       )}
 
-      {/* Bottom-left sound, bottom-right colourway. */}
-      {(phase === 'hold' || phase === 'tiers') && !splash && (
-        <div className="absolute bottom-6 left-6 z-30 animate-fade-in">{currentTier.kind !== 'ready' && <SoundPill on={soundOn} onToggle={toggleSound} />}</div>
-      )}
+      {/* Bottom-right colourway. */}
       {phase === 'tiers' && !splash && currentTier.kind !== 'ready' && (
         <div className="glass absolute right-6 bottom-6 z-30 w-[232px] animate-fade-up rounded-[18px]! p-2.5 text-ink">
           <div role="radiogroup" aria-label="Preview colourway" className="grid grid-cols-3 gap-1.5">

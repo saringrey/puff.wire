@@ -586,8 +586,6 @@ html.gw-own-cursor *::after {
 
 /* ── Shell: the intro's top bar continues as the app's header ── */
 .menu-header { position: relative; z-index: 20; display: flex; align-items: center; gap: 18px; height: 64px; flex-shrink: 0; padding-right: 24px; }
-/* The wordmark in the pixel face, like the dotted grey.wire logo. Same size as the intro's top bar. */
-.menu-brand { font-family: var(--font-mega); font-size: 24px; line-height: 1; color: var(--color-ink); white-space: nowrap; }
 .menu-header-divider { height: 22px; width: 1px; background: rgb(255 255 255 / 0.12); }
 .menu-device-identity > div > span:first-child { display: none; }
 .menu-device-identity .font-display { font-family: var(--font-sans); font-size: 12.5px; }
@@ -823,8 +821,7 @@ html.gw-own-cursor *::after {
 /* The display face everywhere it is set by class: tight pixel tracking, and never a faux bold or
    italic (a synthesised weight smears the grid). */
 .font-mega,
-.gw-word,
-.menu-brand {
+.gw-word {
   letter-spacing: var(--mega-track);
   font-synthesis: none;
 }
