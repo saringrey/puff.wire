@@ -1,0 +1,9 @@
+{
+  "installedApp": "/Applications/grey.wire.app",
+  "sha256": "503b2190c823177c37866e41f29ea540419149f49eef1a35bd8cf4a7b0bae757",
+  "candidateMatchesInstalled": true,
+  "signatureVerification": "codesign --verify --deep --strict passed",
+  "rollbackArchive": "before-app.asar",
+  "rollbackPlist": "before-Info.plist",
+  "verifiedAtUtc": "2026-11-06T20:49:47.019111+00:00"
+}

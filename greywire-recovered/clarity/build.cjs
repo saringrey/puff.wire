@@ -1,0 +1,10 @@
+const fs=require('fs'),path=require('path'),asar=require('../../peak-desktop/node_modules/@electron/asar'),esbuild=require('../../peak-desktop/node_modules/esbuild'),ts=require('../../peak-desktop/node_modules/typescript');const dir=__dirname,p=path.join(dir,'before-app.asar'),stage=path.join(dir,'stage'),html=asar.extractFile(p,'dist/index.html').toString(),entry='dist/'+html.match(/src="\.\/(.*?)"/)[1],css='dist/'+html.match(/href="\.\/(.*?)"/)[1];let code=asar.extractFile(p,entry).toString();const styles=fs.readFileSync(path.join(dir,'clarity.css'),'utf8');
+function change(name,fn){const tree=ts.createSourceFile('r.js',code,99,true),node=tree.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name?.text===name);if(!node)throw Error(name);code=code.slice(0,node.pos)+'\n'+fn(code.slice(node.pos,node.end))+code.slice(node.end)}
+change('GlyphTide',s=>s.replaceAll('"#ffffff"','"#6be5ff"'));
+change('Tr',()=> 'function Tr({text:n}){return n==="grey.wire"?R.createElement(ClarityTitle):R.createElement("span",null,n)}');
+change('mL',s=>s.replace('const n =','const idle=useDeviceIdle();\n const n =').replace('className: `main-menu ${','"data-idle":idle, className: `main-menu ${').replace('color: d, icon:','className:"electric-launch", color: d, icon:').replace('children: ["Heat ", f?.name ?? "profile"]','children: [R.createElement(ElectricEdge), "LAUNCH"]'));
+change('MonoPermission',s=>s.replace('R.createElement(MonoType, { text: titles[n.id], play: a })','titles[n.id]'));
+change('pL',s=>s.replace('"Press the Peak button, then connect."','""'));
+change('xj',s=>s.replace('a.appendChild(l);','l.textContent += '+JSON.stringify(styles)+'; a.appendChild(l);'));
+code+='\n'+esbuild.transformSync(fs.readFileSync(path.join(dir,'Clarity.jsx'),'utf8'),{loader:'jsx',jsxFactory:'R.createElement'}).code;
+fs.rmSync(stage,{recursive:true,force:true});asar.extractAll(p,stage);fs.writeFileSync(path.join(stage,entry),code);fs.appendFileSync(path.join(stage,css),'\n'+styles);asar.createPackage(stage,path.join(dir,'app.asar')).then(()=>console.log('Built clarity layer'));

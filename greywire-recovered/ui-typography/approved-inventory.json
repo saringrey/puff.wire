@@ -1,0 +1,6121 @@
+[
+  {
+    "label": "Device",
+    "small": [
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Connected",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-status-battery num",
+        "t": "80%",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "80",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Disconnect",
+        "size": "11px"
+      },
+      {
+        "tag": "P",
+        "c": "menu-hint gw-swap",
+        "t": "Space · Heat   W · Swab   ⌘K · Commands",
+        "size": "10.5px"
+      },
+      {
+        "tag": "DT",
+        "c": "",
+        "t": "Battery",
+        "size": "10px"
+      },
+      {
+        "tag": "DT",
+        "c": "",
+        "t": "Chamber",
+        "size": "10px"
+      },
+      {
+        "tag": "DT",
+        "c": "",
+        "t": "Usage",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "mono-status-unit",
+        "t": "dabs",
+        "size": "9px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Device",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "1",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Session",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "2",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Lighting Studio",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "3",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Settings",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "4",
+        "size": "10px"
+      }
+    ],
+    "clipped": [],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Session",
+    "small": [
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Connected",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-status-battery num",
+        "t": "80%",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "80",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Disconnect",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "session-muted num",
+        "t": "490°F · 45s",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "session-muted num",
+        "t": "490°F · 45s",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "session-muted num",
+        "t": "490°F · 45s",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "session-muted num",
+        "t": "490°F · 45s",
+        "size": "11.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag mono-customize-lighting",
+        "t": "Customize lighting",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-segmented-option",
+        "t": "Session",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-segmented-option",
+        "t": "Edit profile",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-segmented-option",
+        "t": "Heat curves",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-segmented-option",
+        "t": "History",
+        "size": "10.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "chamber-dial-phase",
+        "t": "Standing by",
+        "size": "9.64462px"
+      },
+      {
+        "tag": "SUP",
+        "c": "",
+        "t": "°F",
+        "size": "11.7879px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Visualizer",
+        "size": "10.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "session-eyebrow gw-swap",
+        "t": "[Ready when you are]",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "session-muted session-mode",
+        "t": "Flat hold",
+        "size": "10.5px"
+      },
+      {
+        "tag": "DIV",
+        "c": "gw-label",
+        "t": "Elapsed",
+        "size": "10.5px"
+      },
+      {
+        "tag": "DIV",
+        "c": "gw-label",
+        "t": "Remaining",
+        "size": "10.5px"
+      },
+      {
+        "tag": "DIV",
+        "c": "gw-label",
+        "t": "Draws",
+        "size": "10.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Session details",
+        "size": "10.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Device",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "1",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Session",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "2",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Lighting Studio",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "3",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Settings",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "4",
+        "size": "10px"
+      }
+    ],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Evening"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Lighting",
+    "small": [
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Connected",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-status-battery num",
+        "t": "80%",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "80",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Disconnect",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Music",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Album",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Scenes",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Autopilot",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Make",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Live pad",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Screen",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Peak modes",
+        "size": "10.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "chapter-status",
+        "t": "On your Peak now",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Night field",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Ember breath",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Candle flicker",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Bioluminescent drift",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Aurora",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Ocean tide",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Sunset fade",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Rainbow orbit",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Heartbeat",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Thermal glow",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Session progress",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Dither rain",
+        "size": "11.5px"
+      },
+      {
+        "tag": "P",
+        "c": "preset-caption",
+        "t": "Night field Deep blue sky with a slow silver shimmer.",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Night field",
+        "size": "11.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-accent/70 text-ink",
+        "t": "Off",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "15m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "30m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "60m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "90m",
+        "size": "11px"
+      },
+      {
+        "tag": "LABEL",
+        "c": "",
+        "t": "Heat profile",
+        "size": "10px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "",
+        "t": "Apply to heat profile",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Waiting for the first light frame…",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Device",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "1",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Session",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "2",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Lighting Studio",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "3",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Settings",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "4",
+        "size": "10px"
+      }
+    ],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Scenes"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Lighting/Music",
+    "small": [
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Connected",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-status-battery num",
+        "t": "80%",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "80",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Disconnect",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Music",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Album",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Scenes",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Autopilot",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Make",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Live pad",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Screen",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Peak modes",
+        "size": "10.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "inline-flex items-center gap-1.5",
+        "t": " This Mac",
+        "size": "10.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "inline-flex items-center gap-1.5",
+        "t": " Input",
+        "size": "10.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "text-[11px] tracking-[0.14em] text-ink-faint uppercase",
+        "t": "Visual presets",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "text-[11px] text-ink-faint",
+        "t": "Classic",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "block truncate px-2 pt-1 pb-1.5 text-[11px] leading-none text-ink",
+        "t": "Classic",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "block truncate px-2 pt-1 pb-1.5 text-[11px] leading-none text-ink-dim group-hover:text-ink",
+        "t": "Neon Pulse",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "block truncate px-2 pt-1 pb-1.5 text-[11px] leading-none text-ink-dim group-hover:text-ink",
+        "t": "Club Strobe",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "block truncate px-2 pt-1 pb-1.5 text-[11px] leading-none text-ink-dim group-hover:text-ink",
+        "t": "Prism",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "block truncate px-2 pt-1 pb-1.5 text-[11px] leading-none text-ink-dim group-hover:text-ink",
+        "t": "VU Meter",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "block truncate px-2 pt-1 pb-1.5 text-[11px] leading-none text-ink-dim group-hover:text-ink",
+        "t": "Spectrum",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "block truncate px-2 pt-1 pb-1.5 text-[11px] leading-none text-ink-dim group-hover:text-ink",
+        "t": "Ocean Wave",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "block truncate px-2 pt-1 pb-1.5 text-[11px] leading-none text-ink-dim group-hover:text-ink",
+        "t": "Campfire",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "block truncate px-2 pt-1 pb-1.5 text-[11px] leading-none text-ink-dim group-hover:text-ink",
+        "t": "Synthwave",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "block truncate px-2 pt-1 pb-1.5 text-[11px] leading-none text-ink-dim group-hover:text-ink",
+        "t": "Toxic",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "block truncate px-2 pt-1 pb-1.5 text-[11px] leading-none text-ink-dim group-hover:text-ink",
+        "t": "Vapor",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "block truncate px-2 pt-1 pb-1.5 text-[11px] leading-none text-ink-dim group-hover:text-ink",
+        "t": "Ice Strobe",
+        "size": "11px"
+      },
+      {
+        "tag": "DIV",
+        "c": "truncate text-[11.5px] text-ink-faint",
+        "t": "Play Spotify or Apple Music.",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SUMMARY",
+        "c": "",
+        "t": "Fine tune",
+        "size": "10.5px"
+      },
+      {
+        "tag": "P",
+        "c": "text-[11.5px] leading-relaxed text-ink-faint",
+        "t": "Mac audio · Local only · macOS 13+",
+        "size": "11.5px"
+      },
+      {
+        "tag": "LABEL",
+        "c": "flex flex-col items-center gap-1.5 text-[11px] text-ink-dim",
+        "t": "Bass → base ringBass",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "sr-only",
+        "t": "Bass → base ring",
+        "size": "11px"
+      },
+      {
+        "tag": "LABEL",
+        "c": "flex flex-col items-center gap-1.5 text-[11px] text-ink-dim",
+        "t": "Mids → under-glassMids",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "sr-only",
+        "t": "Mids → under-glass",
+        "size": "11px"
+      },
+      {
+        "tag": "LABEL",
+        "c": "flex flex-col items-center gap-1.5 text-[11px] text-ink-dim",
+        "t": "Highs → logoHighs",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "sr-only",
+        "t": "Highs → logo",
+        "size": "11px"
+      },
+      {
+        "tag": "DIV",
+        "c": "mt-0.5 text-[11.5px] leading-snug text-ink-dim",
+        "t": "Kicks flash the lights.",
+        "size": "11.5px"
+      },
+      {
+        "tag": "DIV",
+        "c": "mt-0.5 text-[11.5px] leading-snug text-ink-dim",
+        "t": "Goes off when the beat drops.",
+        "size": "11.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-accent/70 text-ink",
+        "t": "Off",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "15m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "30m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "60m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "90m",
+        "size": "11px"
+      },
+      {
+        "tag": "LABEL",
+        "c": "",
+        "t": "Heat profile",
+        "size": "10px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "",
+        "t": "Apply to heat profile",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Waiting for the first light frame…",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Device",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "1",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Session",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "2",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Lighting Studio",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "3",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Settings",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "4",
+        "size": "10px"
+      }
+    ],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Music"
+      },
+      {
+        "c": "sr-only",
+        "t": "Bass → base ring"
+      },
+      {
+        "c": "sr-only",
+        "t": "Mids → under-glass"
+      },
+      {
+        "c": "sr-only",
+        "t": "Highs → logo"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Lighting/Album",
+    "small": [
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Connected",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-status-battery num",
+        "t": "80%",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "80",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Disconnect",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Music",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Album",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Scenes",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Autopilot",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Make",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Live pad",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Screen",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Peak modes",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-accent/70 text-ink",
+        "t": "Off",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "15m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "30m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "60m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "90m",
+        "size": "11px"
+      },
+      {
+        "tag": "LABEL",
+        "c": "",
+        "t": "Heat profile",
+        "size": "10px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "",
+        "t": "Apply to heat profile",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Waiting for the first light frame…",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Device",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "1",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Session",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "2",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Lighting Studio",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "3",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Settings",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "4",
+        "size": "10px"
+      }
+    ],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Album"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Lighting/Scenes",
+    "small": [
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Connected",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-status-battery num",
+        "t": "80%",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "80",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Disconnect",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Music",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Album",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Scenes",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Autopilot",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Make",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Live pad",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Screen",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Peak modes",
+        "size": "10.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "chapter-status",
+        "t": "On your Peak now",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Night field",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Ember breath",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Candle flicker",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Bioluminescent drift",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Aurora",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Ocean tide",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Sunset fade",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Rainbow orbit",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Heartbeat",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Thermal glow",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Session progress",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Dither rain",
+        "size": "11.5px"
+      },
+      {
+        "tag": "P",
+        "c": "preset-caption",
+        "t": "Night field Deep blue sky with a slow silver shimmer.",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Night field",
+        "size": "11.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-accent/70 text-ink",
+        "t": "Off",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "15m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "30m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "60m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "90m",
+        "size": "11px"
+      },
+      {
+        "tag": "LABEL",
+        "c": "",
+        "t": "Heat profile",
+        "size": "10px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "",
+        "t": "Apply to heat profile",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Waiting for the first light frame…",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Device",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "1",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Session",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "2",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Lighting Studio",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "3",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Settings",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "4",
+        "size": "10px"
+      }
+    ],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Scenes"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Lighting/Autopilot",
+    "small": [
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Connected",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-status-battery num",
+        "t": "80%",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "80",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Disconnect",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Music",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Album",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Scenes",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Autopilot",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Make",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Live pad",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Screen",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Peak modes",
+        "size": "10.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "block text-[11.5px] text-ink-faint",
+        "t": "Enable Music sync for beat response.",
+        "size": "11.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-accent/70 text-ink",
+        "t": "Off",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "15m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "30m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "60m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "90m",
+        "size": "11px"
+      },
+      {
+        "tag": "LABEL",
+        "c": "",
+        "t": "Heat profile",
+        "size": "10px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "",
+        "t": "Apply to heat profile",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Waiting for the first light frame…",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Device",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "1",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Session",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "2",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Lighting Studio",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "3",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Settings",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "4",
+        "size": "10px"
+      }
+    ],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Autopilot"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Lighting/Make",
+    "small": [
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Connected",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-status-battery num",
+        "t": "80%",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "80",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Disconnect",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Music",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Album",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Scenes",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Autopilot",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Make",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Live pad",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Screen",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Peak modes",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-segmented-option",
+        "t": "Pattern",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-segmented-option",
+        "t": "Timeline",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-accent/70 text-ink",
+        "t": "Off",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "15m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "30m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "60m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "90m",
+        "size": "11px"
+      },
+      {
+        "tag": "LABEL",
+        "c": "",
+        "t": "Heat profile",
+        "size": "10px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "",
+        "t": "Apply to heat profile",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Waiting for the first light frame…",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Device",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "1",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Session",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "2",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Lighting Studio",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "3",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Settings",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "4",
+        "size": "10px"
+      }
+    ],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Make"
+      },
+      {
+        "c": "sr-only",
+        "t": "Colour 1"
+      },
+      {
+        "c": "sr-only",
+        "t": "Colour 2"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Lighting/Live pad",
+    "small": [
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Connected",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-status-battery num",
+        "t": "80%",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "80",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Disconnect",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Music",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Album",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Scenes",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Autopilot",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Make",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Live pad",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Screen",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Peak modes",
+        "size": "10.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "absolute top-1.5 left-2.5 font-mono text-[11px] text-white/70",
+        "t": "A",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "absolute top-1.5 left-2.5 font-mono text-[11px] text-white/70",
+        "t": "S",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "absolute top-1.5 left-2.5 font-mono text-[11px] text-white/70",
+        "t": "D",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "absolute top-1.5 left-2.5 font-mono text-[11px] text-white/70",
+        "t": "F",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "absolute top-1.5 left-2.5 font-mono text-[11px] text-white/70",
+        "t": "G",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "absolute top-1.5 left-2.5 font-mono text-[11px] text-white/70",
+        "t": "H",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "absolute top-1.5 left-2.5 font-mono text-[11px] text-white/70",
+        "t": "J",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "absolute top-1.5 left-2.5 font-mono text-[11px] text-white/70",
+        "t": "K",
+        "size": "11px"
+      },
+      {
+        "tag": "P",
+        "c": "mt-3 text-[11.5px] text-ink-faint",
+        "t": "A–K · Pads   Hold Q · Strobe   Tap T ×4 · Tempo",
+        "size": "11.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-accent/70 text-ink",
+        "t": "Off",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "15m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "30m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "60m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "90m",
+        "size": "11px"
+      },
+      {
+        "tag": "LABEL",
+        "c": "",
+        "t": "Heat profile",
+        "size": "10px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "",
+        "t": "Apply to heat profile",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Waiting for the first light frame…",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Device",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "1",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Session",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "2",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Lighting Studio",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "3",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Settings",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "4",
+        "size": "10px"
+      }
+    ],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Live pad"
+      },
+      {
+        "c": "sr-only",
+        "t": "Pad 1 colour"
+      },
+      {
+        "c": "sr-only",
+        "t": "Pad 2 colour"
+      },
+      {
+        "c": "sr-only",
+        "t": "Pad 3 colour"
+      },
+      {
+        "c": "sr-only",
+        "t": "Pad 4 colour"
+      },
+      {
+        "c": "sr-only",
+        "t": "Pad 5 colour"
+      },
+      {
+        "c": "sr-only",
+        "t": "Pad 6 colour"
+      },
+      {
+        "c": "sr-only",
+        "t": "Pad 7 colour"
+      },
+      {
+        "c": "sr-only",
+        "t": "Pad 8 colour"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Lighting/Screen",
+    "small": [
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Connected",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-status-battery num",
+        "t": "80%",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "80",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Disconnect",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Music",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Album",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Scenes",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Autopilot",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Make",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Live pad",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Screen",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Peak modes",
+        "size": "10.5px"
+      },
+      {
+        "tag": "P",
+        "c": "mt-3 text-[11.5px] text-ink-faint",
+        "t": "10 fps · Never saved",
+        "size": "11.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-accent/70 text-ink",
+        "t": "Off",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "15m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "30m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "60m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "90m",
+        "size": "11px"
+      },
+      {
+        "tag": "LABEL",
+        "c": "",
+        "t": "Heat profile",
+        "size": "10px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "",
+        "t": "Apply to heat profile",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Waiting for the first light frame…",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Device",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "1",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Session",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "2",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Lighting Studio",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "3",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Settings",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "4",
+        "size": "10px"
+      }
+    ],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Screen"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Lighting/Peak modes",
+    "small": [
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Connected",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-status-battery num",
+        "t": "80%",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "80",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Disconnect",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Music",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Album",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Scenes",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Autopilot",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Make",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Live pad",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Screen",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Peak modes",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-accent/70 text-ink",
+        "t": "Off",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "15m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "30m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "60m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "90m",
+        "size": "11px"
+      },
+      {
+        "tag": "LABEL",
+        "c": "",
+        "t": "Heat profile",
+        "size": "10px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "",
+        "t": "Apply to heat profile",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Waiting for the first light frame…",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Device",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "1",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Session",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "2",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Lighting Studio",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "3",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Settings",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "4",
+        "size": "10px"
+      }
+    ],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Peak modes"
+      },
+      {
+        "c": "sr-only",
+        "t": "Device colour"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Studio",
+    "small": [
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Connected",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-status-battery num",
+        "t": "80%",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "80",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Disconnect",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Music",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Album",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Scenes",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Autopilot",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Make",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Live pad",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Screen",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Peak modes",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-accent/70 text-ink",
+        "t": "Off",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "15m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "30m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "60m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "90m",
+        "size": "11px"
+      },
+      {
+        "tag": "LABEL",
+        "c": "",
+        "t": "Heat profile",
+        "size": "10px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "",
+        "t": "Apply to heat profile",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Waiting for the first light frame…",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Device",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "1",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Session",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "2",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Lighting Studio",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "3",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Settings",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "4",
+        "size": "10px"
+      }
+    ],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Peak modes"
+      },
+      {
+        "c": "sr-only",
+        "t": "Device colour"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Studio/Music",
+    "small": [
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Connected",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-status-battery num",
+        "t": "80%",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "80",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Disconnect",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Music",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Album",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Scenes",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Autopilot",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Make",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Live pad",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Screen",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Peak modes",
+        "size": "10.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "inline-flex items-center gap-1.5",
+        "t": " This Mac",
+        "size": "10.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "inline-flex items-center gap-1.5",
+        "t": " Input",
+        "size": "10.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "text-[11px] tracking-[0.14em] text-ink-faint uppercase",
+        "t": "Visual presets",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "text-[11px] text-ink-faint",
+        "t": "Classic",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "block truncate px-2 pt-1 pb-1.5 text-[11px] leading-none text-ink",
+        "t": "Classic",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "block truncate px-2 pt-1 pb-1.5 text-[11px] leading-none text-ink-dim group-hover:text-ink",
+        "t": "Neon Pulse",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "block truncate px-2 pt-1 pb-1.5 text-[11px] leading-none text-ink-dim group-hover:text-ink",
+        "t": "Club Strobe",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "block truncate px-2 pt-1 pb-1.5 text-[11px] leading-none text-ink-dim group-hover:text-ink",
+        "t": "Prism",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "block truncate px-2 pt-1 pb-1.5 text-[11px] leading-none text-ink-dim group-hover:text-ink",
+        "t": "VU Meter",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "block truncate px-2 pt-1 pb-1.5 text-[11px] leading-none text-ink-dim group-hover:text-ink",
+        "t": "Spectrum",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "block truncate px-2 pt-1 pb-1.5 text-[11px] leading-none text-ink-dim group-hover:text-ink",
+        "t": "Ocean Wave",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "block truncate px-2 pt-1 pb-1.5 text-[11px] leading-none text-ink-dim group-hover:text-ink",
+        "t": "Campfire",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "block truncate px-2 pt-1 pb-1.5 text-[11px] leading-none text-ink-dim group-hover:text-ink",
+        "t": "Synthwave",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "block truncate px-2 pt-1 pb-1.5 text-[11px] leading-none text-ink-dim group-hover:text-ink",
+        "t": "Toxic",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "block truncate px-2 pt-1 pb-1.5 text-[11px] leading-none text-ink-dim group-hover:text-ink",
+        "t": "Vapor",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "block truncate px-2 pt-1 pb-1.5 text-[11px] leading-none text-ink-dim group-hover:text-ink",
+        "t": "Ice Strobe",
+        "size": "11px"
+      },
+      {
+        "tag": "DIV",
+        "c": "truncate text-[11.5px] text-ink-faint",
+        "t": "Play Spotify or Apple Music.",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SUMMARY",
+        "c": "",
+        "t": "Fine tune",
+        "size": "10.5px"
+      },
+      {
+        "tag": "P",
+        "c": "text-[11.5px] leading-relaxed text-ink-faint",
+        "t": "Mac audio · Local only · macOS 13+",
+        "size": "11.5px"
+      },
+      {
+        "tag": "LABEL",
+        "c": "flex flex-col items-center gap-1.5 text-[11px] text-ink-dim",
+        "t": "Bass → base ringBass",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "sr-only",
+        "t": "Bass → base ring",
+        "size": "11px"
+      },
+      {
+        "tag": "LABEL",
+        "c": "flex flex-col items-center gap-1.5 text-[11px] text-ink-dim",
+        "t": "Mids → under-glassMids",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "sr-only",
+        "t": "Mids → under-glass",
+        "size": "11px"
+      },
+      {
+        "tag": "LABEL",
+        "c": "flex flex-col items-center gap-1.5 text-[11px] text-ink-dim",
+        "t": "Highs → logoHighs",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "sr-only",
+        "t": "Highs → logo",
+        "size": "11px"
+      },
+      {
+        "tag": "DIV",
+        "c": "mt-0.5 text-[11.5px] leading-snug text-ink-dim",
+        "t": "Kicks flash the lights.",
+        "size": "11.5px"
+      },
+      {
+        "tag": "DIV",
+        "c": "mt-0.5 text-[11.5px] leading-snug text-ink-dim",
+        "t": "Goes off when the beat drops.",
+        "size": "11.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-accent/70 text-ink",
+        "t": "Off",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "15m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "30m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "60m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "90m",
+        "size": "11px"
+      },
+      {
+        "tag": "LABEL",
+        "c": "",
+        "t": "Heat profile",
+        "size": "10px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "",
+        "t": "Apply to heat profile",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Waiting for the first light frame…",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Device",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "1",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Session",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "2",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Lighting Studio",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "3",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Settings",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "4",
+        "size": "10px"
+      }
+    ],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Music"
+      },
+      {
+        "c": "sr-only",
+        "t": "Bass → base ring"
+      },
+      {
+        "c": "sr-only",
+        "t": "Mids → under-glass"
+      },
+      {
+        "c": "sr-only",
+        "t": "Highs → logo"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Studio/Album",
+    "small": [
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Connected",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-status-battery num",
+        "t": "80%",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "80",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Disconnect",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Music",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Album",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Scenes",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Autopilot",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Make",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Live pad",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Screen",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Peak modes",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-accent/70 text-ink",
+        "t": "Off",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "15m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "30m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "60m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "90m",
+        "size": "11px"
+      },
+      {
+        "tag": "LABEL",
+        "c": "",
+        "t": "Heat profile",
+        "size": "10px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "",
+        "t": "Apply to heat profile",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Waiting for the first light frame…",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Device",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "1",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Session",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "2",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Lighting Studio",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "3",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Settings",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "4",
+        "size": "10px"
+      }
+    ],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Album"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Studio/Scenes",
+    "small": [
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Connected",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-status-battery num",
+        "t": "80%",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "80",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Disconnect",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Music",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Album",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Scenes",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Autopilot",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Make",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Live pad",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Screen",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Peak modes",
+        "size": "10.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "chapter-status",
+        "t": "On your Peak now",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Night field",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Ember breath",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Candle flicker",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Bioluminescent drift",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Aurora",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Ocean tide",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Sunset fade",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Rainbow orbit",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Heartbeat",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Thermal glow",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Session progress",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Dither rain",
+        "size": "11.5px"
+      },
+      {
+        "tag": "P",
+        "c": "preset-caption",
+        "t": "Night field Deep blue sky with a slow silver shimmer.",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Night field",
+        "size": "11.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-accent/70 text-ink",
+        "t": "Off",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "15m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "30m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "60m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "90m",
+        "size": "11px"
+      },
+      {
+        "tag": "LABEL",
+        "c": "",
+        "t": "Heat profile",
+        "size": "10px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "",
+        "t": "Apply to heat profile",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Waiting for the first light frame…",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Device",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "1",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Session",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "2",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Lighting Studio",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "3",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Settings",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "4",
+        "size": "10px"
+      }
+    ],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Scenes"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Studio/Autopilot",
+    "small": [
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Connected",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-status-battery num",
+        "t": "80%",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "80",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Disconnect",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Music",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Album",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Scenes",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Autopilot",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Make",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Live pad",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Screen",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Peak modes",
+        "size": "10.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "block text-[11.5px] text-ink-faint",
+        "t": "Enable Music sync for beat response.",
+        "size": "11.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-accent/70 text-ink",
+        "t": "Off",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "15m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "30m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "60m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "90m",
+        "size": "11px"
+      },
+      {
+        "tag": "LABEL",
+        "c": "",
+        "t": "Heat profile",
+        "size": "10px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "",
+        "t": "Apply to heat profile",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Waiting for the first light frame…",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Device",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "1",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Session",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "2",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Lighting Studio",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "3",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Settings",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "4",
+        "size": "10px"
+      }
+    ],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Autopilot"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Studio/Make",
+    "small": [
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Connected",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-status-battery num",
+        "t": "80%",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "80",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Disconnect",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Music",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Album",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Scenes",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Autopilot",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Make",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Live pad",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Screen",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Peak modes",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-segmented-option",
+        "t": "Pattern",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-segmented-option",
+        "t": "Timeline",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-accent/70 text-ink",
+        "t": "Off",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "15m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "30m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "60m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "90m",
+        "size": "11px"
+      },
+      {
+        "tag": "LABEL",
+        "c": "",
+        "t": "Heat profile",
+        "size": "10px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "",
+        "t": "Apply to heat profile",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Waiting for the first light frame…",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Device",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "1",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Session",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "2",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Lighting Studio",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "3",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Settings",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "4",
+        "size": "10px"
+      }
+    ],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Make"
+      },
+      {
+        "c": "sr-only",
+        "t": "Colour 1"
+      },
+      {
+        "c": "sr-only",
+        "t": "Colour 2"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Studio/Live pad",
+    "small": [
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Connected",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-status-battery num",
+        "t": "80%",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "80",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Disconnect",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Music",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Album",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Scenes",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Autopilot",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Make",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Live pad",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Screen",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Peak modes",
+        "size": "10.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "absolute top-1.5 left-2.5 font-mono text-[11px] text-white/70",
+        "t": "A",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "absolute top-1.5 left-2.5 font-mono text-[11px] text-white/70",
+        "t": "S",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "absolute top-1.5 left-2.5 font-mono text-[11px] text-white/70",
+        "t": "D",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "absolute top-1.5 left-2.5 font-mono text-[11px] text-white/70",
+        "t": "F",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "absolute top-1.5 left-2.5 font-mono text-[11px] text-white/70",
+        "t": "G",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "absolute top-1.5 left-2.5 font-mono text-[11px] text-white/70",
+        "t": "H",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "absolute top-1.5 left-2.5 font-mono text-[11px] text-white/70",
+        "t": "J",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "absolute top-1.5 left-2.5 font-mono text-[11px] text-white/70",
+        "t": "K",
+        "size": "11px"
+      },
+      {
+        "tag": "P",
+        "c": "mt-3 text-[11.5px] text-ink-faint",
+        "t": "A–K · Pads   Hold Q · Strobe   Tap T ×4 · Tempo",
+        "size": "11.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-accent/70 text-ink",
+        "t": "Off",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "15m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "30m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "60m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "90m",
+        "size": "11px"
+      },
+      {
+        "tag": "LABEL",
+        "c": "",
+        "t": "Heat profile",
+        "size": "10px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "",
+        "t": "Apply to heat profile",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Waiting for the first light frame…",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Device",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "1",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Session",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "2",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Lighting Studio",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "3",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Settings",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "4",
+        "size": "10px"
+      }
+    ],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Live pad"
+      },
+      {
+        "c": "sr-only",
+        "t": "Pad 1 colour"
+      },
+      {
+        "c": "sr-only",
+        "t": "Pad 2 colour"
+      },
+      {
+        "c": "sr-only",
+        "t": "Pad 3 colour"
+      },
+      {
+        "c": "sr-only",
+        "t": "Pad 4 colour"
+      },
+      {
+        "c": "sr-only",
+        "t": "Pad 5 colour"
+      },
+      {
+        "c": "sr-only",
+        "t": "Pad 6 colour"
+      },
+      {
+        "c": "sr-only",
+        "t": "Pad 7 colour"
+      },
+      {
+        "c": "sr-only",
+        "t": "Pad 8 colour"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Studio/Screen",
+    "small": [
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Connected",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-status-battery num",
+        "t": "80%",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "80",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Disconnect",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Music",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Album",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Scenes",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Autopilot",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Make",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Live pad",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Screen",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Peak modes",
+        "size": "10.5px"
+      },
+      {
+        "tag": "P",
+        "c": "mt-3 text-[11.5px] text-ink-faint",
+        "t": "10 fps · Never saved",
+        "size": "11.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-accent/70 text-ink",
+        "t": "Off",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "15m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "30m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "60m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "90m",
+        "size": "11px"
+      },
+      {
+        "tag": "LABEL",
+        "c": "",
+        "t": "Heat profile",
+        "size": "10px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "",
+        "t": "Apply to heat profile",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Waiting for the first light frame…",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Device",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "1",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Session",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "2",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Lighting Studio",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "3",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Settings",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "4",
+        "size": "10px"
+      }
+    ],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Screen"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Studio/Peak modes",
+    "small": [
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Connected",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-status-battery num",
+        "t": "80%",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "80",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Disconnect",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Music",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Album",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Scenes",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Autopilot",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Make",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Live pad",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Screen",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Peak modes",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-accent/70 text-ink",
+        "t": "Off",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "15m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "30m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "60m",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-chrome gw-hover-only no-drag h-6 rounded-full border px-2 text-[11px] border-line text-ink-faint hover:text-ink-dim",
+        "t": "90m",
+        "size": "11px"
+      },
+      {
+        "tag": "LABEL",
+        "c": "",
+        "t": "Heat profile",
+        "size": "10px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "",
+        "t": "Apply to heat profile",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Waiting for the first light frame…",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Device",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "1",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Session",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "2",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Lighting Studio",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "3",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Settings",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "4",
+        "size": "10px"
+      }
+    ],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Peak modes"
+      },
+      {
+        "c": "sr-only",
+        "t": "Device colour"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Settings",
+    "small": [
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Connected",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-status-battery num",
+        "t": "80%",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "80",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Disconnect",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Your Peak",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Rig",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Battery",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Look",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Lights",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Sound",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Mac",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Firmware",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Startup",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-segmented-option",
+        "t": "°F",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-segmented-option",
+        "t": "°C",
+        "size": "10.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Device",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "1",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Session",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "2",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Lighting Studio",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "3",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Settings",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "4",
+        "size": "10px"
+      }
+    ],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Your Peak"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Settings/Your Peak",
+    "small": [
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Connected",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-status-battery num",
+        "t": "80%",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "80",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Disconnect",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Your Peak",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Rig",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Battery",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Look",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Lights",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Sound",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Mac",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Firmware",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Startup",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-segmented-option",
+        "t": "°F",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-segmented-option",
+        "t": "°C",
+        "size": "10.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Device",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "1",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Session",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "2",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Lighting Studio",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "3",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Settings",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "4",
+        "size": "10px"
+      }
+    ],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Your Peak"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Settings/Rig",
+    "small": [
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Connected",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-status-battery num",
+        "t": "80%",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "80",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Disconnect",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Your Peak",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Rig",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Battery",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Look",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Lights",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Sound",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Mac",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Firmware",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Startup",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag h-7 rounded-full border px-2.5 text-[11px] border-accent/70 text-ink",
+        "t": "Auto",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Device",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "1",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Session",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "2",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Lighting Studio",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "3",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Settings",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "4",
+        "size": "10px"
+      }
+    ],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Rig"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Settings/Battery",
+    "small": [
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Connected",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-status-battery num",
+        "t": "80%",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "80",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Disconnect",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Your Peak",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Rig",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Battery",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Look",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Lights",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Sound",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Mac",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Firmware",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Startup",
+        "size": "10.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Device",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "1",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Session",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "2",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Lighting Studio",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "3",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Settings",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "4",
+        "size": "10px"
+      }
+    ],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Battery"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Settings/Look",
+    "small": [
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Connected",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-status-battery num",
+        "t": "80%",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "80",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Disconnect",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Your Peak",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Rig",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Battery",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Look",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Lights",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Sound",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Mac",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Firmware",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Startup",
+        "size": "10.5px"
+      },
+      {
+        "tag": "SUMMARY",
+        "c": "",
+        "t": "Background fine tune",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-segmented-option",
+        "t": "Ripple",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-segmented-option",
+        "t": "Wave",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-segmented-option",
+        "t": "Pulse",
+        "size": "10.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Device",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "1",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Session",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "2",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Lighting Studio",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "3",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Settings",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "4",
+        "size": "10px"
+      }
+    ],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Look"
+      },
+      {
+        "c": "sr-only",
+        "t": "Accent"
+      },
+      {
+        "c": "sr-only",
+        "t": "Background tint"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Settings/Lights",
+    "small": [
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Connected",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-status-battery num",
+        "t": "80%",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "80",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Disconnect",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Your Peak",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Rig",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Battery",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Look",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Lights",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Sound",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Mac",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Firmware",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Startup",
+        "size": "10.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Bioluminescent drift",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Candle flicker",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Dither rain",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "preset-tile-name",
+        "t": "Night field",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Device",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "1",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Session",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "2",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Lighting Studio",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "3",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Settings",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "4",
+        "size": "10px"
+      }
+    ],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Lights"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Settings/Sound",
+    "small": [
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Connected",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-status-battery num",
+        "t": "80%",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "80",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Disconnect",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Your Peak",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Rig",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Battery",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Look",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Lights",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Sound",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Mac",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Firmware",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Startup",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-segmented-option",
+        "t": "Cyber",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-segmented-option",
+        "t": "90s",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-segmented-option",
+        "t": "Mine",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-segmented-option",
+        "t": "Off",
+        "size": "10.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Device",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "1",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Session",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "2",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Lighting Studio",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "3",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Settings",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "4",
+        "size": "10px"
+      }
+    ],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Sound"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Settings/Mac",
+    "small": [
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Connected",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-status-battery num",
+        "t": "80%",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "80",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Disconnect",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Your Peak",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Rig",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Battery",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Look",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Lights",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Sound",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Mac",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Firmware",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Startup",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-segmented-option",
+        "t": "On battery",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-segmented-option",
+        "t": "Always",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "gw-segmented-option",
+        "t": "Never",
+        "size": "10.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Device",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "1",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Session",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "2",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Lighting Studio",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "3",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Settings",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "4",
+        "size": "10px"
+      }
+    ],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Mac"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Settings/Firmware",
+    "small": [
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Connected",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-status-battery num",
+        "t": "80%",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "80",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Disconnect",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Your Peak",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Rig",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Battery",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Look",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Lights",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Sound",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Mac",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Firmware",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Startup",
+        "size": "10.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Reported version",
+        "size": "11.5px"
+      },
+      {
+        "tag": "STRONG",
+        "c": "",
+        "t": "1.0",
+        "size": "11.5px"
+      },
+      {
+        "tag": "P",
+        "c": "firmware-footnote",
+        "t": "Close other Puffco apps. Keep Puffco Connect open until the updat",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Device",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "1",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Session",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "2",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Lighting Studio",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "3",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Settings",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "4",
+        "size": "10px"
+      }
+    ],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Firmware"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Settings/Startup",
+    "small": [
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Connected",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-status-battery num",
+        "t": "80%",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "80",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Disconnect",
+        "size": "11px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Your Peak",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Rig",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Battery",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Look",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Lights",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Sound",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Mac",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Firmware",
+        "size": "10.5px"
+      },
+      {
+        "tag": "BUTTON",
+        "c": "no-drag",
+        "t": "Startup",
+        "size": "10.5px"
+      },
+      {
+        "tag": "P",
+        "c": "ch-note !mt-2",
+        "t": "Display font: Code by Janos (FontStruct), CC BY-ND 3.0.",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Device",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "1",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Session",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "2",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Lighting Studio",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "3",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Settings",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "4",
+        "size": "10px"
+      }
+    ],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Startup"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  }
+]

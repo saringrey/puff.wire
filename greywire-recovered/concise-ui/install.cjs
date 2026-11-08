@@ -1,0 +1,18 @@
+const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=require('crypto');
+const asar=require('../../peak-desktop/node_modules/@electron/asar');
+const dir=__dirname,app='/Applications/grey.wire.app';
+const target=path.join(app,'Contents/Resources/app.asar'),plist=path.join(app,'Contents/Info.plist');
+const hash=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+if(hash(target)!==hash(path.join(dir,'before-app.asar')))throw Error('Installed app changed since snapshot; refusing to overwrite');
+cp.execFileSync(process.execPath,[path.join(dir,'verify.cjs')],{stdio:'inherit'});
+fs.copyFileSync(plist,path.join(dir,'before-Info.plist'));
+cp.spawnSync('/usr/bin/osascript',['-e','tell application id "dev.greywire.app" to quit']);
+if(hash(target)!==hash(path.join(dir,'before-app.asar')))throw Error('App changed before install');
+const source=path.join(dir,'app.asar');
+fs.copyFileSync(source,target);
+const integrity=crypto.createHash('sha256').update(asar.getRawHeader(source).headerString).digest('hex');
+cp.execFileSync('/usr/libexec/PlistBuddy',['-c',`Set :ElectronAsarIntegrity:Resources/app.asar:hash ${integrity}`,plist]);
+cp.execFileSync('/usr/bin/codesign',['--force','--deep','--sign','-',app],{stdio:'inherit'});
+cp.execFileSync('/usr/bin/codesign',['--verify','--deep','--strict',app],{stdio:'inherit'});
+if(hash(target)!==hash(source))throw Error('Installed archive differs');
+console.log('Installed concise UI and Replay setup. Original archive and plist backed up in concise-ui/.');

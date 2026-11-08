@@ -1,0 +1,53 @@
+/* One bounded transition per surface. Controls are legible while entering. */
+:root { --motion-out:cubic-bezier(.18,.8,.22,1); --motion-spring:cubic-bezier(.2,1.15,.35,1); }
+@keyframes motion-view { from { opacity:0; transform:translateY(7px); } to { opacity:1; transform:none; } }
+@keyframes motion-chapter-forward { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+@keyframes motion-chapter-back { from { opacity:0; transform:translateY(-10px); } to { opacity:1; transform:none; } }
+@keyframes motion-word { from { opacity:.5; transform:translateY(2px); } to { opacity:1; transform:none; } }
+@keyframes motion-hover-sheen { from { transform:translateX(-110%); opacity:0; } 25% { opacity:.3; } to { transform:translateX(110%); opacity:0; } }
+.gw-stage { animation:motion-view 240ms var(--motion-out) both !important; }
+.gw-stage>*>:not(.gw-col),.gw-stage .gw-col>*,.gw-stagger>*,.gw-reveal>span { animation:none !important; }
+.gw-rise,.gw-swap,.session-content.gw-view>* { animation:motion-view 220ms var(--motion-out) both; animation-delay:0ms !important; }
+.motion-chapters .chapter-enter { animation:motion-chapter-forward 220ms var(--motion-out) both; }
+.motion-chapters .chapter-enter[data-dir='-1'] { animation-name:motion-chapter-back; }
+.motion-chapters .ch-line,.motion-chapters .ch-mask>.ch-line { animation:none !important; transform:none; opacity:1; filter:none; }
+.motion-type { display:inline; }
+.motion-type>.mono-word { animation:motion-word 180ms var(--motion-out) both; }
+.menu-tab-indicator[data-ready],.gw-segmented-thumb[data-ready] { transition:transform 240ms var(--motion-spring),width 240ms var(--motion-out),height 240ms var(--motion-out),opacity 120ms; }
+.gw-pill { transition:transform 240ms var(--motion-spring),width 240ms var(--motion-out); }
+.gw-pill:before,.gw-pill:after,.gw-shine:after,.gw-chrome:hover:not(:disabled):before,.gw-row:hover>.gw-chrome:before { animation:none !important; }
+.gw-pill:after,.gw-shine:after { opacity:0; }
+.gw-row:hover:after,.gw-chrome:hover:not(:disabled):after { animation:motion-hover-sheen 360ms var(--motion-out) both; background-position:50% 0; background-size:100% 100%; }
+.menu-tab,.gw-segmented-option,.gw-bracket,.session-profile { transition:color 120ms,background-color 140ms,border-color 140ms,box-shadow 180ms,transform 160ms var(--motion-out); }
+.gw-cta { transition:background-color 140ms,box-shadow 180ms,opacity 120ms,transform 180ms var(--motion-spring); }
+.gw-cta:active:not(:disabled),.gw-bracket:active:not(:disabled),.gw-segmented-option:active:enabled { transform:scale(.98); transition-duration:60ms; }
+.session-profile-dot,.menu-tab>svg,.gw-plus:before,.gw-plus:after { transition-duration:220ms; }
+.session-details-shell { transition:grid-template-rows 240ms var(--motion-out),opacity 160ms; }
+.session-details-shell[data-open=true] { transition:grid-template-rows 260ms var(--motion-out),opacity 160ms; }
+.session-details { transition:transform 240ms var(--motion-out); }
+.gw-rule:before,.gw-line { animation-duration:260ms; animation-delay:0ms; }
+/* Launch opens into the controls; no full-window blur or animated clipping mask. */
+@keyframes motion-unlock-launch { 0% { opacity:1; transform:scale(1); } 24% { opacity:1; transform:scale(1.025); } 100% { opacity:0; transform:scale(1.12); } }
+.mono-intro[data-phase=exit] { animation:motion-unlock-launch var(--exit-ms) cubic-bezier(.45,0,.2,1) forwards; }
+:root[data-motion-paused] *, :root[data-motion-paused] *:before, :root[data-motion-paused] *:after { animation-play-state:paused !important; }
+:root[data-motion=reduced] *, :root[data-motion=reduced] *:before, :root[data-motion=reduced] *:after { animation-duration:1ms !important; animation-delay:0ms !important; animation-iteration-count:1 !important; transition-duration:1ms !important; scroll-behavior:auto !important; }
+:root[data-motion=reduced] .gw-cursor { display:none !important; }
+@media(prefers-reduced-motion:reduce) {
+ .gw-stage,.gw-rise,.gw-swap,.session-content.gw-view>*,.motion-chapters .chapter-enter,.motion-type>.mono-word,.gw-spinner { animation:none !important; }
+ .mono-intro[data-phase=exit] { animation:mono-fade 200ms forwards !important; }
+}
+/* A chapter already has one entrance; its rows and preset tiles do not queue a second one. */
+.motion-chapters .ch-rows>*,.motion-chapters .preset-tile { animation:none !important; }
+.preset-tile { transition:background-color 140ms,transform 180ms var(--motion-out); }
+.preset-tile>canvas { transition:transform 220ms var(--motion-spring),box-shadow 180ms; }
+.ch-more>summary:before { transition:transform 180ms var(--motion-out); }
+.ch-more[open]>div { animation:motion-view 180ms var(--motion-out) both; }
+@keyframes motion-overlay-in { from {opacity:0;} to {opacity:1;} }
+@keyframes motion-command-in { from {opacity:0;transform:translateY(6px) scale(.985);} to {opacity:1;transform:none;} }
+.motion-overlay { animation:motion-overlay-in 140ms var(--motion-out) both; }
+.motion-command { animation:motion-command-in 180ms var(--motion-out) both; }
+.motion-overlay[data-state=closed] { opacity:0; pointer-events:none; transition:opacity 150ms ease-out; animation:none; }
+.motion-overlay[data-state=closed] .motion-command { transform:translateY(3px) scale(.99); transition:transform 150ms ease-out; animation:none; }
+[role=switch]>span { transition-duration:180ms !important; }
+:root[data-motion=reduced] .motion-overlay,:root[data-motion=reduced] .motion-command { animation:none !important; transition:none !important; }
+.btn-metal:hover:not(:disabled) { animation:none !important; }

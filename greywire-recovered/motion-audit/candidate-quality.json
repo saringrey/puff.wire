@@ -1,0 +1,156 @@
+{
+  "label": "candidate",
+  "checks": [
+    {
+      "name": "One chapter body; no duplicated outgoing controls",
+      "pass": true
+    },
+    {
+      "name": "Chapter controls readable after 120ms without blur",
+      "pass": true
+    },
+    {
+      "name": "Rapid chapter navigation settles on final target",
+      "pass": true
+    },
+    {
+      "name": "Inputs keep native page keys while editing",
+      "pass": true
+    },
+    {
+      "name": "Session details expand within 300ms",
+      "pass": true
+    },
+    {
+      "name": "Session details finish closing and release chart content",
+      "pass": true
+    },
+    {
+      "name": "Live temperature keeps its display hierarchy",
+      "pass": true
+    },
+    {
+      "name": "Live temperature reaches new value within 220ms",
+      "pass": true
+    },
+    {
+      "name": "Command palette accepts input immediately",
+      "pass": true
+    },
+    {
+      "name": "Palette keeps Tab focus inside the active action",
+      "pass": true
+    },
+    {
+      "name": "Palette cycles Tab back to search",
+      "pass": true
+    },
+    {
+      "name": "Keyboard palette selection remains visible",
+      "pass": true
+    },
+    {
+      "name": "Palette closes and returns keyboard focus",
+      "pass": true
+    },
+    {
+      "name": "Reduced motion freezes the decorative field at runtime",
+      "pass": true
+    },
+    {
+      "name": "Reduced motion restores the native cursor",
+      "pass": true
+    },
+    {
+      "name": "Reduced-motion details release resources without transition events",
+      "pass": true
+    },
+    {
+      "name": "Hidden window stops animation callbacks",
+      "pass": true
+    },
+    {
+      "name": "Brightness drag updates the lighting value promptly",
+      "pass": true
+    }
+  ],
+  "notes": {
+    "hidden": {
+      "frames": 78,
+      "meanFrameMs": 8.33,
+      "p95FrameMs": 9.8,
+      "over33ms": 0,
+      "longTasks": [],
+      "loops": []
+    },
+    "sliderTarget": {
+      "html": "<span role=\"slider\" aria-valuemin=\"5\" aria-valuemax=\"100\" aria-orientation=\"horizontal\" data-orientation=\"horizontal\" tabindex=\"0\" class=\"block h-3.5 w-3.5 rounded-full border border-accent bg-void shadow-[0_0_0_3px_color-mix(in_oklab,var(--color-accent)_20%,transparent)] focus-visible:outline-2 focus-visible:outline-accent\" data-radix-collection-item=\"\" aria-valuenow=\"85\" style=\"\"></span>",
+      "hit": "<span role=\"slider\" aria-valuemin=\"5\" aria-valuemax=\"100\" aria-orientation=\"horizontal\" data-orientation=\"horizontal\" tabindex=\"0\" class=\"block h-3.5 w-3.5 rounded-full border border-accent bg-void shadow-[0_0_0_3px_color-mix(in_oklab,var(--color-acc",
+      "x": 1112.1796875,
+      "y": 480.75,
+      "width": 14,
+      "height": 14
+    },
+    "slider": {
+      "before": 0.85,
+      "after": 0.69
+    },
+    "pointerEvents": [
+      {
+        "type": "pointermove",
+        "x": 1119,
+        "y": 488,
+        "buttons": 0,
+        "pointerId": 1,
+        "target": "slider",
+        "trusted": true
+      },
+      {
+        "type": "pointerdown",
+        "x": 1119,
+        "y": 488,
+        "buttons": 1,
+        "pointerId": 1,
+        "target": "slider",
+        "trusted": true
+      },
+      {
+        "type": "gotpointercapture",
+        "x": 1119,
+        "y": 488,
+        "buttons": 1,
+        "pointerId": 1,
+        "target": "slider",
+        "trusted": true
+      },
+      {
+        "type": "pointermove",
+        "x": 1049,
+        "y": 488,
+        "buttons": 1,
+        "pointerId": 1,
+        "target": "slider",
+        "trusted": true
+      },
+      {
+        "type": "pointerup",
+        "x": 1049,
+        "y": 488,
+        "buttons": 0,
+        "pointerId": 1,
+        "target": "slider",
+        "trusted": true
+      },
+      {
+        "type": "lostpointercapture",
+        "x": 1049,
+        "y": 488,
+        "buttons": 0,
+        "pointerId": 1,
+        "target": "slider",
+        "trusted": true
+      }
+    ]
+  },
+  "errors": []
+}

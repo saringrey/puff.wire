@@ -1,0 +1,642 @@
+[
+  {
+    "label": "Device",
+    "small": [
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Connected",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-status-battery num",
+        "t": "80%",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Disconnect",
+        "size": "11px"
+      },
+      {
+        "tag": "P",
+        "c": "menu-eyebrow gw-swap",
+        "t": "[Standing by]",
+        "size": "11px"
+      },
+      {
+        "tag": "P",
+        "c": "menu-hint gw-swap",
+        "t": "Space heats. W warms a swab. ⌘K for everything.",
+        "size": "10.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-rig-caption",
+        "t": "[Peak Pro]",
+        "size": "10.5px"
+      },
+      {
+        "tag": "DIV",
+        "c": "gw-label",
+        "t": "Battery",
+        "size": "10.5px"
+      },
+      {
+        "tag": "DIV",
+        "c": "gw-label",
+        "t": "Chamber",
+        "size": "10.5px"
+      },
+      {
+        "tag": "DIV",
+        "c": "gw-label",
+        "t": "Usage",
+        "size": "10.5px"
+      },
+      {
+        "tag": "DIV",
+        "c": "mt-1.5 text-[11.5px] text-ink-dim",
+        "t": "0 sessions in 14 days",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Device",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "1",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Session",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "2",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Lighting Studio",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "3",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Settings",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "4",
+        "size": "10px"
+      }
+    ],
+    "clipped": [],
+    "headings": [
+      {
+        "tag": "H1",
+        "t": "72°F",
+        "size": "179.2px",
+        "line": "111.104px"
+      }
+    ],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Session",
+    "small": [
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Connected",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-status-battery num",
+        "t": "80%",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Disconnect",
+        "size": "11px"
+      },
+      {
+        "tag": "P",
+        "c": "menu-eyebrow gw-swap",
+        "t": "[Standing by]",
+        "size": "11px"
+      },
+      {
+        "tag": "P",
+        "c": "menu-hint gw-swap",
+        "t": "Space heats. W warms a swab. ⌘K for everything.",
+        "size": "10.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-rig-caption",
+        "t": "[Peak Pro]",
+        "size": "10.5px"
+      },
+      {
+        "tag": "DIV",
+        "c": "gw-label",
+        "t": "Battery",
+        "size": "10.5px"
+      },
+      {
+        "tag": "DIV",
+        "c": "gw-label",
+        "t": "Chamber",
+        "size": "10.5px"
+      },
+      {
+        "tag": "DIV",
+        "c": "gw-label",
+        "t": "Usage",
+        "size": "10.5px"
+      },
+      {
+        "tag": "DIV",
+        "c": "mt-1.5 text-[11.5px] text-ink-dim",
+        "t": "0 sessions in 14 days",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Device",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "1",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Session",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "2",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Lighting Studio",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "3",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Settings",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "4",
+        "size": "10px"
+      }
+    ],
+    "clipped": [],
+    "headings": [
+      {
+        "tag": "H1",
+        "t": "72°F",
+        "size": "179.2px",
+        "line": "111.104px"
+      }
+    ],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Lighting",
+    "small": [
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Connected",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-status-battery num",
+        "t": "80%",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Disconnect",
+        "size": "11px"
+      },
+      {
+        "tag": "P",
+        "c": "menu-eyebrow gw-swap",
+        "t": "[Standing by]",
+        "size": "11px"
+      },
+      {
+        "tag": "P",
+        "c": "menu-hint gw-swap",
+        "t": "Space heats. W warms a swab. ⌘K for everything.",
+        "size": "10.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-rig-caption",
+        "t": "[Peak Pro]",
+        "size": "10.5px"
+      },
+      {
+        "tag": "DIV",
+        "c": "gw-label",
+        "t": "Battery",
+        "size": "10.5px"
+      },
+      {
+        "tag": "DIV",
+        "c": "gw-label",
+        "t": "Chamber",
+        "size": "10.5px"
+      },
+      {
+        "tag": "DIV",
+        "c": "gw-label",
+        "t": "Usage",
+        "size": "10.5px"
+      },
+      {
+        "tag": "DIV",
+        "c": "mt-1.5 text-[11.5px] text-ink-dim",
+        "t": "0 sessions in 14 days",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Device",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "1",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Session",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "2",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Lighting Studio",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "3",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Settings",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "4",
+        "size": "10px"
+      }
+    ],
+    "clipped": [],
+    "headings": [
+      {
+        "tag": "H1",
+        "t": "72°F",
+        "size": "179.2px",
+        "line": "111.104px"
+      }
+    ],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Studio",
+    "small": [
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Connected",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-status-battery num",
+        "t": "80%",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Disconnect",
+        "size": "11px"
+      },
+      {
+        "tag": "P",
+        "c": "menu-eyebrow gw-swap",
+        "t": "[Standing by]",
+        "size": "11px"
+      },
+      {
+        "tag": "P",
+        "c": "menu-hint gw-swap",
+        "t": "Space heats. W warms a swab. ⌘K for everything.",
+        "size": "10.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-rig-caption",
+        "t": "[Peak Pro]",
+        "size": "10.5px"
+      },
+      {
+        "tag": "DIV",
+        "c": "gw-label",
+        "t": "Battery",
+        "size": "10.5px"
+      },
+      {
+        "tag": "DIV",
+        "c": "gw-label",
+        "t": "Chamber",
+        "size": "10.5px"
+      },
+      {
+        "tag": "DIV",
+        "c": "gw-label",
+        "t": "Usage",
+        "size": "10.5px"
+      },
+      {
+        "tag": "DIV",
+        "c": "mt-1.5 text-[11.5px] text-ink-dim",
+        "t": "0 sessions in 14 days",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Device",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "1",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Session",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "2",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Lighting Studio",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "3",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Settings",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "4",
+        "size": "10px"
+      }
+    ],
+    "clipped": [],
+    "headings": [
+      {
+        "tag": "H1",
+        "t": "72°F",
+        "size": "179.2px",
+        "line": "111.104px"
+      }
+    ],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Settings",
+    "small": [
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Connected",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-status-battery num",
+        "t": "80%",
+        "size": "11px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "gw-swap",
+        "t": "Disconnect",
+        "size": "11px"
+      },
+      {
+        "tag": "P",
+        "c": "menu-eyebrow gw-swap",
+        "t": "[Standing by]",
+        "size": "11px"
+      },
+      {
+        "tag": "P",
+        "c": "menu-hint gw-swap",
+        "t": "Space heats. W warms a swab. ⌘K for everything.",
+        "size": "10.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "menu-rig-caption",
+        "t": "[Peak Pro]",
+        "size": "10.5px"
+      },
+      {
+        "tag": "DIV",
+        "c": "gw-label",
+        "t": "Battery",
+        "size": "10.5px"
+      },
+      {
+        "tag": "DIV",
+        "c": "gw-label",
+        "t": "Chamber",
+        "size": "10.5px"
+      },
+      {
+        "tag": "DIV",
+        "c": "gw-label",
+        "t": "Usage",
+        "size": "10.5px"
+      },
+      {
+        "tag": "DIV",
+        "c": "mt-1.5 text-[11.5px] text-ink-dim",
+        "t": "0 sessions in 14 days",
+        "size": "11.5px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Device",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "1",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Session",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "2",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Lighting Studio",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "3",
+        "size": "10px"
+      },
+      {
+        "tag": "SPAN",
+        "c": "",
+        "t": "Settings",
+        "size": "11px"
+      },
+      {
+        "tag": "KBD",
+        "c": "",
+        "t": "4",
+        "size": "10px"
+      }
+    ],
+    "clipped": [],
+    "headings": [
+      {
+        "tag": "H1",
+        "t": "72°F",
+        "size": "179.2px",
+        "line": "111.104px"
+      }
+    ],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  }
+]

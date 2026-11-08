@@ -1,0 +1,25 @@
+{
+  "checks": [
+    {
+      "name": "Reduced-motion setup reaches its start gate",
+      "pass": true
+    },
+    {
+      "name": "Cancelled hold does not unlock the app",
+      "pass": true
+    },
+    {
+      "name": "Reduced-motion hold completes without blocking setup",
+      "pass": true
+    },
+    {
+      "name": "Reduced-motion rig redraws after resize",
+      "pass": true
+    },
+    {
+      "name": "Motion can be re-enabled during setup",
+      "pass": true
+    }
+  ],
+  "errors": []
+}

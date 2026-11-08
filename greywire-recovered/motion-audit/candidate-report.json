@@ -1,0 +1,448 @@
+{
+  "label": "candidate",
+  "scenarios": {
+    "setup-idle": {
+      "frames": 179,
+      "meanFrameMs": 8.33,
+      "p95FrameMs": 10.1,
+      "over33ms": 0,
+      "longTasks": [],
+      "loops": [
+        {
+          "id": 11,
+          "location": "    at refresh (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:25025:20)     at file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:25064:7",
+          "calls": 180,
+          "total": 52,
+          "max": 2.3
+        },
+        {
+          "id": 9,
+          "location": "    at file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:24544:17     at Zu (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:3862:23)",
+          "calls": 180,
+          "total": 25.6,
+          "max": 0.3
+        },
+        {
+          "id": 2,
+          "location": "    at VE (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:7954:47)     at ih (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:7958:21)",
+          "calls": 180,
+          "total": 15.8,
+          "max": 1.2
+        },
+        {
+          "id": 7,
+          "location": "    at cj.start (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:24225:83)     at file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:24392:11",
+          "calls": 180,
+          "total": 2.9,
+          "max": 0.1
+        }
+      ],
+      "rafMs": 96.3,
+      "rendererCPU": 0
+    },
+    "unlock": {
+      "frames": 288,
+      "meanFrameMs": 8.33,
+      "p95FrameMs": 9.9,
+      "over33ms": 0,
+      "longTasks": [],
+      "loops": [
+        {
+          "id": 7,
+          "location": "    at cj.start (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:24225:83)     at file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:24392:11",
+          "calls": 289,
+          "total": 298.1,
+          "max": 2.7
+        },
+        {
+          "id": 11,
+          "location": "    at refresh (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:25025:20)     at file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:25064:7",
+          "calls": 289,
+          "total": 36.1,
+          "max": 0.9
+        },
+        {
+          "id": 9,
+          "location": "    at file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:24544:17     at Zu (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:3862:23)",
+          "calls": 289,
+          "total": 32.6,
+          "max": 1.6
+        },
+        {
+          "id": 2,
+          "location": "    at VE (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:7954:47)     at ih (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:7958:21)",
+          "calls": 289,
+          "total": 8.8,
+          "max": 0.4
+        }
+      ],
+      "rafMs": 375.6,
+      "rendererCPU": 3.3633977997170694
+    },
+    "home-idle": {
+      "frames": 216,
+      "meanFrameMs": 8.33,
+      "p95FrameMs": 10.1,
+      "over33ms": 0,
+      "longTasks": [],
+      "loops": [
+        {
+          "id": 12,
+          "location": "    at refresh (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:25025:20)     at file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:7924:101",
+          "calls": 217,
+          "total": 53.4,
+          "max": 2.1
+        },
+        {
+          "id": 2,
+          "location": "    at VE (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:7954:47)     at ih (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:7958:21)",
+          "calls": 217,
+          "total": 10.4,
+          "max": 0.6
+        }
+      ],
+      "rafMs": 63.8,
+      "rendererCPU": 1.5915329723956573
+    },
+    "home-pointer": {
+      "frames": 215,
+      "meanFrameMs": 8.33,
+      "p95FrameMs": 10.1,
+      "over33ms": 0,
+      "longTasks": [],
+      "loops": [
+        {
+          "id": 12,
+          "location": "    at refresh (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:25025:20)     at file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:7924:101",
+          "calls": 216,
+          "total": 91.4,
+          "max": 2.6
+        },
+        {
+          "id": 15,
+          "location": "    at x (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:10246:179)     at <anonymous>:1:77",
+          "calls": 213,
+          "total": 15.4,
+          "max": 0.2
+        },
+        {
+          "id": 2,
+          "location": "    at VE (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:7954:47)     at ih (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:7958:21)",
+          "calls": 216,
+          "total": 13.5,
+          "max": 0.8
+        }
+      ],
+      "rafMs": 120.3,
+      "rendererCPU": 2.8596870852716187
+    },
+    "tab-Session": {
+      "frames": 108,
+      "meanFrameMs": 8.33,
+      "p95FrameMs": 10,
+      "over33ms": 0,
+      "longTasks": [],
+      "loops": [
+        {
+          "id": 12,
+          "location": "    at refresh (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:25025:20)     at file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:7924:101",
+          "calls": 109,
+          "total": 43.4,
+          "max": 2.3
+        },
+        {
+          "id": 2,
+          "location": "    at VE (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:7954:47)     at ih (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:7958:21)",
+          "calls": 109,
+          "total": 6.3,
+          "max": 0.7
+        },
+        {
+          "id": 10,
+          "location": "    at ResizeObserver.queue (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:25177:40)",
+          "calls": 1,
+          "total": 0.1,
+          "max": 0.1
+        },
+        {
+          "id": 15,
+          "location": "    at x (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:10246:179)     at <anonymous>:1:77",
+          "calls": 18,
+          "total": 0.1,
+          "max": 0.1
+        },
+        {
+          "id": 16,
+          "location": "    at place (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:25172:59)     at file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:25179:5",
+          "calls": 1,
+          "total": 0,
+          "max": 0
+        },
+        {
+          "id": 17,
+          "location": "    at queue (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:25177:40)",
+          "calls": 2,
+          "total": 0,
+          "max": 0
+        }
+      ],
+      "rafMs": 49.9,
+      "rendererCPU": 1.9002908913141234
+    },
+    "tab-Lighting": {
+      "frames": 109,
+      "meanFrameMs": 8.4,
+      "p95FrameMs": 10,
+      "over33ms": 0,
+      "longTasks": [],
+      "loops": [
+        {
+          "id": 12,
+          "location": "    at refresh (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:25025:20)     at file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:7924:101",
+          "calls": 110,
+          "total": 39.7,
+          "max": 1.2
+        },
+        {
+          "id": 2,
+          "location": "    at VE (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:7954:47)     at ih (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:7958:21)",
+          "calls": 110,
+          "total": 14.6,
+          "max": 4
+        },
+        {
+          "id": 10,
+          "location": "    at ResizeObserver.queue (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:25177:40)",
+          "calls": 1,
+          "total": 0.3,
+          "max": 0.3
+        },
+        {
+          "id": 18,
+          "location": "    at ResizeObserver.<anonymous> (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:7133:52)",
+          "calls": 1,
+          "total": 0.1,
+          "max": 0.1
+        }
+      ],
+      "rafMs": 54.7,
+      "rendererCPU": 2.852597550053964
+    },
+    "tab-Settings": {
+      "frames": 109,
+      "meanFrameMs": 8.33,
+      "p95FrameMs": 9.9,
+      "over33ms": 0,
+      "longTasks": [],
+      "loops": [
+        {
+          "id": 12,
+          "location": "    at refresh (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:25025:20)     at file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:7924:101",
+          "calls": 110,
+          "total": 61,
+          "max": 2.3
+        },
+        {
+          "id": 10,
+          "location": "    at ResizeObserver.queue (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:25177:40)",
+          "calls": 1,
+          "total": 0.3,
+          "max": 0.3
+        },
+        {
+          "id": 20,
+          "location": "    at queue (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:25177:40)",
+          "calls": 2,
+          "total": 0.1,
+          "max": 0.1
+        },
+        {
+          "id": 2,
+          "location": "    at VE (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:7954:47)     at ih (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:7958:21)",
+          "calls": 1,
+          "total": 0,
+          "max": 0
+        },
+        {
+          "id": 19,
+          "location": "    at place (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:25172:59)     at file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:25179:5",
+          "calls": 1,
+          "total": 0,
+          "max": 0
+        }
+      ],
+      "rafMs": 61.4,
+      "rendererCPU": 2.3776547344448518
+    },
+    "chapter-switch": {
+      "frames": 216,
+      "meanFrameMs": 8.33,
+      "p95FrameMs": 10,
+      "over33ms": 0,
+      "longTasks": [],
+      "loops": [
+        {
+          "id": 12,
+          "location": "    at refresh (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:25025:20)     at file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:7924:101",
+          "calls": 217,
+          "total": 50.3,
+          "max": 2.8
+        },
+        {
+          "id": 2,
+          "location": "    at VE (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:7954:47)     at ih (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:7958:21)",
+          "calls": 27,
+          "total": 2.8,
+          "max": 1.5
+        },
+        {
+          "id": 31,
+          "location": "    at queue (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:25177:40)",
+          "calls": 2,
+          "total": 1.1,
+          "max": 0.7
+        },
+        {
+          "id": 26,
+          "location": "    at queue (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:25177:40)",
+          "calls": 2,
+          "total": 0.7,
+          "max": 0.5
+        },
+        {
+          "id": 29,
+          "location": "    at queue (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:25177:40)",
+          "calls": 2,
+          "total": 0.5,
+          "max": 0.5
+        },
+        {
+          "id": 27,
+          "location": "    at ResizeObserver.<anonymous> (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:7133:52)",
+          "calls": 1,
+          "total": 0.2,
+          "max": 0.2
+        },
+        {
+          "id": 23,
+          "location": "    at ResizeObserver.<anonymous> (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:7133:52)",
+          "calls": 1,
+          "total": 0.1,
+          "max": 0.1
+        },
+        {
+          "id": 24,
+          "location": "    at ResizeObserver.<anonymous> (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:7133:52)",
+          "calls": 1,
+          "total": 0.1,
+          "max": 0.1
+        },
+        {
+          "id": 22,
+          "location": "    at queue (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:25177:40)",
+          "calls": 1,
+          "total": 0.1,
+          "max": 0.1
+        },
+        {
+          "id": 21,
+          "location": "    at place (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:25172:59)     at file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:25179:5",
+          "calls": 1,
+          "total": 0,
+          "max": 0
+        }
+      ],
+      "rafMs": 55.9,
+      "rendererCPU": 3.5654902340989985
+    },
+    "studio-idle": {
+      "frames": 192,
+      "meanFrameMs": 8.33,
+      "p95FrameMs": 10,
+      "over33ms": 0,
+      "longTasks": [],
+      "loops": [
+        {
+          "id": 12,
+          "location": "    at refresh (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:25025:20)     at file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:7924:101",
+          "calls": 193,
+          "total": 51.7,
+          "max": 2.4
+        },
+        {
+          "id": 2,
+          "location": "    at VE (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:7954:47)     at ih (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:7958:21)",
+          "calls": 193,
+          "total": 12.1,
+          "max": 1.3
+        }
+      ],
+      "rafMs": 63.8,
+      "rendererCPU": 1.7137803399151603
+    },
+    "reduced-idle": {
+      "frames": 167,
+      "meanFrameMs": 8.33,
+      "p95FrameMs": 9.8,
+      "over33ms": 0,
+      "longTasks": [],
+      "loops": [
+        {
+          "id": 2,
+          "location": "    at VE (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:7954:47)     at ih (file:///private/tmp/greywire-motion-candidate/dist/assets/index-motion-c97076ec1e.js:7958:21)",
+          "calls": 168,
+          "total": 11.5,
+          "max": 1.2
+        }
+      ],
+      "rafMs": 11.5,
+      "rendererCPU": 0.6980500733315627
+    },
+    "hidden-idle": {
+      "frames": 121,
+      "meanFrameMs": 8.33,
+      "p95FrameMs": 9.9,
+      "over33ms": 0,
+      "longTasks": [],
+      "loops": [],
+      "rafMs": 0,
+      "rendererCPU": 0.8586437905478143
+    }
+  },
+  "transitions": [
+    {
+      "name": "Session",
+      "animations": [
+        {
+          "name": "gw-caret",
+          "remaining": null,
+          "selector": "gw-caret"
+        }
+      ]
+    },
+    {
+      "name": "Lighting",
+      "animations": [
+        {
+          "name": "gw-breathe",
+          "remaining": null,
+          "selector": "chapter-status"
+        }
+      ]
+    },
+    {
+      "name": "Settings",
+      "animations": []
+    }
+  ],
+  "errors": [],
+  "chapterAt120ms": {
+    "opacity": 0.953758,
+    "filters": [
+      "grayscale(1)"
+    ],
+    "outgoingControls": 0
+  },
+  "reducedGlyphFrozen": true,
+  "reducedAnimations": []
+}

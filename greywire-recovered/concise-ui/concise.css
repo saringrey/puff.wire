@@ -1,0 +1,5 @@
+.main-menu-offline .menu-hint, .menu-offline-metric p { display: none; }
+.menu-description:empty { display: none; }
+.replay-setup { align-self: flex-start; margin-top: 24px; padding: 9px 16px; border: 1px solid var(--color-line); border-radius: 10px; color: var(--color-ink); font-size: 13px; }
+.replay-setup:hover { background: rgb(255 255 255 / .07); }
+.settings-categories small { display: none; }

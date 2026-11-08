@@ -1,0 +1,7 @@
+.chapter-title { font-size:clamp(24px,3vw,40px) !important; line-height:1.18 !important; letter-spacing:0 !important; margin:0 0 16px !important; }
+.chapter-body { margin-top:12px !important; }
+.chapter-progress,.chapter-rail-plus { display:none; }
+.ch-row { padding-block:8px !important; min-height:40px; }
+.ch-row-label>span+span { display:none; }
+.chapter-status { font:10px var(--font-mono); color:#aaa; margin-left:14px; }
+.chapter-aside { padding-block:12px !important; }

@@ -1,0 +1,38 @@
+#root,.mono-intro{filter:none!important}
+:root,:host{--color-heat:#ffb35c!important;--color-ice:#70def5!important;--color-ok:#72e8b3!important;--color-ember:#ff9869!important;--color-ink-dim:#c0c7ca!important}
+body,.mono-intro{color:#f5f8fa;text-shadow:0 1px 3px #000,0 2px 12px #000}
+button,input,select{ text-shadow:none }
+.glyph-tide{filter:contrast(1.25) brightness(1.1);opacity:.8!important}
+.glass,.chapter-body,.ch-panel,.session-content{background-color:rgb(4 8 10 / .9)}
+.menu-hero{grid-template-columns:1fr 1fr;max-width:1080px;width:100%;margin-inline:auto;gap:36px}
+.menu-hero-copy{text-align:center;display:flex;flex-direction:column;align-items:center;background:radial-gradient(ellipse,#040809e8 25%,#040809b8 65%,transparent 75%)}
+.menu-actions{justify-content:center}.menu-rig-stage:after{background:radial-gradient(ellipse,#34d9e51a,transparent 68%)}
+.main-menu-offline .menu-welcome,.main-menu-offline .menu-description,.main-menu-offline .menu-hint{display:none}
+.main-menu[data-idle=true]>.mono-status-strip,.main-menu[data-idle=true]>.mono-metrics-verbose{opacity:0;pointer-events:none}
+.main-menu>.mono-status-strip,.main-menu>.mono-metrics-verbose{transition:opacity 240ms ease}
+.main-menu:focus-within>.mono-status-strip:focus-within,.main-menu:focus-within>.mono-metrics-verbose:focus-within{opacity:1;pointer-events:auto}
+.clarity-title{display:inline-block;width:170px;height:34px;vertical-align:middle;-webkit-app-region:no-drag;pointer-events:auto}
+.clarity-title canvas{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 4px #000)}
+.mono-intro .font-mega{font-family:var(--font-mono),monospace!important;letter-spacing:.025em;line-height:1.2}
+.mono-intro .text-chrome{background:none!important;-webkit-text-fill-color:#f5f8fa;color:#f5f8fa}
+.mono-intro .mono-glyph{letter-spacing:normal}
+.mono-intro .glyph-tide{opacity:.65!important;mask-image:radial-gradient(ellipse,#0002 25%,#000 100%)}
+.mono-permission{width:min(400px,38vw);padding:26px;border-radius:20px;background:#05090df2;box-shadow:0 12px 60px #0009;border:1px solid #ffffff20}
+.mono-permission h2{font-size:clamp(24px,2.7vw,38px);line-height:1.35!important;letter-spacing:0;text-transform:none}
+.mono-gate-word,.mono-ready-copy,.mono-summary,.mono-intro [data-line]{text-shadow:0 2px 5px #000,0 0 20px #000,0 0 40px #000}
+.mono-summary{font-size:clamp(14px,1.8vw,24px);bottom:28px;padding:14px;background:#05090de6;border-radius:12px}
+.mono-steps{background:#05090df2;border-radius:12px}.mono-steps button{color:#d4dce0}.mono-steps button:disabled{opacity:.5}
+.gw-cta.electric-launch{position:relative;isolation:isolate;min-width:260px;min-height:68px;justify-content:center;border-radius:17px;background:#041419!important;color:#dcfbff!important;letter-spacing:.22em;box-shadow:inset 0 0 28px #27d9f01b,0 0 22px #27d9f026;border:1px solid #2bd8ed80;overflow:visible}
+.electric-launch .gw-cta-well{display:none}.electric-launch:before,.electric-launch:after{display:none!important}
+.electric-edge{position:absolute;inset:-3px;width:calc(100% + 6px);height:calc(100% + 6px);overflow:visible;pointer-events:none;fill:none;stroke:#45deef;stroke-width:1;filter:drop-shadow(0 0 4px #17d8ef)}
+.electric-edge path{stroke:#c1faff;stroke-width:1.4;stroke-dasharray:14 8 2 10;animation:electric-travel 2.8s linear infinite}
+@keyframes electric-travel{to{stroke-dashoffset:-100}}
+.electric-launch:hover:not(:disabled){box-shadow:inset 0 0 32px #27d9f030,0 0 30px #27d9f045;transform:translateY(-1px)}
+.electric-launch:disabled .electric-edge path{animation:none;opacity:.35}
+@media(prefers-reduced-motion:reduce){.electric-edge path{animation:none}.main-menu>.mono-status-strip{transition:none}}
+
+.mono-intro .z-0>.font-mega .clarity-title{width:min(68vw,900px);height:auto;aspect-ratio:5}
+
+.mono-permission h2{font-family:system-ui,-apple-system,sans-serif!important;font-weight:600;letter-spacing:-.02em}.mono-intro .font-mega:not(:has(.clarity-title)){font-family:system-ui,-apple-system,sans-serif!important}
+
+.chapter-aside{background:#04080be8;border-radius:18px;padding:18px}.chapter-rail{background:#04080be8;border-radius:12px;padding:8px}.menu-actions{flex-direction:column;align-items:center;gap:14px}.menu-hero-copy p,.chapter-title,.chapter-status,.chapter-hint{ text-shadow:0 1px 3px #000,0 0 12px #000!important }

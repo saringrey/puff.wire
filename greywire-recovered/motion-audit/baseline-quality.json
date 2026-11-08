@@ -1,0 +1,88 @@
+{
+  "label": "baseline",
+  "checks": [
+    {
+      "name": "One chapter body; no duplicated outgoing controls",
+      "pass": false
+    },
+    {
+      "name": "Chapter controls readable after 120ms without blur",
+      "pass": false
+    },
+    {
+      "name": "Rapid chapter navigation settles on final target",
+      "pass": true
+    },
+    {
+      "name": "Inputs keep native page keys while editing",
+      "pass": true
+    },
+    {
+      "name": "Session details expand within 300ms",
+      "pass": true
+    },
+    {
+      "name": "Session details finish closing and release chart content",
+      "pass": true
+    },
+    {
+      "name": "Live temperature reaches new value within 220ms",
+      "pass": false
+    },
+    {
+      "name": "Command palette accepts input immediately",
+      "pass": true
+    },
+    {
+      "name": "Keyboard palette selection remains visible",
+      "pass": false
+    },
+    {
+      "name": "Palette closes and returns keyboard focus",
+      "pass": false
+    },
+    {
+      "name": "Reduced motion freezes the decorative field at runtime",
+      "pass": false
+    },
+    {
+      "name": "Reduced motion restores the native cursor",
+      "pass": false
+    },
+    {
+      "name": "Reduced-motion details release resources without transition events",
+      "pass": false
+    },
+    {
+      "name": "Hidden window stops animation callbacks",
+      "pass": false
+    },
+    {
+      "name": "Brightness drag updates the lighting value promptly",
+      "pass": false
+    }
+  ],
+  "notes": {
+    "hidden": {
+      "frames": 78,
+      "meanFrameMs": 8.33,
+      "p95FrameMs": 9.2,
+      "over33ms": 0,
+      "longTasks": [],
+      "loops": [
+        {
+          "id": 3,
+          "location": "    at VE (file:///private/tmp/greywire-motion-quality-baseline/dist/assets/index-minimal-bfd106802a.js:7954:47)     at ih (file:///private/tmp/greywire-motion-quality-baseline/dist/assets/index-minimal-bfd106802a.js:7958:21)",
+          "calls": 1,
+          "total": 0,
+          "max": 0
+        }
+      ]
+    },
+    "slider": {
+      "before": 0.85,
+      "after": 0.85
+    }
+  },
+  "errors": []
+}

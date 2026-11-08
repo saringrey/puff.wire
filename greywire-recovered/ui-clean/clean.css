@@ -1,0 +1,81 @@
+/* grey.wire ui-clean layer: white + black + the selected lighting profile only. */
+:root,:host{
+  --gw-accent:#8fa6d8;
+  --color-accent:var(--gw-accent)!important;
+  --color-heat:var(--gw-accent)!important;
+  --color-ice:#d7dbdf!important;
+  --color-ok:#e9edf0!important;
+  --color-ember:#c6ccd1!important;
+  --color-ink:#f5f7f8!important;
+  --color-ink-dim:#b7bdc2!important;
+  --color-ink-faint:#848a90!important;
+  --color-void:#000!important;
+  --card-bg:#050607e6!important;
+  --card-border:#ffffff1f!important;
+}
+::selection{background:var(--gw-accent);color:#000}
+:focus-visible{outline:2px solid var(--gw-accent);outline-offset:3px}
+input,textarea{caret-color:var(--gw-accent)}
+::-webkit-scrollbar-thumb{background:#ffffff2e;border-radius:4px}
+
+/* Neutral field: the ASCII plasma is white on black, never tinted. */
+.glyph-tide{filter:none!important;opacity:.72!important}
+
+/* Display type keeps its word spaces. */
+.mono-intro .font-mega,.menu-welcome{word-spacing:normal}
+
+/* Welcome: three stacked lines, orb below on one axis. */
+.mono-gate{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:0}
+.mono-gate-stack{display:flex;flex-direction:column;align-items:center;margin:0;line-height:.94}
+.mono-gate-stack .mono-gate-word{font-size:clamp(64px,16vh,148px);letter-spacing:.01em;justify-self:auto}
+.mono-gate>:last-child{margin-top:44px}
+
+/* First setup screen: the scroll cue clears the step rail and carries a drawn arrow. */
+.mono-scroll-cue{bottom:96px}
+.mono-scroll-button{display:flex;flex-direction:column;align-items:center;gap:8px}
+.mono-scroll-arrow{display:block;color:var(--color-ink);animation:gw-nudge-down 1.5s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes gw-nudge-down{0%,100%{transform:translateY(-3px);opacity:.55}50%{transform:translateY(4px);opacity:1}}
+
+/* Live status reads from the selected profile, not from semantic green/amber. */
+.bg-ok,.bg-heat{background-color:var(--gw-accent)!important}
+.bg-ice{background-color:#cfd4d8!important}
+.bg-ember{background-color:#c6ccd1!important}
+.session-profile:not([aria-pressed=true]) .session-profile-dot{background:#7d838a!important}
+/* Cards read the live accent var; their inline --profile-color is only computed at render. */
+.session-profile[aria-pressed=true]{border-color:var(--gw-accent)!important}
+.session-profile[aria-pressed=true] .session-profile-dot{background:var(--gw-accent)!important}
+
+/* Numerals are solid white; emphasis comes from size, not a gradient. */
+.menu-temperature{background:none!important;-webkit-text-fill-color:var(--color-ink);color:var(--color-ink)}
+/* The rolling numeral span inherits color inline but not fill; the unit span stays dim. */
+.menu-temperature>span:first-child{-webkit-text-fill-color:var(--color-ink);color:var(--color-ink)}
+
+/* Launch: profile-lit edge, one authored hover moment (lift + sheen + faster travel). */
+.gw-cta.electric-launch{
+  background:linear-gradient(105deg,#070809 42%,color-mix(in srgb,var(--gw-accent) 20%,#070809) 50%,#070809 58%) 0 0/250% 100% no-repeat #070809!important;
+  color:#fff!important;
+  border:1px solid color-mix(in srgb,var(--gw-accent) 55%,transparent);
+  box-shadow:inset 0 0 24px color-mix(in srgb,var(--gw-accent) 10%,transparent),0 6px 24px -12px #000;
+  transition:transform .32s var(--gw-spring),box-shadow .3s var(--gw-out),border-color .3s var(--gw-out);
+}
+.electric-edge{stroke:color-mix(in srgb,var(--gw-accent) 70%,transparent);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--gw-accent) 55%,transparent))}
+.electric-edge path{stroke:var(--gw-accent)}
+.gw-cta.electric-launch:hover:not(:disabled){
+  transform:translateY(-2px);
+  border-color:var(--gw-accent);
+  box-shadow:inset 0 0 30px color-mix(in srgb,var(--gw-accent) 16%,transparent),0 10px 34px -14px color-mix(in srgb,var(--gw-accent) 45%,transparent);
+  animation:gw-launch-sheen .8s var(--gw-out);
+}
+.gw-cta.electric-launch:hover:not(:disabled) .electric-edge path{animation-duration:.8s}
+.gw-cta.electric-launch:active:not(:disabled){transform:translateY(0) scale(.97)}
+@keyframes gw-launch-sheen{from{background-position:100% 0}to{background-position:0 0}}
+
+/* Panels stop leaking the plasma through their rows. */
+.chapter-body,.ch-panel,.session-content,.glass{background-color:#050607f2!important}
+.chapter-body{border-radius:18px}
+
+@media(prefers-reduced-motion:reduce){
+  .mono-scroll-arrow{animation:none}
+  .gw-cta.electric-launch:hover:not(:disabled){animation:none}
+  .gw-cta.electric-launch:hover:not(:disabled) .electric-edge path{animation-duration:2.8s}
+}

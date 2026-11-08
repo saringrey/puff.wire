@@ -1,0 +1,52 @@
+{
+  "setup-idle": {
+    "beforeRafMs": 734.4,
+    "afterRafMs": 96.3,
+    "reductionPercent": 86.9
+  },
+  "unlock": {
+    "beforeRafMs": 1179.6,
+    "afterRafMs": 375.6,
+    "reductionPercent": 68.2
+  },
+  "home-idle": {
+    "beforeRafMs": 460.6,
+    "afterRafMs": 63.8,
+    "reductionPercent": 86.1
+  },
+  "home-pointer": {
+    "beforeRafMs": 491.6,
+    "afterRafMs": 120.3,
+    "reductionPercent": 75.5
+  },
+  "tab-Session": {
+    "beforeRafMs": 278.1,
+    "afterRafMs": 49.9,
+    "reductionPercent": 82.1
+  },
+  "tab-Lighting": {
+    "beforeRafMs": 273.1,
+    "afterRafMs": 54.7,
+    "reductionPercent": 80.0
+  },
+  "tab-Settings": {
+    "beforeRafMs": 274.4,
+    "afterRafMs": 61.4,
+    "reductionPercent": 77.6
+  },
+  "chapter-switch": {
+    "beforeRafMs": 542.1,
+    "afterRafMs": 55.9,
+    "reductionPercent": 89.7
+  },
+  "studio-idle": {
+    "beforeRafMs": 478.9,
+    "afterRafMs": 63.8,
+    "reductionPercent": 86.7
+  },
+  "reduced-idle": {
+    "beforeRafMs": 423.4,
+    "afterRafMs": 11.5,
+    "reductionPercent": 97.3
+  }
+}

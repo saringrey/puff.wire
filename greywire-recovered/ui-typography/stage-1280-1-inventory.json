@@ -1,0 +1,410 @@
+[
+  {
+    "label": "Device",
+    "viewport": {
+      "width": 1280,
+      "scroll": 1280
+    },
+    "outside": [],
+    "small": [],
+    "clipped": [],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Session",
+    "viewport": {
+      "width": 1280,
+      "scroll": 1280
+    },
+    "outside": [],
+    "small": [],
+    "clipped": [],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Session/Edit profile",
+    "viewport": {
+      "width": 1280,
+      "scroll": 1280
+    },
+    "outside": [],
+    "small": [],
+    "clipped": [],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Session/Heat curves",
+    "viewport": {
+      "width": 1280,
+      "scroll": 1280
+    },
+    "outside": [],
+    "small": [],
+    "clipped": [],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Session/History",
+    "viewport": {
+      "width": 1280,
+      "scroll": 1280
+    },
+    "outside": [],
+    "small": [],
+    "clipped": [],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Lighting",
+    "viewport": {
+      "width": 1280,
+      "scroll": 1280
+    },
+    "outside": [],
+    "small": [],
+    "clipped": [],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Lighting/Music",
+    "viewport": {
+      "width": 1280,
+      "scroll": 1280
+    },
+    "outside": [],
+    "small": [],
+    "clipped": [],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Lighting/Album",
+    "viewport": {
+      "width": 1280,
+      "scroll": 1280
+    },
+    "outside": [],
+    "small": [],
+    "clipped": [],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Lighting/Scenes",
+    "viewport": {
+      "width": 1280,
+      "scroll": 1280
+    },
+    "outside": [],
+    "small": [],
+    "clipped": [],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Lighting/Autopilot",
+    "viewport": {
+      "width": 1280,
+      "scroll": 1280
+    },
+    "outside": [],
+    "small": [],
+    "clipped": [],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Lighting/Make",
+    "viewport": {
+      "width": 1280,
+      "scroll": 1280
+    },
+    "outside": [],
+    "small": [],
+    "clipped": [],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Lighting/Live pad",
+    "viewport": {
+      "width": 1280,
+      "scroll": 1280
+    },
+    "outside": [],
+    "small": [],
+    "clipped": [],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Lighting/Screen",
+    "viewport": {
+      "width": 1280,
+      "scroll": 1280
+    },
+    "outside": [],
+    "small": [],
+    "clipped": [],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Lighting/Peak modes",
+    "viewport": {
+      "width": 1280,
+      "scroll": 1280
+    },
+    "outside": [],
+    "small": [],
+    "clipped": [],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Settings",
+    "viewport": {
+      "width": 1280,
+      "scroll": 1280
+    },
+    "outside": [],
+    "small": [],
+    "clipped": [],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Settings/Your Peak",
+    "viewport": {
+      "width": 1280,
+      "scroll": 1280
+    },
+    "outside": [],
+    "small": [],
+    "clipped": [],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Settings/Rig",
+    "viewport": {
+      "width": 1280,
+      "scroll": 1280
+    },
+    "outside": [],
+    "small": [],
+    "clipped": [],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Settings/Battery",
+    "viewport": {
+      "width": 1280,
+      "scroll": 1280
+    },
+    "outside": [],
+    "small": [],
+    "clipped": [],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Settings/Look",
+    "viewport": {
+      "width": 1280,
+      "scroll": 1280
+    },
+    "outside": [],
+    "small": [],
+    "clipped": [],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Settings/Lights",
+    "viewport": {
+      "width": 1280,
+      "scroll": 1280
+    },
+    "outside": [],
+    "small": [],
+    "clipped": [],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Settings/Sound",
+    "viewport": {
+      "width": 1280,
+      "scroll": 1280
+    },
+    "outside": [],
+    "small": [],
+    "clipped": [],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Settings/Mac",
+    "viewport": {
+      "width": 1280,
+      "scroll": 1280
+    },
+    "outside": [],
+    "small": [],
+    "clipped": [],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Settings/Firmware",
+    "viewport": {
+      "width": 1280,
+      "scroll": 1280
+    },
+    "outside": [],
+    "small": [],
+    "clipped": [],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Settings/Startup",
+    "viewport": {
+      "width": 1280,
+      "scroll": 1280
+    },
+    "outside": [],
+    "small": [],
+    "clipped": [],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  }
+]

@@ -1,0 +1,20 @@
+const fs=require('fs'),path=require('path'),{app,BrowserWindow,ipcMain}=require('electron');
+const dir=__dirname,tmp='/private/tmp/greywire-clarity-test';fs.rmSync(tmp,{recursive:true,force:true});fs.cpSync(path.join(dir,'stage/dist'),tmp,{recursive:true});const html=fs.readFileSync(path.join(tmp,'index.html'),'utf8'),entry=html.match(/src="\.\/(.*?)"/)[1];fs.appendFileSync(path.join(tmp,entry),'\nwindow.__lightingTest={device:Ie,lighting:qe,session:Mt,intro:oi,leave:MD,load:monoLoadLighting};');
+app.setPath('userData','/private/tmp/greywire-lighting-profile-'+Date.now());ipcMain.handle('firmware-updater-state',()=>({open:false}));
+app.whenReady().then(async()=>{
+ const win=new BrowserWindow({show:false,width:1280,height:820,webPreferences:{contextIsolation:true,sandbox:true,preload:path.resolve(dir,'../firmware-updater/smoke-preload.cjs')}}),errors=[];
+ win.webContents.on('console-message',(_e,l,m)=>{if(l===3&&/Uncaught|ReferenceError|TypeError/.test(m))errors.push(m)});
+ const run=s=>win.webContents.executeJavaScript(s),wait=ms=>new Promise(r=>setTimeout(r,ms)),shot=async n=>fs.writeFileSync(path.join(dir,n+'.png'),(await win.webContents.capturePage()).toPNG());
+ try{
+ await win.loadFile(path.join(tmp,'index.html'));await wait(1000);
+ await run(`(()=>{const x=window.__lightingTest;x.leave();x.intro.getState().finish();x.session.getState().setFavorite(1);x.device.setState({connection:'CONNECTED',telemetry:{deviceName:'Peak Pro',profiles:['Daily','Evening','Night','Low'].map((name,slot)=>({slot,name,tempF:490,durationS:45})),phase:'IDLE',batteryPct:80,tempF:72,activeSlot:0,charging:false,voltageV:3.9,voltageIsEstimate:true,powerW:null,dutyPct:null,dabs:120,chamber:'3DXL',resistanceOhm:null,firmware:'1.0',rssi:null,model:'Peak Pro',serial:'TEST',targetF:null,timeRemainingS:null,totalTimeS:null,ledBrightness:1,stealth:false}})})()`);await wait(1300);
+
+ await wait(2500);
+ console.log(await run(`(()=>{if(getComputedStyle(document.querySelector('#root')).filter!=='none')throw Error('Global color filter');if(getComputedStyle(document.querySelector('.mono-status-strip')).opacity!=='0')throw Error('Idle telemetry');window.dispatchEvent(new PointerEvent('pointermove',{clientX:400,clientY:400}));return 'Color filter removed and idle telemetry hidden'})()`));await wait(300);
+ console.log(await run(`(()=>{if(getComputedStyle(document.querySelector('.mono-status-strip')).opacity!=='1')throw Error('Telemetry did not wake');const b=document.querySelector('.electric-launch');if(!b||!b.querySelector('svg.electric-edge'))throw Error('No electric launch');window.__launched=null;window.__lightingTest.device.setState({telemetry:{...window.__lightingTest.device.getState().telemetry},runProfile:slot=>window.__launched=slot});return 'Telemetry wakes and electric launch exists'})()`));await wait(100);
+ await run(`document.querySelector('.electric-launch').click()`);console.log(await run(`(()=>{if(window.__launched!==1)throw Error('Launch handler lost');return 'Launch still invokes selected heat profile'})()`));await shot('clarity-device');
+ console.log(await run(`(async()=>{const c=document.querySelector('.menu-brand canvas'),before=c.toDataURL(),r=c.getBoundingClientRect();c.dispatchEvent(new PointerEvent('pointermove',{clientX:r.x+r.width/2,clientY:r.y+r.height/2}));await new Promise(r=>setTimeout(r,220));if(c.toDataURL()===before)throw Error('Title did not react');c.dispatchEvent(new PointerEvent('pointerleave'));return 'Pixel title reacts to pointer'})()`));
+ await run(`window.__lightingTest.device.setState({telemetry:null,connection:'DISCONNECTED'})`);await wait(300);await shot('clarity-offline');console.log(await run(`(()=>{if(document.querySelector('.menu-description').textContent.trim())throw Error('Offline prose remains');return 'Offline copy removed'})()`));
+ if(errors.length)throw Error(errors.join('\n'));console.log('PASS clarity interactions');
+ }catch(e){await shot('clarity-failure');console.error(e,errors);process.exitCode=1}finally{win.destroy();app.exit(process.exitCode||0)}
+});

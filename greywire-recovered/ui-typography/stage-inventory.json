@@ -1,0 +1,631 @@
+[
+  {
+    "label": "Device",
+    "small": [],
+    "clipped": [],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Session",
+    "small": [],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Evening"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Lighting",
+    "small": [],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Scenes"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Lighting/Music",
+    "small": [],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Music"
+      },
+      {
+        "c": "sr-only",
+        "t": "Bass → base ring"
+      },
+      {
+        "c": "sr-only",
+        "t": "Mids → under-glass"
+      },
+      {
+        "c": "sr-only",
+        "t": "Highs → logo"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Lighting/Album",
+    "small": [],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Album"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Lighting/Scenes",
+    "small": [],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Scenes"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Lighting/Autopilot",
+    "small": [],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Autopilot"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Lighting/Make",
+    "small": [],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Make"
+      },
+      {
+        "c": "sr-only",
+        "t": "Colour 1"
+      },
+      {
+        "c": "sr-only",
+        "t": "Colour 2"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Lighting/Live pad",
+    "small": [],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Live pad"
+      },
+      {
+        "c": "sr-only",
+        "t": "Pad 1 colour"
+      },
+      {
+        "c": "sr-only",
+        "t": "Pad 2 colour"
+      },
+      {
+        "c": "sr-only",
+        "t": "Pad 3 colour"
+      },
+      {
+        "c": "sr-only",
+        "t": "Pad 4 colour"
+      },
+      {
+        "c": "sr-only",
+        "t": "Pad 5 colour"
+      },
+      {
+        "c": "sr-only",
+        "t": "Pad 6 colour"
+      },
+      {
+        "c": "sr-only",
+        "t": "Pad 7 colour"
+      },
+      {
+        "c": "sr-only",
+        "t": "Pad 8 colour"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Lighting/Screen",
+    "small": [],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Screen"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Lighting/Peak modes",
+    "small": [],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Peak modes"
+      },
+      {
+        "c": "sr-only",
+        "t": "Device colour"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Studio",
+    "small": [],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Peak modes"
+      },
+      {
+        "c": "sr-only",
+        "t": "Device colour"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Studio/Music",
+    "small": [],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Music"
+      },
+      {
+        "c": "sr-only",
+        "t": "Bass → base ring"
+      },
+      {
+        "c": "sr-only",
+        "t": "Mids → under-glass"
+      },
+      {
+        "c": "sr-only",
+        "t": "Highs → logo"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Studio/Album",
+    "small": [],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Album"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Studio/Scenes",
+    "small": [],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Scenes"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Studio/Autopilot",
+    "small": [],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Autopilot"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Studio/Make",
+    "small": [],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Make"
+      },
+      {
+        "c": "sr-only",
+        "t": "Colour 1"
+      },
+      {
+        "c": "sr-only",
+        "t": "Colour 2"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Studio/Live pad",
+    "small": [],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Live pad"
+      },
+      {
+        "c": "sr-only",
+        "t": "Pad 1 colour"
+      },
+      {
+        "c": "sr-only",
+        "t": "Pad 2 colour"
+      },
+      {
+        "c": "sr-only",
+        "t": "Pad 3 colour"
+      },
+      {
+        "c": "sr-only",
+        "t": "Pad 4 colour"
+      },
+      {
+        "c": "sr-only",
+        "t": "Pad 5 colour"
+      },
+      {
+        "c": "sr-only",
+        "t": "Pad 6 colour"
+      },
+      {
+        "c": "sr-only",
+        "t": "Pad 7 colour"
+      },
+      {
+        "c": "sr-only",
+        "t": "Pad 8 colour"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Studio/Screen",
+    "small": [],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Screen"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Studio/Peak modes",
+    "small": [],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Peak modes"
+      },
+      {
+        "c": "sr-only",
+        "t": "Device colour"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Settings",
+    "small": [],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Your Peak"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Settings/Your Peak",
+    "small": [],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Your Peak"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Settings/Rig",
+    "small": [],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Rig"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Settings/Battery",
+    "small": [],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Battery"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Settings/Look",
+    "small": [],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Look"
+      },
+      {
+        "c": "sr-only",
+        "t": "Accent"
+      },
+      {
+        "c": "sr-only",
+        "t": "Background tint"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Settings/Lights",
+    "small": [],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Lights"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Settings/Sound",
+    "small": [],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Sound"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Settings/Mac",
+    "small": [],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Mac"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Settings/Firmware",
+    "small": [],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Firmware"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  },
+  {
+    "label": "Settings/Startup",
+    "small": [],
+    "clipped": [
+      {
+        "c": "sr-only",
+        "t": "Startup"
+      }
+    ],
+    "headings": [],
+    "buttons": [
+      "Device1",
+      "Session2",
+      "Lighting Studio3",
+      "Settings4"
+    ]
+  }
+]
