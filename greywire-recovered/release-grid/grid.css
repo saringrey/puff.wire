@@ -1,0 +1,67 @@
+/* release-grid: press-and-hold splash, chained globe, permission copy, deeper settings, dithered cursor. */
+
+/* --- Gate: the headline holds the left, the cue holds the bottom. No control in the middle. --- */
+.gw-gate{display:block}
+.gw-gate-head{position:absolute;left:6vw;top:50%;transform:translateY(-50%)}
+.gw-press-cue{position:absolute;left:50%;bottom:7vh;transform:translateX(-50%);margin:0;font:500 clamp(11px,1.05vw,13px)/1 var(--font-mono,monospace);letter-spacing:.34em;text-transform:lowercase;color:#f5f7f8;white-space:nowrap;text-shadow:0 0 14px #000000d9,0 1px 3px #000000bf;animation:gw-press-breathe 2.6s ease-in-out infinite}
+.gw-press-layer{position:absolute}
+.gw-press-meter{position:absolute;left:calc(50% - 62px);bottom:calc(7vh - 16px);width:124px;height:2px;background:#f5f7f8;transform-origin:0 50%;transform:scaleX(var(--gw-charge,0));box-shadow:0 0 12px #f5f7f859}
+.gw-press-meter:before{content:"";position:absolute;inset:0;background:#ffffff1f;transform:scaleX(calc(1 - var(--gw-charge,0)));transform-origin:100% 50%}
+@keyframes gw-press-breathe{0%,100%{opacity:.24}50%{opacity:.95}}
+
+/* --- Freedom copy: right side, under the wordmark, in the Code face, on the permission steps only. --- */
+.gw-freedom-code{position:absolute;right:6vw;top:calc(50% + min(9vw,74px));z-index:30;pointer-events:none;margin:0;text-align:right;font-family:"Code","GW Code",ui-monospace,monospace;font-size:clamp(1.15rem,1.85vw,1.75rem);line-height:1.14;letter-spacing:0;text-transform:lowercase;color:#f5f7f8}
+
+/* --- Permission cards: only the visible one pays for the blur. --- */
+section[aria-hidden="true"] .mono-permission{backdrop-filter:none;-webkit-backdrop-filter:none}
+
+/* --- Buttons: blacked out, smaller, with light moving inside them. --- */
+.mono-allow{position:relative;overflow:hidden;background:#08090a;color:#f5f7f8;border:1px solid #ffffff2e;border-radius:999px;padding:8px 17px;font:500 10.5px/1 var(--font-mono,monospace);letter-spacing:.14em;text-transform:lowercase}
+.mono-allow:not(:disabled):hover{border-color:#ffffff5c;box-shadow:0 0 18px #ffffff1f}
+.mono-allow:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#0000 38%,#ffffff30 50%,#0000 62%);transform:translateX(-120%);animation:gw-btn-sweep 3.4s var(--ease-out,cubic-bezier(.22,1,.36,1)) infinite;pointer-events:none}
+.mono-allow:disabled:after{animation:none}
+@keyframes gw-btn-sweep{0%{transform:translateX(-120%)}55%,100%{transform:translateX(120%)}}
+.gw-plain-text{flex-basis:100%;background:none;border:0;padding:2px 0;text-align:left;color:#8b9197;font:500 10.5px/1.5 var(--font-mono,monospace);letter-spacing:.1em;text-transform:lowercase}
+.gw-plain-text:hover{color:#f5f7f8}
+.mono-decline{text-transform:lowercase;letter-spacing:.1em}
+
+/* --- Settings: the rows had no room against the panel edge. --- */
+.chapter-body{padding:6px 28px}
+.ch-rows{padding-block:2px}
+.ch-row{padding-block:16px;gap:20px}
+.ch-row-label{flex:1 1 220px;min-width:0}
+.ch-row-control{flex:0 0 auto;justify-content:flex-end}
+
+/* New sliders keep the row label; An's own header label would repeat it. */
+.gw-ctl{width:min(230px,34vw)}
+.gw-ctl>div>div:first-child>span:first-child{display:none}
+.gw-ctl>div>div:first-child{margin-bottom:6px;justify-content:flex-end}
+
+/* --- The category rail reads bigger, and the selected one carries a moving shader. --- */
+.chapters{grid-template-columns:176px minmax(0,1fr) 36px}
+.chapters-with-aside{grid-template-columns:176px minmax(0,1fr) minmax(300px,36%) 36px}
+.chapter-rail{gap:8px;padding:10px}
+.chapter-rail button{position:relative;overflow:hidden;padding:12px 15px;border-radius:11px;font-size:.875rem}
+.chapter-rail button[aria-current="step"]{background:#0b0d0f;color:#f5f7f8;border-color:#ffffff2e}
+.chapter-rail button[aria-current="step"]:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#0000 34%,#ffffff2b 50%,#0000 66%);transform:translateX(-130%);animation:gw-rail-shader 2.9s var(--ease-out,cubic-bezier(.22,1,.36,1)) infinite;pointer-events:none}
+@keyframes gw-rail-shader{0%{transform:translateX(-130%)}60%,100%{transform:translateX(130%)}}
+
+/* --- Cursor: the negative field is dithered and alive, not a flat white disc. --- */
+.intro-cursor>span{background:radial-gradient(#000 .85px,#fff 1.05px) 0 0/3px 3px,#fff;animation:gw-cursor-dither 1.15s steps(3,end) infinite}
+.intro-cursor[data-grow]>span{width:52px;height:52px;margin:-26px 0 0 -26px;background:radial-gradient(#000 1.15px,#fff 1.45px) 0 0/4px 4px,#fff;animation-duration:.5s}
+.intro-cursor:after{content:"";position:absolute;left:50%;top:50%;width:0;height:0;border-radius:50%;translate:-50% -50%;opacity:0;pointer-events:none}
+.intro-cursor[data-grow]:after{width:78px;height:78px;opacity:1;background:radial-gradient(#fff 1px,#0000 1.6px) 0 0/5px 5px;-webkit-mask:radial-gradient(circle,#0000 57%,#000 60% 71%,#0000 74%);mask:radial-gradient(circle,#0000 57%,#000 71%,#0000 74%);animation:gw-cursor-ring 2.6s linear infinite}
+@keyframes gw-cursor-dither{to{background-position:3px 3px,0 0}}
+@keyframes gw-cursor-ring{to{rotate:360deg}}
+
+@media(max-width:900px){
+  .gw-freedom-code{right:5vw;font-size:clamp(1rem,3vw,1.4rem)}
+  .chapters,.chapters-with-aside{grid-template-columns:148px minmax(0,1fr) 36px}
+  .chapter-body{padding:6px 20px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .gw-press-cue,.mono-allow:after,.chapter-rail button[aria-current="step"]:after,.intro-cursor>span,.intro-cursor[data-grow]:after{animation:none}
+  .gw-press-cue{opacity:.85}
+  .intro-cursor[data-grow]:after{opacity:0}
+}

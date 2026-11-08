@@ -39,6 +39,9 @@ greywire-recovered/**/*.webp
 greywire-recovered/**/*.webm
 greywire-recovered/**/*.mp4
 
+# Built distributable app bundles and their zips (package-mac.cjs regenerates them)
+greywire-recovered/**/downloads/
+
 # Font and icon bundles copied out of captured archives
 greywire-recovered/**/*.woff
 greywire-recovered/**/*.woff2
