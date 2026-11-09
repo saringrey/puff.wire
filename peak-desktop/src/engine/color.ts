@@ -24,16 +24,14 @@ export function luminance(r: number, g: number, b: number): number {
 
 export interface Adjustments {
   brightness: number; // −100..100, 0 = unchanged
-  contrast: number; // percent, 100 = unchanged (CSS contrast())
+  contrast: number; // classic 8-bit contrast, 0 = unchanged
   saturation: number; // percent, 100 = unchanged
   grayscale: number; // percent desaturation
 }
 
 /**
  * Brightness → contrast → saturation → grayscale, in that order.
- * Contrast is a percentage around mid-grey, like CSS contrast(): the 21st.dev
- * render of the reference photo at contrast 115 matches this, while the 8-bit
- * 259-formula reading (×2.6) would crush that photo to black.
+ * Contrast uses F = 259(C + 255) / (255(259 − C)).
  */
 export function adjust(r: number, g: number, b: number, a: Adjustments): RGB {
   const bOff = a.brightness * 2.55;
@@ -41,7 +39,7 @@ export function adjust(r: number, g: number, b: number, a: Adjustments): RGB {
   g += bOff;
   b += bOff;
 
-  const f = a.contrast / 100;
+  const f = (259 * (a.contrast + 255)) / (255 * (259 - a.contrast));
   r = clamp255(f * (r - 128) + 128);
   g = clamp255(f * (g - 128) + 128);
   b = clamp255(f * (b - 128) + 128);

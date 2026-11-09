@@ -1,6 +1,5 @@
 import { adjust, hexToRgb, luminance, mixRgb, rgbCss, type RGB } from './color';
 import type { DitherConfig } from './ditherConfig';
-import { DitherGL } from './ditherGL';
 
 /** Normalised 4×4 Bayer matrix. */
 export const BAYER_4X4: readonly (readonly number[])[] = [
@@ -15,37 +14,118 @@ const RIPPLE_K = 0.035; // radians per CSS pixel
 const BASE_SPEED = 2.4; // radians per second at animSpeed 100
 const BASE_AMPLITUDE = 0.18; // luminance swing at animIntensity 100
 const IDLE_RECENTER_MS = 2500;
-// The dots are 13 px cells, so rendering at 1× and letting the compositor scale costs nothing visible
-// and cuts per-frame pixel work by 4× on Retina screens.
-const MAX_DPR = 1;
-const FPS_ACTIVE = 30; // the ripple reads as smooth at 30 fps; 120 Hz ProMotion would otherwise run it 4×
-const FPS_BACKGROUND = 8; // window visible but not focused
-const BLOOM_SCALE = 8; // bloom buffer is 1/8 size; upscaling with smoothing is the blur
-
-/** exp(-d/600), tabulated: called once per cell per frame. */
-const FALLOFF = Float32Array.from({ length: 512 }, (_, i) => Math.exp(-(i * 8) / 600));
-function falloff(d: number): number {
-  return FALLOFF[Math.min(511, (d / 8) | 0)]!;
-}
+const MAX_DPR = 2;
 
 /** Dot threshold for one cell: luminance·1.25 − Bayer value. Positive means draw. */
 export function ditherThreshold(lum: number, col: number, row: number): number {
   return lum * 1.25 - BAYER_4X4[row & 3]![col & 3]!;
 }
 
-/** Draw `img` to cover a w×h canvas, centred, like CSS object-fit: cover. */
-function drawCover(ctx: CanvasRenderingContext2D, img: HTMLImageElement, w: number, h: number): void {
-  const k = Math.max(w / img.naturalWidth, h / img.naturalHeight);
-  const dw = img.naturalWidth * k;
-  const dh = img.naturalHeight * k;
-  ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
-}
+/**
+ * Procedural source "photo": a Peak Pro silhouette under a warm key light.
+ * Drawn once per resize; everything downstream samples it.
+ */
+function drawSource(ctx: CanvasRenderingContext2D, w: number, h: number): void {
+  // Base sits just above the contrast knee (raw luma ≈ 0.34–0.40), so after the
+  // 115 contrast it lands near black with a sparse dot field instead of crushing to zero.
+  const bg = ctx.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, '#5e5b56');
+  bg.addColorStop(1, '#54514c');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
 
-/** Live look adjustments layered on the recipe: theme tint, profile morphing, idle calm. */
-export interface Morph {
-  tint: string; // replaces cfg.tint
-  intensity: number; // multiplies ripple amplitude
-  speed: number; // multiplies ripple speed
+  // Thermal haze: large soft pools that give the dither field structure across the window.
+  const pools: Array<[number, number, number, string]> = [
+    [0.12, 0.2, 0.45, 'rgba(150,140,125,0.55)'],
+    [0.88, 0.78, 0.5, 'rgba(140,135,128,0.5)'],
+    [0.9, 0.12, 0.3, 'rgba(120,128,135,0.4)'],
+    [0.15, 0.9, 0.35, 'rgba(70,66,60,0.6)'],
+  ];
+  for (const [px, py, pr, color] of pools) {
+    const r = Math.max(w, h) * pr;
+    const g = ctx.createRadialGradient(w * px, h * py, 0, w * px, h * py, r);
+    g.addColorStop(0, color);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  const cx = w * 0.5;
+  const unit = Math.min(h * 0.86, w * 0.9) / 10; // device is 10 units tall
+  const bottom = h * 0.5 + unit * 5;
+
+  // Key light behind the subject.
+  const halo = ctx.createRadialGradient(cx, h * 0.4, 0, cx, h * 0.4, unit * 6);
+  halo.addColorStop(0, 'rgba(232,196,120,0.42)');
+  halo.addColorStop(0.5, 'rgba(160,128,80,0.14)');
+  halo.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = halo;
+  ctx.fillRect(0, 0, w, h);
+
+  // Floor glow.
+  const floor = ctx.createRadialGradient(cx, bottom, 0, cx, bottom, unit * 6);
+  floor.addColorStop(0, 'rgba(200,190,170,0.22)');
+  floor.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = floor;
+  ctx.fillRect(0, bottom - unit * 2, w, unit * 4);
+
+  // Body tones stay mid-to-bright so the whole silhouette dithers, with a rim light on both edges.
+  const body = (x0: number, x1: number): CanvasGradient => {
+    const g = ctx.createLinearGradient(x0, 0, x1, 0);
+    g.addColorStop(0, '#aaa395');
+    g.addColorStop(0.08, '#6e6a63');
+    g.addColorStop(0.3, '#b3ad9f');
+    g.addColorStop(0.55, '#77726a');
+    g.addColorStop(0.92, '#65615a');
+    g.addColorStop(1, '#9d9688');
+    return g;
+  };
+
+  // Base: wide, slightly bulged, rounded at the foot.
+  const baseW = unit * 3.4;
+  const baseTop = bottom - unit * 3.3;
+  ctx.fillStyle = body(cx - baseW / 2, cx + baseW / 2);
+  ctx.beginPath();
+  ctx.moveTo(cx - baseW * 0.4, baseTop);
+  ctx.lineTo(cx + baseW * 0.4, baseTop);
+  ctx.bezierCurveTo(cx + baseW * 0.52, baseTop + unit * 1.2, cx + baseW * 0.52, bottom - unit * 0.6, cx + baseW * 0.44, bottom);
+  ctx.lineTo(cx - baseW * 0.44, bottom);
+  ctx.bezierCurveTo(cx - baseW * 0.52, bottom - unit * 0.6, cx - baseW * 0.52, baseTop + unit * 1.2, cx - baseW * 0.4, baseTop);
+  ctx.fill();
+
+  // Light band around the base.
+  ctx.fillStyle = 'rgba(232,180,96,0.85)';
+  ctx.fillRect(cx - baseW * 0.47, bottom - unit * 1.1, baseW * 0.94, unit * 0.14);
+
+  // Chamber collar.
+  const chW = unit * 1.6;
+  const chTop = baseTop - unit * 0.8;
+  ctx.fillStyle = body(cx - chW / 2, cx + chW / 2);
+  ctx.fillRect(cx - chW / 2, chTop, chW, unit * 0.85);
+
+  // Glass: drawn as rim-lit outlines with a faint fill, the way glass photographs.
+  const bulbCy = chTop - unit * 1.9;
+  const glassPath = new Path2D();
+  glassPath.moveTo(cx - unit * 0.5, chTop);
+  glassPath.lineTo(cx - unit * 0.5, bulbCy + unit * 1.35);
+  glassPath.bezierCurveTo(cx - unit * 1.9, bulbCy + unit * 1.1, cx - unit * 1.8, bulbCy - unit * 1.5, cx - unit * 0.3, bulbCy - unit * 1.45);
+  glassPath.lineTo(cx - unit * 0.2, bulbCy - unit * 3.0);
+  glassPath.lineTo(cx + unit * 0.2, bulbCy - unit * 3.0);
+  glassPath.lineTo(cx + unit * 0.3, bulbCy - unit * 1.45);
+  glassPath.bezierCurveTo(cx + unit * 1.8, bulbCy - unit * 1.5, cx + unit * 1.9, bulbCy + unit * 1.1, cx + unit * 0.5, bulbCy + unit * 1.35);
+  glassPath.lineTo(cx + unit * 0.5, chTop);
+  glassPath.closePath();
+  ctx.fillStyle = 'rgba(200,205,210,0.22)';
+  ctx.fill(glassPath);
+  ctx.strokeStyle = 'rgba(245,240,230,0.9)';
+  ctx.lineWidth = unit * 0.16;
+  ctx.stroke(glassPath);
+  // Specular streak on the bulb.
+  ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+  ctx.lineWidth = unit * 0.12;
+  ctx.beginPath();
+  ctx.ellipse(cx - unit * 0.55, bulbCy - unit * 0.1, unit * 0.45, unit * 0.9, 0.2, Math.PI * 0.9, Math.PI * 1.45);
+  ctx.stroke();
 }
 
 interface Cell {
@@ -59,59 +139,37 @@ interface Cell {
 }
 
 export class DitherEngine {
-  private ctx!: CanvasRenderingContext2D; // Canvas2D fallback only
-  /** GPU path; null when WebGL2 is unavailable. */
-  private gl: DitherGL | null = null;
+  private ctx: CanvasRenderingContext2D;
   private backdrop = document.createElement('canvas');
   private bloom = document.createElement('canvas');
-  private vignette = document.createElement('canvas');
-  private fpsCap = FPS_ACTIVE;
-  private lastFrameAt = 0;
-  private onVisibility = (): void => this.updateCadence();
   private cells: Cell[] = [];
   private w = 0;
   private h = 0;
   private dpr = 1;
   private raf = 0;
   private running = false;
-  private readonly reducedMotion: boolean;
+  private reducedMotion: boolean;
 
   private epicenter = { x: 0, y: 0 };
   private pointer: { x: number; y: number } | null = null;
   private lastPointerAt = 0;
   private heat = 0;
   private heatTarget = 0;
-  private morph = { tint: [216, 180, 106] as RGB, intensity: 1, speed: 1 };
-  private morphTarget = { tint: [216, 180, 106] as RGB, intensity: 1, speed: 1 };
-  private phase = 0; // integrated animation phase, so speed changes never jump
-  private lastT: number | null = null;
 
   constructor(
     private canvas: HTMLCanvasElement,
     private cfg: DitherConfig,
-    private source: HTMLImageElement,
   ) {
-    try {
-      // ?render=2d forces the Canvas2D path (for comparing the two renderers).
-      if (new URLSearchParams(location.search).get('render') === '2d') throw new Error('2d forced');
-      this.gl = new DitherGL(canvas);
-    } catch {
-      this.gl = null;
-      const ctx = canvas.getContext('2d', { alpha: false });
-      if (!ctx) throw new Error('Canvas2D is unavailable.');
-      this.ctx = ctx;
-    }
+    const ctx = canvas.getContext('2d', { alpha: false });
+    if (!ctx) throw new Error('Canvas2D is unavailable.');
+    this.ctx = ctx;
     this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const tint = hexToRgb(cfg.tint);
-    this.morph.tint = tint;
-    this.morphTarget.tint = [...tint] as RGB;
   }
 
   resize(w: number, h: number, devicePixelRatio: number): void {
     this.w = Math.max(1, Math.floor(w));
     this.h = Math.max(1, Math.floor(h));
-    // The GPU path renders at full Retina resolution for crisp dots; Canvas2D stays at 1×.
-    this.dpr = Math.min(this.gl ? 2 : MAX_DPR, devicePixelRatio || 1);
+    this.dpr = Math.min(MAX_DPR, devicePixelRatio || 1);
     this.canvas.width = Math.round(this.w * this.dpr);
     this.canvas.height = Math.round(this.h * this.dpr);
     this.epicenter = { x: this.w / 2, y: this.h / 2 };
@@ -126,34 +184,6 @@ export class DitherEngine {
 
   clearPointer(): void {
     this.pointer = null;
-  }
-
-  setSource(img: HTMLImageElement): void {
-    this.source = img;
-    this.prepare();
-    if (!this.running || this.reducedMotion) this.renderFrame(0);
-  }
-
-  /** Swap recipe values (from a theme). Re-samples the source. */
-  setConfig(cfg: DitherConfig): void {
-    this.cfg = cfg;
-    this.prepare();
-    if (!this.running || this.reducedMotion) this.renderFrame(0);
-  }
-
-  setMorph(m: Morph): void {
-    this.morphTarget = { tint: hexToRgb(m.tint), intensity: m.intensity, speed: m.speed };
-    if (this.reducedMotion) {
-      this.morph = { ...this.morphTarget };
-      this.renderFrame(0);
-    }
-  }
-
-  private heatTint: RGB = [...HEAT_TINT] as RGB;
-
-  /** Colour the background warms toward while heating (the running profile's colour). */
-  setHeatTint(hex: string | null): void {
-    this.heatTint = hex ? hexToRgb(hex) : ([...HEAT_TINT] as RGB);
   }
 
   /** 0 = idle, 1 = heating. Eased per frame. */
@@ -172,56 +202,26 @@ export class DitherEngine {
       this.renderFrame(0);
       return;
     }
-    document.addEventListener('visibilitychange', this.onVisibility);
-    window.addEventListener('focus', this.onVisibility);
-    window.addEventListener('blur', this.onVisibility);
-    this.updateCadence();
-    this.raf = requestAnimationFrame(this.loop);
-  }
-
-  private loop = (ms: number): void => {
-    if (!this.running) return;
-    // Skip frames to hold the cap; a small slack keeps 30 fps steady on a 60/120 Hz display.
-    if (ms - this.lastFrameAt >= 1000 / this.fpsCap - 2) {
-      this.lastFrameAt = ms;
+    const loop = (ms: number): void => {
+      if (!this.running) return;
       this.renderFrame(ms / 1000);
-    }
-    this.raf = requestAnimationFrame(this.loop);
-  };
-
-  /** Full rate when focused, a trickle when in the background, nothing when hidden. */
-  private updateCadence(): void {
-    if (!this.running || this.fpsCapOverride <= 0) return;
-    if (document.hidden) {
-      cancelAnimationFrame(this.raf);
-      this.raf = 0;
-      return;
-    }
-    // The GPU path is cheap enough for 60 fps; the 2D fallback holds 30.
-    this.fpsCap = Math.min(this.fpsCapOverride, document.hasFocus() ? (this.gl ? 60 : FPS_ACTIVE) : FPS_BACKGROUND);
-    if (!this.raf) this.raf = requestAnimationFrame(this.loop);
+      this.raf = requestAnimationFrame(loop);
+    };
+    this.raf = requestAnimationFrame(loop);
   }
-
-  /** Lower the frame cap, e.g. for a power-saving mode. 0 renders one still frame. */
-  setMaxFps(fps: number): void {
-    this.fpsCapOverride = Math.max(0, fps);
-    if (fps <= 0) {
-      cancelAnimationFrame(this.raf);
-      this.raf = 0;
-      this.renderFrame(performance.now() / 1000);
-      return;
-    }
-    this.updateCadence();
-  }
-  private fpsCapOverride = Infinity;
 
   stop(): void {
     this.running = false;
     cancelAnimationFrame(this.raf);
-    this.raf = 0;
-    document.removeEventListener('visibilitychange', this.onVisibility);
-    window.removeEventListener('focus', this.onVisibility);
-    window.removeEventListener('blur', this.onVisibility);
+  }
+
+  /** Switch between the animated field and a single still frame without rebuilding the engine. */
+  setStill(still: boolean): void {
+    if (still === this.reducedMotion) return;
+    this.reducedMotion = still;
+    if (!this.running) return;
+    this.stop();
+    this.start();
   }
 
   // ------------------------------------------------------------ preparation
@@ -241,14 +241,12 @@ export class DitherEngine {
     src.width = w;
     src.height = h;
     const sctx = src.getContext('2d', { willReadFrequently: true })!;
-    sctx.fillStyle = '#000';
-    sctx.fillRect(0, 0, w, h);
-    if (this.source.complete && this.source.naturalWidth > 0) drawCover(sctx, this.source, w, h);
+    drawSource(sctx, w, h);
 
     // Backdrop per bgMode, colour-adjusted once (it is static).
     this.backdrop.width = w;
     this.backdrop.height = h;
-    const bctx = this.backdrop.getContext('2d')!; // GPU-backed: it is drawn every frame
+    const bctx = this.backdrop.getContext('2d', { willReadFrequently: true })!;
     bctx.clearRect(0, 0, w, h);
     if (cfg.bgMode === 'blur' || cfg.bgMode === 'original') {
       bctx.filter = cfg.bgMode === 'blur' ? `blur(${cfg.bgBlur}px)` : 'none';
@@ -302,35 +300,8 @@ export class DitherEngine {
       }
     }
 
-    if (this.gl) {
-      const data = new Uint8Array(cols * rows * 4);
-      this.cells.forEach((cell, i) => {
-        data[i * 4] = cell.rgb[0];
-        data[i * 4 + 1] = cell.rgb[1];
-        data[i * 4 + 2] = cell.rgb[2];
-        data[i * 4 + 3] = cell.keep ? 1 + Math.round(Math.max(0, Math.min(1, cell.lum)) * 254) : 0;
-      });
-      this.gl.setCells(data, cols, rows);
-      this.gl.setBackdrop(this.backdrop);
-      return;
-    }
-
-    this.bloom.width = Math.max(1, Math.round(w / BLOOM_SCALE));
-    this.bloom.height = Math.max(1, Math.round(h / BLOOM_SCALE));
-
-    // The vignette never changes between resizes: draw it once.
-    this.vignette.width = Math.max(1, Math.round(w / 4));
-    this.vignette.height = Math.max(1, Math.round(h / 4));
-    const vctx = this.vignette.getContext('2d')!;
-    const vw = this.vignette.width;
-    const vh = this.vignette.height;
-    const r = Math.hypot(vw, vh) / 2;
-    const g = vctx.createRadialGradient(vw / 2, vh / 2, r * 0.3, vw / 2, vh / 2, r);
-    g.addColorStop(0, 'rgba(0,0,0,0)');
-    g.addColorStop(1, `rgba(0,0,0,${cfg.pfx.vignette.intensity / 100})`);
-    vctx.clearRect(0, 0, vw, vh);
-    vctx.fillStyle = g;
-    vctx.fillRect(0, 0, vw, vh);
+    this.bloom.width = Math.max(1, Math.round((w * this.dpr) / 4));
+    this.bloom.height = Math.max(1, Math.round((h * this.dpr) / 4));
   }
 
   // ------------------------------------------------------------ per frame
@@ -339,42 +310,12 @@ export class DitherEngine {
     const { ctx, cfg, w, h, dpr } = this;
     if (this.cells.length === 0) return;
 
-    // Ease heat, the theme/profile morph, and the ripple epicenter.
+    // Ease heat and the ripple epicenter.
     this.heat += (this.heatTarget - this.heat) * 0.04;
-    const m = this.morph;
-    const mt = this.morphTarget;
-    m.tint = mixRgb(m.tint, mt.tint, 0.03);
-    m.intensity += (mt.intensity - m.intensity) * 0.03;
-    m.speed += (mt.speed - m.speed) * 0.03;
-    const dtPhase = this.lastT === null ? 0 : Math.max(0, Math.min(0.1, t - this.lastT));
-    this.lastT = t;
     const idle = !this.pointer || performance.now() - this.lastPointerAt > IDLE_RECENTER_MS;
     const goal = idle ? { x: w / 2, y: h / 2 } : this.pointer!;
     this.epicenter.x += (goal.x - this.epicenter.x) * 0.08;
     this.epicenter.y += (goal.y - this.epicenter.y) * 0.08;
-
-    if (this.gl) {
-      const speedG = cfg.animSpeed.enabled ? (cfg.animSpeed.intensity / 100) * BASE_SPEED * m.speed * (1 + 0.6 * this.heat) : 0;
-      this.phase += speedG * dtPhase;
-      this.gl.draw({
-        w,
-        h,
-        dpr,
-        phase: this.phase,
-        amp: cfg.animIntensity.enabled ? (cfg.animIntensity.intensity / 100) * BASE_AMPLITUDE * m.intensity * (1 + 1.2 * this.heat) : 0,
-        pulse: Math.sin(this.phase * 0.5),
-        style: cfg.animStyle === 'wave' ? 1 : cfg.animStyle === 'pulse' ? 2 : 0,
-        epicenter: this.epicenter,
-        density: cfg.density / 200,
-        bgOpacity: cfg.bgMode === 'none' ? 0 : cfg.bgOpacity / 100,
-        tint: mixRgb(m.tint, this.heatTint, this.heat),
-        tintAlpha: Math.min(1, (cfg.tintOpacity / 100) * (1 + 0.25 * this.heat)),
-        bloom: cfg.pfx.bloom.enabled ? cfg.pfx.bloom.intensity / 100 : 0,
-        vignette: cfg.pfx.vignette.enabled ? cfg.pfx.vignette.intensity / 100 : 0,
-        cellSize: cfg.cellSize,
-      });
-      return;
-    }
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalCompositeOperation = 'source-over';
@@ -390,13 +331,10 @@ export class DitherEngine {
     }
 
     // 3. Dither dots, modulated by the ripple (step 8).
-    const speed = cfg.animSpeed.enabled ? (cfg.animSpeed.intensity / 100) * BASE_SPEED * m.speed * (1 + 0.6 * this.heat) : 0;
-    this.phase += speed * dtPhase;
+    const speed = cfg.animSpeed.enabled ? (cfg.animSpeed.intensity / 100) * BASE_SPEED * (1 + 0.6 * this.heat) : 0;
     const amp = cfg.animIntensity.enabled
-      ? (cfg.animIntensity.intensity / 100) * BASE_AMPLITUDE * m.intensity * (1 + 1.2 * this.heat)
+      ? (cfg.animIntensity.intensity / 100) * BASE_AMPLITUDE * (1 + 1.2 * this.heat)
       : 0;
-    const style = cfg.animStyle;
-    const pulse = Math.sin(this.phase * 0.5);
     const maxR = cfg.cellSize * 0.5;
     const densityOffset = cfg.density / 200;
     const { x: ex, y: ey } = this.epicenter;
@@ -405,15 +343,8 @@ export class DitherEngine {
     const buckets = new Map<number, Path2D>();
     for (const cell of this.cells) {
       if (!cell.keep) continue;
-      let wave: number;
-      if (style === 'wave') wave = Math.sin(cell.x * RIPPLE_K * 0.6 + cell.y * RIPPLE_K * 0.2 - this.phase) * amp;
-      else if (style === 'pulse') wave = pulse * amp;
-      else {
-        const dx = cell.x - ex;
-        const dy = cell.y - ey;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        wave = Math.sin(dist * RIPPLE_K - this.phase) * amp * (0.35 + 0.65 * falloff(dist));
-      }
+      const dist = Math.hypot(cell.x - ex, cell.y - ey);
+      const wave = Math.sin(dist * RIPPLE_K - t * speed) * amp * (0.35 + 0.65 * Math.exp(-dist / 600));
       const threshold = ditherThreshold(cell.lum + wave, cell.col, cell.row) + densityOffset;
       if (threshold <= 0) continue;
       const k = Math.min(1, threshold);
@@ -439,28 +370,24 @@ export class DitherEngine {
     // 4. Tint via overlay blend; heat pulls it toward amber.
     ctx.globalCompositeOperation = cfg.overlayBlend;
     ctx.globalAlpha = (cfg.tintOpacity / 100) * (1 + 0.25 * this.heat);
-    ctx.fillStyle = rgbCss(mixRgb(m.tint, this.heatTint, this.heat));
+    ctx.fillStyle = rgbCss(mixRgb(hexToRgb(cfg.tint), HEAT_TINT, this.heat));
     ctx.fillRect(0, 0, w, h);
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
 
     // 5. Post effects (the recipe enables bloom and vignette).
     if (cfg.pfx.bloom.enabled) this.applyBloom(cfg.pfx.bloom.intensity / 100);
-    if (cfg.pfx.vignette.enabled) ctx.drawImage(this.vignette, 0, 0, w, h);
+    if (cfg.pfx.vignette.enabled) this.applyVignette(cfg.pfx.vignette.intensity / 100);
   }
 
-  /**
-   * Glow: shrink the frame to 1/8 size and stretch it back with smoothing, screen-blended on top.
-   * Same look as a blur filter at a fraction of the cost (canvas `filter` blur runs on the CPU).
-   */
+  /** Quarter-res blurred copy, screen-blended back on top. */
   private applyBloom(strength: number): void {
     const { ctx, bloom, canvas, w, h } = this;
     const b = bloom.getContext('2d')!;
-    b.imageSmoothingEnabled = true;
-    b.imageSmoothingQuality = 'low';
+    b.filter = 'blur(6px)';
     b.clearRect(0, 0, bloom.width, bloom.height);
     b.drawImage(canvas, 0, 0, bloom.width, bloom.height);
-    ctx.imageSmoothingEnabled = true;
+    b.filter = 'none';
     ctx.globalCompositeOperation = 'screen';
     ctx.globalAlpha = strength;
     ctx.drawImage(bloom, 0, 0, w, h);
@@ -468,5 +395,13 @@ export class DitherEngine {
     ctx.globalCompositeOperation = 'source-over';
   }
 
-
+  private applyVignette(strength: number): void {
+    const { ctx, w, h } = this;
+    const r = Math.hypot(w, h) / 2;
+    const g = ctx.createRadialGradient(w / 2, h / 2, r * 0.3, w / 2, h / 2, r);
+    g.addColorStop(0, 'rgba(0,0,0,0)');
+    g.addColorStop(1, `rgba(0,0,0,${strength})`);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+  }
 }

@@ -12,9 +12,53 @@
     "noUncheckedIndexedAccess": true,
     "isolatedModules": true,
     "skipLibCheck": true,
-    "types": ["web-bluetooth", "vite/client"],
-    "baseUrl": ".",
-    "paths": { "@/*": ["./src/*"] }
+    "types": ["web-bluetooth", "vite/client"]
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src", "vite.config.ts"],
+  // Pre-rewrite screens/tests are confirmed unreachable orphans (see the audit report).
+  // They stay on disk for review but are not part of the live program. New source files
+  // are typechecked by default because the include is broad.
+  "exclude": [
+    "src/components/background/**",
+    "src/components/lighting/**",
+    "src/components/shell/**",
+    "src/components/tabs/**",
+    "src/components/telemetry/**",
+    "src/components/thermal/**",
+    "src/components/visualizers/**",
+    "src/components/ui/chapters.tsx",
+    "src/components/ui/liquid-metal-button.tsx",
+    "src/engine/ditherGL.ts",
+    "src/intro/Intro.tsx",
+    "src/intro/WelcomeBack.tsx",
+    "src/intro/host.ts",
+    "src/intro/keys.ts",
+    "src/lib/battery.ts",
+    "src/lib/brand.ts",
+    "src/lib/pixelRig.ts",
+    "src/lib/ticker.ts",
+    "src/lib/utils.ts",
+    "src/lighting/ambilight.ts",
+    "src/lighting/audioReactive.ts",
+    "src/lighting/frame.ts",
+    "src/lighting/lightEngine.ts",
+    "src/lighting/livePad.ts",
+    "src/lighting/musicVisuals.test.ts",
+    "src/lighting/musicVisuals.ts",
+    "src/lighting/nowPlaying.ts",
+    "src/lighting/presets.ts",
+    "src/lighting/show.test.ts",
+    "src/lighting/show.ts",
+    "src/services/desktop.ts",
+    "src/services/desktopSync.ts",
+    "src/services/events.ts",
+    "src/services/extras.ts",
+    "src/services/idb.ts",
+    "src/services/puffcoLights.test.ts",
+    "src/services/soundManager.ts",
+    "src/services/themeEngine.test.ts",
+    "src/services/themeEngine.ts",
+    "src/store/useLighting.ts",
+    "src/store/useSessionPlan.ts"
+  ]
 }

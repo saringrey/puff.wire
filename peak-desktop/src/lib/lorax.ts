@@ -25,35 +25,28 @@ export const PATH = {
   total: '/p/app/stat/tott',
   chamberTemp: '/p/app/htr/temp',
   targetTemp: '/p/app/htr/ttag',
-  /** Live session setpoint; writable mid-session without restarting (puff-studio). */
-  liveTarget: '/p/app/thc/temp',
   chamberType: '/p/htr/chmt',
   batterySoc: '/p/bat/soc',
   chargeStat: '/p/bat/chg/stat',
   dabs: '/p/app/odom/0/nc',
   deviceName: '/u/sys/name',
-  /** Hardware serial number, a UTF-8 string (puff-studio). GATT 0x2A25 is blocklisted in Chromium. */
-  serial: '/p/sys/hw/ser',
-  /** Numeric model code; tells the colourway apart (see lib/colorways modelFromCode). */
-  modelCode: '/p/sys/hw/mdcd',
   activeProfile: '/p/app/hcs',
   stealth: '/u/app/ui/stlm',
   lanternCmd: '/p/app/ltrn/cmd',
-  /** The lantern colour. On firmware API 39+ a CBOR lamp (see lampSolid); older firmware took 8 raw bytes. */
   lanternColor: '/p/app/ltrn/colr',
   /** Firmware API level, uint32 LE (39 on 2025 Peak Pro firmware). */
   fwApi: '/p/sys/fw/api',
   /** How long the lantern stays lit, float32 seconds. Without it the lantern never shows. */
   lanternTime: '/p/app/ltrn/time',
-  /** Four brightness bytes in ZONES order: base ring, mid section, glass/top, logo (checked on a real Peak). Persisted. */
-  ledBrightness: '/u/app/ui/lbrt',
   boostTemp: '/u/app/bst/temp',
   boostTime: '/u/app/bst/time',
   profileName: (slot: number) => `/u/app/hc/${slot}/name`,
   profileTemp: (slot: number) => `/u/app/hc/${slot}/temp`,
   profileTime: (slot: number) => `/u/app/hc/${slot}/time`,
-  /** The light the Peak shows for this profile: a CBOR lamp, often with an extra "meta" from the Puffco app. */
+  /** Per-profile lamp color (CBOR, see encodeLampColor). Live-verified fw AW/api 39. */
   profileColor: (slot: number) => `/u/app/hc/${slot}/colr`,
+  /** Live-session color (CBOR). */
+  sessionColor: '/p/app/thc/colr',
 } as const;
 
 /** Single-byte commands written to PATH.modeControl. */
@@ -123,143 +116,6 @@ export function packWriteShort(path: string, value: Uint8Array, offset = 0, flag
   return concat(new Uint8Array([offset & 0xff, (offset >> 8) & 0xff, flags & 0xff]), enc.encode(path), new Uint8Array([0]), value);
 }
 
-// ------------------------------------------------------------------- CBOR
-
-/** Values the lamp files use. Non-integer numbers become float64, as the firmware writes them. */
-export type CborValue = number | string | boolean | null | Uint8Array | CborValue[] | { [key: string]: CborValue };
-
-function cborHead(major: number, n: number): number[] {
-  const m = major << 5;
-  if (n < 24) return [m | n];
-  if (n < 0x100) return [m | 24, n];
-  if (n < 0x10000) return [m | 25, n >> 8, n & 0xff];
-  return [m | 26, (n >>> 24) & 0xff, (n >> 16) & 0xff, (n >> 8) & 0xff, n & 0xff];
-}
-
-/** Minimal CBOR encoder: shortest-form ints, float64, text keys in insertion order. */
-export function cborEncode(v: CborValue): Uint8Array<ArrayBuffer> {
-  const out: number[] = [];
-  const put = (x: CborValue): void => {
-    if (x === null) out.push(0xf6);
-    else if (x === true) out.push(0xf5);
-    else if (x === false) out.push(0xf4);
-    else if (typeof x === 'number') {
-      if (Number.isInteger(x) && Math.abs(x) <= 0xffffffff) out.push(...(x >= 0 ? cborHead(0, x) : cborHead(1, -1 - x)));
-      else {
-        const b = new Uint8Array(8);
-        new DataView(b.buffer).setFloat64(0, x);
-        out.push(0xfb, ...b);
-      }
-    } else if (typeof x === 'string') {
-      const b = enc.encode(x);
-      out.push(...cborHead(3, b.length), ...b);
-    } else if (x instanceof Uint8Array) out.push(...cborHead(2, x.length), ...x);
-    else if (Array.isArray(x)) {
-      out.push(...cborHead(4, x.length));
-      x.forEach(put);
-    } else {
-      const keys = Object.keys(x);
-      out.push(...cborHead(5, keys.length));
-      for (const k of keys) {
-        put(k);
-        put(x[k]!);
-      }
-    }
-  };
-  put(v);
-  return new Uint8Array(out);
-}
-
-/** Minimal CBOR decoder for the same subset. Throws on anything else. */
-export function cborDecode(b: Uint8Array): CborValue {
-  const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
-  let i = 0;
-  const need = (n: number) => {
-    if (i + n > b.length) throw new Error('CBOR value is cut short');
-  };
-  const len = (info: number): number => {
-    if (info < 24) return info;
-    const n = info === 24 ? 1 : info === 25 ? 2 : info === 26 ? 4 : 0;
-    if (!n) throw new Error(`Unsupported CBOR length ${info}`);
-    need(n);
-    const v = n === 1 ? b[i]! : n === 2 ? dv.getUint16(i) : dv.getUint32(i);
-    i += n;
-    return v;
-  };
-  const get = (): CborValue => {
-    need(1);
-    const ib = b[i++]!;
-    const major = ib >> 5;
-    const info = ib & 31;
-    switch (major) {
-      case 0:
-        return len(info);
-      case 1:
-        return -1 - len(info);
-      case 2: {
-        const n = len(info);
-        need(n);
-        return b.slice(i, (i += n));
-      }
-      case 3: {
-        const n = len(info);
-        need(n);
-        return dec.decode(b.subarray(i, (i += n)));
-      }
-      case 4:
-        return Array.from({ length: len(info) }, get);
-      case 5: {
-        const o: Record<string, CborValue> = {};
-        for (let n = len(info); n > 0; n--) o[String(get())] = get();
-        return o;
-      }
-      default:
-        if (ib === 0xf4) return false;
-        if (ib === 0xf5) return true;
-        if (ib === 0xf6) return null;
-        if (ib === 0xfa) return need(4), (i += 4), dv.getFloat32(i - 4);
-        if (ib === 0xfb) return need(8), (i += 8), dv.getFloat64(i - 8);
-        throw new Error(`Unsupported CBOR byte 0x${ib.toString(16)}`);
-    }
-  };
-  return get();
-}
-
-const clampByte = (v: number) => Math.max(0, Math.min(255, Math.round(v)));
-
-/**
- * A steady colour as Peak Pro firmware API 39+ stores it, for /p/app/ltrn/colr and /u/app/hc/N/colr:
- * {"lamp":{"name":"solid","param":{"color":h'RRGGBB'}}}. 35 bytes. Write it with WRITE_TRUNCATE.
- */
-export function lampSolid([r, g, b]: readonly [number, number, number]): Uint8Array<ArrayBuffer> {
-  return cborEncode({ lamp: { name: 'solid', param: { color: new Uint8Array([clampByte(r), clampByte(g), clampByte(b)]) } } });
-}
-
-/** What a lamp file holds, in words the UI can show. */
-export type LampInfo =
-  | { kind: 'solid'; rgb: [number, number, number] }
-  /** An animated mood (pikaled2, migrtn1…), usually made in the Puffco app. */
-  | { kind: 'mood'; name: string; fromPuffcoApp: boolean }
-  | { kind: 'unknown' };
-
-export function decodeLamp(b: Uint8Array): LampInfo {
-  if (b.length === 0) return { kind: 'unknown' };
-  if ((b[0]! & 0xe0) !== 0xa0) {
-    // Old firmware: [r, g, b, 0, anim, 0, 0, 0].
-    return b.length >= 3 ? { kind: 'solid', rgb: [b[0]!, b[1]!, b[2]!] } : { kind: 'unknown' };
-  }
-  try {
-    const v = cborDecode(b) as Record<string, CborValue>;
-    const lamp = v.lamp as Record<string, CborValue> | undefined;
-    const name = typeof lamp?.name === 'string' ? lamp.name : '';
-    const color = (lamp?.param as Record<string, CborValue> | undefined)?.color;
-    if (name === 'solid' && color instanceof Uint8Array && color.length >= 3) return { kind: 'solid', rgb: [color[0]!, color[1]!, color[2]!] };
-    return name ? { kind: 'mood', name, fromPuffcoApp: 'meta' in v } : { kind: 'unknown' };
-  } catch {
-    return { kind: 'unknown' };
-  }
-}
-
 /** Access token = SHA256(masterKey ‖ seed[0:16])[0:16]. */
 export async function authToken(seed: Uint8Array): Promise<Uint8Array> {
   if (seed.length < 16) throw new Error('Lorax access seed must be at least 16 bytes');
@@ -284,20 +140,10 @@ export function decodeTempF(b: Uint8Array): number | null {
   return null;
 }
 
-export type TempFormat = 'f32' | 'i10';
-
-export function encodeTempC(c: number, fmt: TempFormat = 'f32'): Uint8Array {
+export function encodeTempC(c: number): Uint8Array {
   const b = new Uint8Array(4);
-  if (fmt === 'i10') view(b).setInt32(0, Math.round(c * 10), true);
-  else view(b).setFloat32(0, c, true);
+  view(b).setFloat32(0, c, true);
   return b;
-}
-
-/** How this firmware stores a temperature, judged from a value it reported. */
-export function tempFormat(b: Uint8Array): TempFormat {
-  if (b.length < 4) return 'f32';
-  const f = view(b).getFloat32(0, true);
-  return Number.isFinite(f) && f >= 5 && f <= 450 ? 'f32' : 'i10';
 }
 
 /** Durations are float32 seconds on Peak Pro; older firmware used uint32. */
@@ -351,12 +197,13 @@ export function encodeString(s: string): Uint8Array {
   return enc.encode(s);
 }
 
-/** Old firmware's lantern colour: [r][g][b][0][anim][0][0][0]. Never write this to API 39+ firmware. */
+/** [r][g][b][0][anim][0][0][0]. Old firmware only; never write this to API 39+. */
 export function packLanternColor(r: number, g: number, b: number, anim: number): Uint8Array {
-  return new Uint8Array([clampByte(r), clampByte(g), clampByte(b), 0, anim & 0xff, 0, 0, 0]);
+  const c = (v: number) => Math.max(0, Math.min(255, Math.round(v)));
+  return new Uint8Array([c(r), c(g), c(b), 0, anim & 0xff, 0, 0, 0]);
 }
 
-/** Seconds the lantern runs per start; the Puffco app uses two hours. Re-sent periodically. */
+/** Seconds the lantern runs per start; the Puffco app uses two hours. */
 export const LANTERN_TIME_S = 7200;
 
 export function encodeFloat32(v: number): Uint8Array {
@@ -365,6 +212,167 @@ export function encodeFloat32(v: number): Uint8Array {
   return b;
 }
 
+// ------------------------------------------------------------------- CBOR
+
+/** Values the lamp files use. Non-integer numbers become float64, as the firmware writes them. */
+export type CborValue = number | string | boolean | null | Uint8Array | CborValue[] | { [key: string]: CborValue };
+
+function cborHead(major: number, n: number): number[] {
+  const m = major << 5;
+  if (n < 24) return [m | n];
+  if (n < 0x100) return [m | 24, n];
+  if (n < 0x10000) return [m | 25, n >> 8, n & 0xff];
+  return [m | 26, (n >>> 24) & 0xff, (n >> 16) & 0xff, (n >> 8) & 0xff, n & 0xff];
+}
+
+/** Minimal CBOR encoder: shortest-form ints, float64, text keys in insertion order. */
+export function cborEncode(v: CborValue): Uint8Array<ArrayBuffer> {
+  const out: number[] = [];
+  const put = (x: CborValue): void => {
+    if (x === null) out.push(0xf6);
+    else if (x === true) out.push(0xf5);
+    else if (x === false) out.push(0xf4);
+    else if (typeof x === 'number') {
+      if (Number.isInteger(x) && Math.abs(x) <= 0xffffffff) out.push(...(x >= 0 ? cborHead(0, x) : cborHead(1, -1 - x)));
+      else {
+        const b = new Uint8Array(8);
+        new DataView(b.buffer).setFloat64(0, x);
+        out.push(0xfb, ...b);
+      }
+    } else if (typeof x === 'string') {
+      const b = enc.encode(x);
+      out.push(...cborHead(3, b.length), ...b);
+    } else if (x instanceof Uint8Array) out.push(...cborHead(2, x.length), ...x);
+    else if (Array.isArray(x)) {
+      out.push(...cborHead(4, x.length));
+      x.forEach(put);
+    } else {
+      const keys = Object.keys(x);
+      out.push(...cborHead(5, keys.length));
+      for (const k of keys) {
+        put(k);
+        put(x[k]!);
+      }
+    }
+  };
+  put(v);
+  return new Uint8Array(out);
+}
+
+/** Minimal CBOR decoder for the same subset. Throws on anything else. */
+export function cborDecode(b: Uint8Array): CborValue {
+  const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  let i = 0;
+  const need = (n: number): void => {
+    if (i + n > b.length) throw new Error('CBOR value is cut short');
+  };
+  const len = (info: number): number => {
+    if (info < 24) return info;
+    const n = info === 24 ? 1 : info === 25 ? 2 : info === 26 ? 4 : 0;
+    if (!n) throw new Error(`Unsupported CBOR length ${info}`);
+    need(n);
+    const v = n === 1 ? b[i]! : n === 2 ? dv.getUint16(i) : dv.getUint32(i);
+    i += n;
+    return v;
+  };
+  const get = (): CborValue => {
+    need(1);
+    const ib = b[i++]!;
+    const major = ib >> 5;
+    const info = ib & 31;
+    switch (major) {
+      case 0:
+        return len(info);
+      case 1:
+        return -1 - len(info);
+      case 2: {
+        const n = len(info);
+        need(n);
+        return b.slice(i, (i += n));
+      }
+      case 3: {
+        const n = len(info);
+        need(n);
+        return dec.decode(b.subarray(i, (i += n)));
+      }
+      case 4:
+        return Array.from({ length: len(info) }, get);
+      case 5: {
+        const o: Record<string, CborValue> = {};
+        for (let n = len(info); n > 0; n--) o[String(get())] = get();
+        return o;
+      }
+      default:
+        if (ib === 0xf4) return false;
+        if (ib === 0xf5) return true;
+        if (ib === 0xf6) return null;
+        if (ib === 0xfa) {
+          need(4);
+          const v = dv.getFloat32(i, false);
+          i += 4;
+          return v;
+        }
+        if (ib === 0xfb) {
+          need(8);
+          const v = dv.getFloat64(i, false);
+          i += 8;
+          return v;
+        }
+        throw new Error(`Unsupported CBOR byte 0x${ib.toString(16)}`);
+    }
+  };
+  return get();
+}
+
+const clampByte = (v: number): number => Math.max(0, Math.min(255, Math.round(v)));
+
+/**
+ * A steady colour as Peak Pro firmware API 39+ stores it:
+ * {"lamp":{"name":"solid","param":{"color":h'RRGGBB'}}}. 35 bytes, written with WRITE_TRUNCATE.
+ */
+export function lampSolid([r, g, b]: readonly [number, number, number]): Uint8Array<ArrayBuffer> {
+  return cborEncode({ lamp: { name: 'solid', param: { color: new Uint8Array([clampByte(r), clampByte(g), clampByte(b)]) } } });
+}
+
+/** What a lamp file holds, in words the UI can show. */
+export type LampInfo =
+  | { kind: 'solid'; rgb: [number, number, number] }
+  /** An animated mood (pikaled2, migrtn1…), usually made in the Puffco app. */
+  | { kind: 'mood'; name: string; fromPuffcoApp: boolean }
+  | { kind: 'unknown' };
+
+export function decodeLamp(b: Uint8Array): LampInfo {
+  if (b.length === 0) return { kind: 'unknown' };
+  if ((b[0]! & 0xe0) !== 0xa0) {
+    // Old firmware: [r, g, b, 0, anim, 0, 0, 0].
+    return b.length >= 3 ? { kind: 'solid', rgb: [b[0]!, b[1]!, b[2]!] } : { kind: 'unknown' };
+  }
+  try {
+    const v = cborDecode(b) as Record<string, CborValue>;
+    const lamp = v.lamp as Record<string, CborValue> | undefined;
+    const name = typeof lamp?.name === 'string' ? lamp.name : '';
+    const color = (lamp?.param as Record<string, CborValue> | undefined)?.color;
+    if (name === 'solid' && color instanceof Uint8Array && color.length >= 3) {
+      return { kind: 'solid', rgb: [color[0]!, color[1]!, color[2]!] };
+    }
+    return name ? { kind: 'mood', name, fromPuffcoApp: 'meta' in v } : { kind: 'unknown' };
+  } catch {
+    return { kind: 'unknown' };
+  }
+}
+
+/** CBOR lamp colour only. Metadata-bearing maps are read by key, not by exact byte shape. */
+export function encodeLampColor(r: number, g: number, b: number): Uint8Array {
+  return lampSolid([r, g, b]);
+}
+
+export function decodeLampColor(data: Uint8Array): { r: number; g: number; b: number } | null {
+  const lamp = decodeLamp(data);
+  return lamp.kind === 'solid' && (data[0]! & 0xe0) === 0xa0 ? { r: lamp.rgb[0], g: lamp.rgb[1], b: lamp.rgb[2] } : null;
+}
+
+/** Hardware disco animation payload, as used by puff-studio. */
+export const LANTERN_DISCO = new Uint8Array([0xff, 0xff, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00]);
 
 /** Chamber byte read from PATH.chamberType on Peak Pro (puff-studio mapping). */
 export type ChamberKind = 'NONE' | 'STANDARD' | '3D' | '3DXL';

@@ -1,16 +1,13 @@
 import * as THREE from 'three';
-import { paintDevice, photoAspect, type DevicePhoto } from '../components/lighting/RigPreview';
-import type { Rgb, ZoneColors } from '../services/types';
+import type { Colorway } from './useIntro';
 
 /**
- * The startup sequence's WebGL stage: the user's real Peak Pro (the product photo, lit by the light
- * ring colour) inside a cage of translucent, white-edged panes. Holding charges the cage: arcs of
- * electricity crawl between the panes and the device. Finishing the click-and-hold discharges it:
- * a flash, a shockwave, the panes flicker out into sparks. Scroll progress moves the device between
- * per-tier poses.
+ * The startup sequence's WebGL stage: a procedural Puffco Peak Pro (base, light ring, chamber,
+ * glass with liquid, ball cap) inside a shell of chrome tiles that shatters when the user
+ * finishes the click-and-hold. Scroll progress drives the device between per-tier poses.
  *
- * The canvas is transparent so the giant DOM type and the app's dithered background sit behind it.
- * The electricity is drawn on a second, 2D canvas (`fx`) laid over it, where glow is cheap.
+ * The canvas is transparent so the giant DOM type sits behind the device. Glass therefore uses a
+ * fresnel shader instead of transmission (transmission can't refract DOM, it would read as black).
  */
 
 export interface StageInput {
@@ -18,8 +15,8 @@ export interface StageInput {
   progress: number;
   /** Click-and-hold fill, 0..1. */
   hold: number;
-  /** performance.now() when the charge discharged (the hold completed), or 0 while charging. */
-  zapAt: number;
+  /** performance.now() when the shell shattered, or 0 while intact. */
+  shatterAt: number;
   /** performance.now() when the exit flight began, or 0. */
   exitAt: number;
   /** Pointer, -1..1 each axis. */
@@ -35,25 +32,21 @@ interface Pose {
   ry: number;
   rz: number;
   s: number;
+  /** How far the glass floats above the base (exploded view). */
+  lift: number;
 }
 
-/**
- * One pose per tier: hero, bluetooth, alerts, music, covers, ready. The device is a photo, so it
- * only tilts a little; distance and placement do the travelling.
- */
+/** One pose per tier: hero, bluetooth, alerts, sound, atmosphere, ready. */
 const POSES: Pose[] = [
-  { x: 0, y: 0.6, rx: 0.04, ry: 0, rz: 0, s: 0.98 },
-  { x: 9.5, y: -0.2, rx: 0.05, ry: -0.2, rz: 0.06, s: 1.1 },
-  { x: -9.5, y: -0.6, rx: 0.04, ry: 0.22, rz: -0.07, s: 1.02 },
-  { x: 8, y: -3.6, rx: 0.08, ry: -0.16, rz: 0.04, s: 1.7 },
-  { x: -9, y: -0.2, rx: -0.03, ry: 0.18, rz: -0.09, s: 1.0 },
-  { x: 0, y: 0.2, rx: 0.03, ry: 0, rz: 0, s: 0.94 },
+  { x: 0, y: 1.7, rx: 0.1, ry: 0, rz: 0, s: 0.9, lift: 0 },
+  { x: 9.5, y: -0.4, rx: 0.14, ry: -0.75, rz: 0.1, s: 1.05, lift: 0 },
+  { x: -9.5, y: -1.8, rx: 0.12, ry: 1.0, rz: -0.12, s: 0.98, lift: 2.8 },
+  { x: 8, y: -4.6, rx: 0.22, ry: 2.4, rz: 0.06, s: 1.8, lift: 0.7 },
+  { x: -9, y: -0.2, rx: -0.08, ry: 3.8, rz: -0.16, s: 0.95, lift: 0 },
+  { x: 0, y: 0.4, rx: 0.08, ry: Math.PI * 2, rz: 0, s: 0.92, lift: 0 },
 ];
 
 export const TIER_COUNT = POSES.length;
-
-/** Height of the device in world units; the tile shell's radius is about 10. */
-const DEVICE_H = 14.6;
 
 const smooth = (t: number): number => t * t * (3 - 2 * t);
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
@@ -64,8 +57,59 @@ function poseAt(p: number): Pose {
   const t = smooth(c - i);
   const a = POSES[i]!;
   const b = POSES[i + 1]!;
-  return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), rx: lerp(a.rx, b.rx, t), ry: lerp(a.ry, b.ry, t), rz: lerp(a.rz, b.rz, t), s: lerp(a.s, b.s, t) };
+  return {
+    x: lerp(a.x, b.x, t),
+    y: lerp(a.y, b.y, t),
+    rx: lerp(a.rx, b.rx, t),
+    ry: lerp(a.ry, b.ry, t),
+    rz: lerp(a.rz, b.rz, t),
+    s: lerp(a.s, b.s, t),
+    lift: lerp(a.lift, b.lift, t),
+  };
 }
+
+const GLASS_VERT = /* glsl */ `
+  varying vec3 vWN;
+  varying vec3 vWP;
+  varying float vY;
+  void main() {
+    vec4 wp = modelMatrix * vec4(position, 1.0);
+    vWP = wp.xyz;
+    vY = position.y;
+    vWN = normalize(mat3(modelMatrix) * normal);
+    gl_Position = projectionMatrix * viewMatrix * wp;
+  }
+`;
+
+const GLASS_FRAG = /* glsl */ `
+  uniform vec3 uTint;
+  uniform vec3 uRing;
+  uniform float uRingI;
+  uniform float uBase;
+  varying vec3 vWN;
+  varying vec3 vWP;
+  varying float vY;
+  void main() {
+    vec3 N = normalize(vWN);
+    if (!gl_FrontFacing) N = -N;
+    vec3 V = normalize(cameraPosition - vWP);
+    float ndv = abs(dot(N, V));
+    float f = pow(1.0 - ndv, 2.4);
+    vec3 R = reflect(-V, N);
+    // Two soft studio strip lights and a bright top bounce.
+    // Two narrow vertical softbox reflections and one horizon line.
+    float strip = smoothstep(0.975, 0.999, sin(R.x * 3.2 + 0.6) * 0.5 + 0.5) * smoothstep(-0.2, 0.4, R.y);
+    float strip2 = smoothstep(0.985, 1.0, sin(R.x * 3.2 + 2.9) * 0.5 + 0.5) * smoothstep(-0.1, 0.5, R.y) * 0.6;
+    float top = smoothstep(0.35, 1.0, R.y);
+    vec3 irid = 0.55 + 0.45 * cos(6.2831 * (f * 1.15 + vec3(0.0, 0.33, 0.67)) + 2.2);
+    vec3 col = mix(uTint, irid, 0.5 * f) + (strip + strip2) * 0.9 + top * 0.18;
+    // Light ring glow travelling up the glass from the base.
+    float glow = uRingI * exp(-max(vY - uBase, 0.0) * 0.9);
+    col += uRing * glow * 0.8;
+    float a = clamp(0.05 + f * 0.7 + (strip + strip2) * 0.45 + top * 0.05 + glow * 0.22, 0.0, 0.92);
+    gl_FragColor = vec4(col * a, a);
+  }
+`;
 
 function glowTexture(): THREE.Texture {
   const c = document.createElement('canvas');
@@ -83,80 +127,8 @@ function glowTexture(): THREE.Texture {
 }
 
 /**
- * One cage pane: almost clear glass with a crisp white edge. Drawn additively, so the fill only
- * lifts what is behind it a little and the edges read as fine white lines.
- */
-function paneTexture(): THREE.Texture {
-  const c = document.createElement('canvas');
-  c.width = c.height = 128;
-  const g = c.getContext('2d')!;
-  const fill = g.createLinearGradient(0, 0, 128, 128);
-  fill.addColorStop(0, 'rgba(236,240,255,0.16)');
-  fill.addColorStop(0.45, 'rgba(210,218,255,0.04)');
-  fill.addColorStop(1, 'rgba(236,240,255,0.11)');
-  g.fillStyle = fill;
-  g.fillRect(0, 0, 128, 128);
-  g.strokeStyle = 'rgba(255,255,255,0.22)';
-  g.lineWidth = 12;
-  g.strokeRect(6, 6, 116, 116);
-  g.strokeStyle = 'rgba(255,255,255,0.95)';
-  g.lineWidth = 4;
-  g.strokeRect(2, 2, 124, 124);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
-  return t;
-}
-
-/** Cheap repeatable noise in 0..1 for flicker. */
-const hash = (a: number, b: number): number => {
-  const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
-  return x - Math.floor(x);
-};
-
-/** A jagged lightning path from a to b by midpoint displacement, as flat [x0, y0, x1, y1, …]. */
-function bolt(ax: number, ay: number, bx: number, by: number, rough: number): number[] {
-  let pts = [ax, ay, bx, by];
-  let amp = Math.hypot(bx - ax, by - ay) * rough;
-  for (let level = 0; level < 5; level++) {
-    const next: number[] = [];
-    for (let i = 0; i < pts.length - 2; i += 2) {
-      const x0 = pts[i]!;
-      const y0 = pts[i + 1]!;
-      const x1 = pts[i + 2]!;
-      const y1 = pts[i + 3]!;
-      const len = Math.hypot(x1 - x0, y1 - y0) || 1;
-      const off = (Math.random() - 0.5) * amp;
-      next.push(x0, y0, (x0 + x1) / 2 + (-(y1 - y0) / len) * off, (y0 + y1) / 2 + ((x1 - x0) / len) * off);
-    }
-    next.push(pts[pts.length - 2]!, pts[pts.length - 1]!);
-    pts = next;
-    amp *= 0.55;
-  }
-  return pts;
-}
-
-interface Arc {
-  pts: number[];
-  /** performance.now() when it was struck and when it goes. */
-  at: number;
-  until: number;
-  width: number;
-  power: number;
-}
-
-interface Spark {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  at: number;
-  life: number;
-}
-
-/**
- * A dark studio: a night sky band, a black floor and a few hard softbox strips. Chrome reflecting
- * it reads as black glass with crisp light edges, like product photography on black.
+ * A photo-studio environment: warm-white sky, a dark floor band and a few hard softbox strips.
+ * Chrome reflecting it reads as crisp black-and-white bands, like product photography.
  */
 function studioScene(): THREE.Scene {
   const c = document.createElement('canvas');
@@ -164,24 +136,26 @@ function studioScene(): THREE.Scene {
   c.height = 512;
   const g = c.getContext('2d')!;
   const sky = g.createLinearGradient(0, 0, 0, 512);
-  sky.addColorStop(0, '#3a3f4c');
-  sky.addColorStop(0.42, '#171922');
-  sky.addColorStop(0.5, '#0b0b10');
-  sky.addColorStop(0.62, '#040406');
-  sky.addColorStop(1, '#0d0f14');
+  sky.addColorStop(0, '#ffffff');
+  sky.addColorStop(0.42, '#ece6d8');
+  sky.addColorStop(0.5, '#1a1922');
+  sky.addColorStop(0.62, '#08080c');
+  sky.addColorStop(1, '#1c1912');
   g.fillStyle = sky;
   g.fillRect(0, 0, 1024, 512);
   g.fillStyle = '#ffffff';
   for (const [x, w] of [
-    [90, 30],
-    [380, 14],
-    [610, 44],
-    [880, 20],
+    [90, 46],
+    [380, 22],
+    [610, 70],
+    [880, 30],
   ] as const) {
-    g.fillRect(x, 80, w, 220);
+    g.fillRect(x, 70, w, 240);
   }
-  g.fillStyle = '#8b5cf6';
-  g.fillRect(0, 300, 1024, 6);
+  g.fillStyle = '#0b0b10';
+  for (const x of [250, 520, 760]) g.fillRect(x, 40, 34, 230);
+  g.fillStyle = '#d8b46a';
+  g.fillRect(0, 300, 1024, 10);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.mapping = THREE.EquirectangularReflectionMapping;
@@ -190,60 +164,40 @@ function studioScene(): THREE.Scene {
   return scene;
 }
 
-/** The colour of the charge: a cold blue-white. */
-const ELECTRIC = new THREE.Color('#bcd4ff');
-
-const toRgb = (c: THREE.Color, k: number): Rgb => [Math.min(255, c.r * 255 * k), Math.min(255, c.g * 255 * k), Math.min(255, c.b * 255 * k)];
+const v2 = (r: number, y: number): THREE.Vector2 => new THREE.Vector2(r, y);
 
 export class PeakStage {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
   private camera = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
   private device = new THREE.Group();
-  private photo: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
-  /** Writes the photo's opaque silhouette into the depth buffer, so panes behind the device hide. */
-  private photoDepth: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
-  private photoCanvas = document.createElement('canvas');
-  private photoLayer = document.createElement('canvas');
-  private photoTex: THREE.CanvasTexture;
-  private photoId: DevicePhoto = 'pearl';
-  private photoKey = '';
+  private glassGroup = new THREE.Group();
+  private bodyMat: THREE.MeshPhysicalMaterial;
+  private ringMat: THREE.MeshBasicMaterial;
+  private logoMat: THREE.MeshBasicMaterial;
+  private glassUniforms: Record<string, THREE.IUniform>;
   private floorGlow: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
-  private halo: THREE.Sprite;
-  private tiles: THREE.InstancedMesh<THREE.BoxGeometry, THREE.MeshBasicMaterial>;
-  private tileData: Array<{ dir: THREE.Vector3; base: THREE.Quaternion; spin: THREE.Vector3; speed: number; delay: number; near: number; r: number; popped: boolean }> = [];
-  private ringColor = new THREE.Color('#eef1f7');
-  private ringTarget = new THREE.Color('#eef1f7');
+  private tiles: THREE.InstancedMesh;
+  private tileData: Array<{ dir: THREE.Vector3; base: THREE.Quaternion; spin: THREE.Vector3; speed: number; delay: number }> = [];
+  private ringColor = new THREE.Color('#d8b46a');
+  private ringTarget = new THREE.Color('#d8b46a');
   private ringI = 0.4;
   private ringITarget = 0.4;
   private raf = 0;
   private t0 = performance.now();
   private disposed = false;
   private dummy = new THREE.Object3D();
-  private tint = new THREE.Color();
-  private v = new THREE.Vector3();
-  // Electricity, drawn in screen space on the 2D canvas.
-  private fxCtx: CanvasRenderingContext2D | null;
-  private fxDirty = false;
-  private arcs: Arc[] = [];
-  private sparks: Spark[] = [];
-  private nextArc = 0;
-  private lastFx = 0;
   /** Read every frame; the React layer mutates it. */
-  readonly input: StageInput = { progress: 0, hold: 0, zapAt: 0, exitAt: 0, px: 0, py: 0, reduced: false };
-  /** Called once the first frame with the device photo has rendered. */
+  readonly input: StageInput = { progress: 0, hold: 0, shatterAt: 0, exitAt: 0, px: 0, py: 0, reduced: false };
+  /** Called once the first frame has rendered (shaders compiled). */
   onReady: (() => void) | null = null;
 
-  constructor(
-    private canvas: HTMLCanvasElement,
-    private fx: HTMLCanvasElement | null = null,
-  ) {
+  constructor(private canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
     this.renderer.setClearColor(0x000000, 0);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.05;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.fxCtx = fx?.getContext('2d') ?? null;
 
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     const studio = studioScene();
@@ -256,48 +210,163 @@ export class PeakStage {
     });
     pmrem.dispose();
 
-    const key = new THREE.DirectionalLight('#ffffff', 1.2);
+    const key = new THREE.DirectionalLight('#ffffff', 1.6);
     key.position.set(6, 12, 10);
-    const rim = new THREE.DirectionalLight('#b9a8ff', 1.6);
+    const rim = new THREE.DirectionalLight('#e8c98a', 2.2);
     rim.position.set(-10, 4, -8);
-    this.scene.add(key, rim, new THREE.AmbientLight('#c9cce0', 0.2));
+    this.scene.add(key, rim, new THREE.AmbientLight('#ece6d8', 0.35));
 
     this.camera.position.set(0, 0, 48);
 
-    // --- The device: the real product photo on a plane ------------------------------------------
-    this.photoCanvas.width = 560;
-    this.photoCanvas.height = 1500;
-    this.photoTex = new THREE.CanvasTexture(this.photoCanvas);
-    this.photoTex.colorSpace = THREE.SRGBColorSpace;
-    this.photoTex.anisotropy = 4;
-    const plane = new THREE.PlaneGeometry(1, DEVICE_H);
-    this.photoDepth = new THREE.Mesh(plane, new THREE.MeshBasicMaterial({ map: this.photoTex, alphaTest: 0.55, colorWrite: false, side: THREE.DoubleSide }));
-    this.photoDepth.renderOrder = 1;
-    this.device.add(this.photoDepth);
-    this.photo = new THREE.Mesh(plane, new THREE.MeshBasicMaterial({ map: this.photoTex, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide }));
-    this.photo.renderOrder = 2;
-    this.device.add(this.photo);
+    // --- Base -----------------------------------------------------------------------------
+    this.bodyMat = new THREE.MeshPhysicalMaterial({
+      color: '#141418',
+      metalness: 0.55,
+      roughness: 0.32,
+      clearcoat: 1,
+      clearcoatRoughness: 0.12,
+    });
+    const baseProfile = [
+      v2(0, 0),
+      v2(2.35, 0),
+      v2(2.6, 0.06),
+      v2(2.74, 0.28),
+      v2(2.8, 0.7),
+      v2(2.86, 2.6),
+      v2(2.86, 4.6),
+      v2(2.78, 6.3),
+      v2(2.62, 6.9),
+      v2(2.32, 7.16),
+      v2(1.7, 7.24),
+      v2(0, 7.24),
+    ];
+    const base = new THREE.Mesh(new THREE.LatheGeometry(baseProfile, 112), this.bodyMat);
+    this.device.add(base);
 
-    // Glow behind the glass and the pool the light ring throws on the floor.
-    this.halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: '#eef1f7', transparent: true, depthWrite: false, opacity: 0.3, toneMapped: false, blending: THREE.AdditiveBlending }));
-    this.halo.scale.set(11, 11, 1);
-    this.halo.position.set(0.6, 2.4, -0.4);
-    this.halo.renderOrder = 0;
-    this.device.add(this.halo);
+    // Light ring around the foot, and the logo button on the front.
+    this.ringMat = new THREE.MeshBasicMaterial({ color: '#d8b46a', toneMapped: false });
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(2.66, 0.075, 12, 128), this.ringMat);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = 0.2;
+    this.device.add(ring);
+
+    this.logoMat = new THREE.MeshBasicMaterial({ color: '#d8b46a', toneMapped: false });
+    const logo = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.05, 10, 48), this.logoMat);
+    logo.position.set(0, 4.7, 2.87);
+    const logoDot = new THREE.Mesh(new THREE.CircleGeometry(0.12, 24), this.logoMat);
+    logoDot.position.set(0, 4.7, 2.875);
+    this.device.add(logo, logoDot);
+
+    // Chrome chamber collar, visible through the glass.
+    const chrome = new THREE.MeshStandardMaterial({ color: '#e8e8ee', metalness: 1, roughness: 0.14 });
+    const chamber = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.32, 0.9, 64, 1, true), chrome);
+    chamber.position.y = 7.6;
+    this.device.add(chamber);
+    const chamberLip = new THREE.Mesh(new THREE.TorusGeometry(1.2, 0.07, 10, 64), chrome);
+    chamberLip.rotation.x = Math.PI / 2;
+    chamberLip.position.y = 8.05;
+    this.device.add(chamberLip);
+
+    // --- Glass ----------------------------------------------------------------------------
+    this.glassUniforms = {
+      uTint: { value: new THREE.Color('#f3ecdc') },
+      uRing: { value: new THREE.Color('#d8b46a') },
+      uRingI: { value: 0.4 },
+      uBase: { value: 7.4 },
+    };
+    const glassMat = (side: THREE.Side) =>
+      new THREE.ShaderMaterial({
+        uniforms: this.glassUniforms,
+        vertexShader: GLASS_VERT,
+        fragmentShader: GLASS_FRAG,
+        transparent: true,
+        premultipliedAlpha: true,
+        depthWrite: false,
+        side,
+      });
+    const glassProfile = [
+      v2(1.3, 7.35),
+      v2(1.55, 7.55),
+      v2(1.95, 7.95),
+      v2(2.38, 8.7),
+      v2(2.58, 9.55),
+      v2(2.52, 10.35),
+      v2(2.22, 11.05),
+      v2(1.66, 11.62),
+      v2(1.06, 12.0),
+      v2(0.8, 12.4),
+      v2(0.76, 13.5),
+      v2(0.86, 13.66),
+    ];
+    const glassGeo = new THREE.LatheGeometry(glassProfile, 96);
+    const back = new THREE.Mesh(glassGeo, glassMat(THREE.BackSide));
+    const front = new THREE.Mesh(glassGeo, glassMat(THREE.FrontSide));
+    back.renderOrder = 1;
+    front.renderOrder = 2;
+    this.glassGroup.add(back, front);
+
+    // Mouthpiece, angled out of the bulb toward the viewer's right.
+    const mouthGeo = new THREE.CylinderGeometry(0.46, 0.62, 3.6, 40, 1, true);
+    const mouthBack = new THREE.Mesh(mouthGeo, glassMat(THREE.BackSide));
+    const mouthFront = new THREE.Mesh(mouthGeo, glassMat(THREE.FrontSide));
+    mouthBack.renderOrder = 1;
+    mouthFront.renderOrder = 2;
+    const mouth = new THREE.Group();
+    mouth.add(mouthBack, mouthFront);
+    mouth.position.set(2.9, 11.4, 0);
+    mouth.rotation.z = -0.95;
+    this.glassGroup.add(mouth);
+
+    // Liquid in the bulb: opaque so it reads through the fresnel glass.
+    const liquid = new THREE.Mesh(
+      new THREE.LatheGeometry([v2(0, 8.05), v2(1.85, 8.05), v2(2.24, 8.65), v2(2.38, 9.25), v2(0, 9.25)], 72),
+      new THREE.MeshPhysicalMaterial({
+        color: '#e0b25c',
+        roughness: 0.12,
+        clearcoat: 1,
+        iridescence: 0.8,
+        iridescenceIOR: 1.35,
+        emissive: '#8c5a12',
+        emissiveIntensity: 0.18,
+      }),
+    );
+    this.glassGroup.add(liquid);
+
+    // Ball cap: iridescent pearl.
+    const cap = new THREE.Mesh(
+      new THREE.SphereGeometry(0.98, 48, 32),
+      new THREE.MeshPhysicalMaterial({
+        color: '#f5efe2',
+        roughness: 0.08,
+        metalness: 0.1,
+        clearcoat: 1,
+        iridescence: 1,
+        iridescenceIOR: 1.6,
+        iridescenceThicknessRange: [200, 900],
+      }),
+    );
+    cap.position.y = 14.45;
+    const capStem = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.6, 0.6, 32), chrome);
+    capStem.position.y = 13.65;
+    this.glassGroup.add(cap, capStem);
+    this.device.add(this.glassGroup);
+
+    // Center the device on its own origin so poses rotate around the middle.
+    for (const child of this.device.children) child.position.y -= 7.3;
+
+    // Floor glow tinted by the light ring.
     this.floorGlow = new THREE.Mesh(
       new THREE.PlaneGeometry(13, 13),
-      new THREE.MeshBasicMaterial({ map: glowTexture(), transparent: true, depthWrite: false, color: '#eef1f7', opacity: 0.6, toneMapped: false, blending: THREE.AdditiveBlending }),
+      new THREE.MeshBasicMaterial({ map: glowTexture(), transparent: true, depthWrite: false, color: '#d8b46a', opacity: 0.6, toneMapped: false }),
     );
     this.floorGlow.rotation.x = -Math.PI / 2;
-    this.floorGlow.position.y = -DEVICE_H / 2 + 0.05;
-    this.floorGlow.renderOrder = 0;
+    this.floorGlow.position.y = -7.25;
     this.device.add(this.floorGlow);
 
     this.scene.add(this.device);
-    this.setPhoto('pearl');
 
-    // --- The cage: translucent panes with white edges -------------------------------------------
-    const paneMat = new THREE.MeshBasicMaterial({ map: paneTexture(), transparent: true, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending });
+    // --- Tile shell -----------------------------------------------------------------------
+    const tileMat = new THREE.MeshStandardMaterial({ color: '#ffffff', metalness: 1, roughness: 0.06, envMapIntensity: 1.2 });
     const dirs: THREE.Vector3[] = [];
     for (let lat = -78; lat <= 78; lat += 13) {
       const phi = THREE.MathUtils.degToRad(lat);
@@ -308,50 +377,28 @@ export class PeakStage {
         dirs.push(new THREE.Vector3(Math.cos(phi) * Math.cos(th), Math.sin(phi), Math.cos(phi) * Math.sin(th)));
       }
     }
-    this.tiles = new THREE.InstancedMesh(new THREE.BoxGeometry(1.55, 1.55, 0.08), paneMat, dirs.length);
+    this.tiles = new THREE.InstancedMesh(new THREE.BoxGeometry(1.55, 1.55, 0.16), tileMat, dirs.length);
     const look = new THREE.Object3D();
-    dirs.forEach((dir, i) => {
+    for (const dir of dirs) {
       look.position.copy(dir);
       look.lookAt(0, 0, 0);
-      // The nearest other pane: tile-to-tile arcs jump between neighbours.
-      let near = (i + 1) % dirs.length;
-      let best = Infinity;
-      dirs.forEach((o, j) => {
-        const d = j === i ? Infinity : o.distanceToSquared(dir);
-        if (d < best) {
-          best = d;
-          near = j;
-        }
-      });
       this.tileData.push({
         dir,
         base: look.quaternion.clone(),
         spin: new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize(),
         speed: 0.6 + Math.random() * 1.4,
-        delay: Math.random() * 0.32,
-        near,
-        r: 10.2,
-        popped: false,
+        delay: Math.random() * 0.18,
       });
-      this.tiles.setColorAt(i, this.tint.setRGB(1, 1, 1));
-    });
-    this.tiles.renderOrder = 3;
+    }
     this.scene.add(this.tiles);
 
     this.resize();
   }
 
-  /** Which finish to show: Onyx, Pearl or Plasma, each from its real photo. */
-  setPhoto(id: DevicePhoto): void {
-    if (id === this.photoId && this.photoKey) return;
-    this.photoId = id;
-    this.photoKey = '';
-    const aspect = photoAspect(id);
-    this.photoCanvas.width = Math.round(this.photoCanvas.height * aspect);
-    this.photo.scale.x = DEVICE_H * aspect;
-    this.photoDepth.scale.x = DEVICE_H * aspect;
-    // A new canvas size needs a fresh GPU texture.
-    this.photoTex.dispose();
+  setColorway(c: Colorway): void {
+    this.bodyMat.color.set(c.body);
+    this.bodyMat.metalness = c.metalness;
+    this.bodyMat.roughness = c.roughness;
   }
 
   /** Light ring colour and brightness (0..1). Eased over ~0.4 s. */
@@ -363,16 +410,10 @@ export class PeakStage {
   resize(): void {
     const w = this.canvas.clientWidth || window.innerWidth;
     const h = this.canvas.clientHeight || window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio, 1.75);
-    this.renderer.setPixelRatio(dpr);
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
-    if (this.fx) {
-      this.fx.width = Math.round(w * dpr);
-      this.fx.height = Math.round(h * dpr);
-      this.fxCtx?.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
   }
 
   start(): void {
@@ -384,267 +425,70 @@ export class PeakStage {
     this.raf = requestAnimationFrame(loop);
   }
 
-  /** Re-lights the photo when the ring colour or brightness has visibly changed. */
-  private paint(level: number, color: THREE.Color): boolean {
-    const ring = toRgb(color, level);
-    const key = `${this.photoId}|${ring.map((v) => Math.round(v / 3)).join(',')}`;
-    if (key === this.photoKey) return true;
-    const zones: ZoneColors = { base: ring, glass: ring, logo: ring, mid: toRgb(color, level * 0.6) };
-    if (!paintDevice(this.photoCanvas, this.photoLayer, this.photoId, zones)) return false;
-    this.photoKey = key;
-    this.photoTex.needsUpdate = true;
-    return true;
-  }
-
-  /** World point → CSS pixels on the canvas. */
-  private screen(p: THREE.Vector3): [number, number, number] {
-    this.v.copy(p).project(this.camera);
-    const w = this.canvas.clientWidth || window.innerWidth;
-    const h = this.canvas.clientHeight || window.innerHeight;
-    return [((this.v.x + 1) / 2) * w, ((1 - this.v.y) / 2) * h, this.v.z];
-  }
-
-  /** Where pane `i` is on screen right now. */
-  private paneOnScreen(i: number): [number, number, number] {
-    const d = this.tileData[i]!;
-    return this.screen(this.v.copy(d.dir).multiplyScalar(d.r).applyMatrix4(this.tiles.matrixWorld));
-  }
-
-  /** The heater, where the arcs come from: a little above the middle of the photo. */
-  private core(): [number, number, number] {
-    return this.screen(this.v.set(0.4, 0.8, 0).applyMatrix4(this.device.matrixWorld));
-  }
-
-  private strike(now: number, ax: number, ay: number, bx: number, by: number, power: number, life: number, rough = 0.28): void {
-    this.arcs.push({ pts: bolt(ax, ay, bx, by, rough), at: now, until: now + life, width: 0.8 + power * 1.6, power });
-    // A fork now and then.
-    if (Math.random() < 0.35 * power) {
-      const t = 0.3 + Math.random() * 0.4;
-      const mx = ax + (bx - ax) * t;
-      const my = ay + (by - ay) * t;
-      const ang = Math.atan2(by - ay, bx - ax) + (Math.random() - 0.5) * 1.6;
-      const len = Math.hypot(bx - ax, by - ay) * (0.2 + Math.random() * 0.25);
-      this.arcs.push({ pts: bolt(mx, my, mx + Math.cos(ang) * len, my + Math.sin(ang) * len, rough), at: now, until: now + life * 0.8, width: 0.6 + power * 0.8, power: power * 0.7 });
-    }
-  }
-
-  /** Charging, discharge and the aftershocks: which arcs and sparks exist this frame. */
-  private electrify(now: number, hold: number, zap: number): void {
-    this.arcs = this.arcs.filter((a) => a.until > now);
-    this.sparks = this.sparks.filter((s) => now - s.at < s.life);
-    if (this.input.reduced || !this.fxCtx || !this.tiles.visible) return;
-    const n = this.tileData.length;
-    const [cx, cy] = this.core();
-
-    if (!zap && hold > 0.02 && now >= this.nextArc) {
-      // Charging: arcs from the heater out to the cage, and crackle between neighbouring panes.
-      this.nextArc = now + 55 + Math.random() * 70 * (1.2 - hold);
-      for (let k = 0; k < Math.ceil(hold * 3); k++) {
-        const i = Math.floor(Math.random() * n);
-        const [px, py, pz] = this.paneOnScreen(i);
-        if (pz > this.core()[2] + 0.02 && Math.random() < 0.6) continue; // mostly the near side
-        this.strike(now, cx, cy, px, py, 0.35 + hold * 0.65, 70 + Math.random() * 90);
-      }
-      for (let k = 0; k < Math.ceil(hold * 5); k++) {
-        const i = Math.floor(Math.random() * n);
-        const [ax, ay] = this.paneOnScreen(i);
-        const [bx, by] = this.paneOnScreen(this.tileData[i]!.near);
-        this.strike(now, ax, ay, bx, by, 0.25 + hold * 0.4, 60 + Math.random() * 60, 0.4);
-      }
-    }
-
-    if (zap) {
-      const sh = (now - zap) / 1000;
-      // The discharge: a crown of bolts out past the cage, all at once, re-struck for a beat.
-      if (sh < 0.5 && now >= this.nextArc) {
-        this.nextArc = now + 50;
-        const w = this.canvas.clientWidth || window.innerWidth;
-        const reach = Math.max(w, this.canvas.clientHeight || window.innerHeight) * (0.3 + sh * 0.8);
-        const count = sh < 0.18 ? 12 : 6;
-        for (let k = 0; k < count; k++) {
-          const ang = (k / count) * Math.PI * 2 + Math.random() * 0.5;
-          this.strike(now, cx, cy, cx + Math.cos(ang) * reach, cy + Math.sin(ang) * reach * 0.8, 1 - sh * 1.4, 110, 0.22);
-        }
-      }
-      // Each pane sparks as it burns out.
-      this.tileData.forEach((d, i) => {
-        if (d.popped || sh < d.delay + 0.36) return;
-        d.popped = true;
-        const [px, py, pz] = this.paneOnScreen(i);
-        if (pz > 1) return;
-        for (let k = 0; k < 2; k++) {
-          const ang = Math.atan2(py - cy, px - cx) + (Math.random() - 0.5) * 1.2;
-          const sp = 260 + Math.random() * 520;
-          this.sparks.push({ x: px, y: py, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, at: now, life: 380 + Math.random() * 420 });
-        }
-      });
-      // Aftershocks: small arcs over the device, fading out.
-      if (sh > 0.3 && sh < 1.8 && Math.random() < 0.18 * (1.8 - sh)) {
-        const ang = Math.random() * Math.PI * 2;
-        const len = 30 + Math.random() * 60;
-        this.strike(now, cx, cy, cx + Math.cos(ang) * len, cy + Math.sin(ang) * len * 1.6, 0.4, 70, 0.45);
-      }
-    }
-  }
-
-  private drawFx(now: number, zap: number): void {
-    const g = this.fxCtx;
-    if (!g) return;
-    const w = this.canvas.clientWidth || window.innerWidth;
-    const h = this.canvas.clientHeight || window.innerHeight;
-    const sh = zap ? (now - zap) / 1000 : -1;
-    const ring = sh >= 0 && sh < 0.8;
-    if (!this.arcs.length && !this.sparks.length && !ring) {
-      this.lastFx = 0;
-      if (this.fxDirty) {
-        g.clearRect(0, 0, w, h);
-        this.fxDirty = false;
-      }
-      return;
-    }
-    g.clearRect(0, 0, w, h);
-    this.fxDirty = true;
-    g.globalCompositeOperation = 'lighter';
-    g.lineJoin = 'round';
-    g.lineCap = 'round';
-
-    // Shockwave.
-    if (ring && !this.input.reduced) {
-      const [cx, cy] = this.core();
-      const e = 1 - Math.pow(1 - sh / 0.8, 3);
-      const r = e * Math.max(w, h) * 0.8;
-      const a = 1 - sh / 0.8;
-      g.beginPath();
-      g.arc(cx, cy, r, 0, Math.PI * 2);
-      g.strokeStyle = `rgba(139,92,246,${0.25 * a})`;
-      g.lineWidth = 26 * a + 2;
-      g.stroke();
-      g.strokeStyle = `rgba(214,226,255,${0.7 * a})`;
-      g.lineWidth = 1.5;
-      g.stroke();
-    }
-
-    for (const arc of this.arcs) {
-      const life = (arc.until - now) / (arc.until - arc.at);
-      const a = arc.power * (0.55 + 0.45 * Math.random()) * Math.min(1, life * 2.5);
-      g.beginPath();
-      g.moveTo(arc.pts[0]!, arc.pts[1]!);
-      for (let i = 2; i < arc.pts.length; i += 2) g.lineTo(arc.pts[i]!, arc.pts[i + 1]!);
-      g.strokeStyle = `rgba(139,92,246,${0.18 * a})`;
-      g.lineWidth = arc.width * 7;
-      g.stroke();
-      g.strokeStyle = `rgba(150,186,255,${0.45 * a})`;
-      g.lineWidth = arc.width * 2.6;
-      g.stroke();
-      g.strokeStyle = `rgba(255,255,255,${Math.min(1, a * 1.2)})`;
-      g.lineWidth = arc.width;
-      g.stroke();
-    }
-
-    const dt = Math.min(0.05, (now - (this.lastFx || now)) / 1000);
-    this.lastFx = now;
-    for (const s of this.sparks) {
-      const k = (now - s.at) / s.life;
-      s.vx *= 0.94;
-      s.vy = s.vy * 0.94 + 9;
-      s.x += s.vx * dt;
-      s.y += s.vy * dt;
-      g.beginPath();
-      g.moveTo(s.x, s.y);
-      g.lineTo(s.x - s.vx * 0.035, s.y - s.vy * 0.035);
-      g.strokeStyle = `rgba(222,232,255,${1 - k})`;
-      g.lineWidth = 1.4;
-      g.stroke();
-    }
-    g.globalCompositeOperation = 'source-over';
-  }
-
   private frame(): void {
     const now = performance.now();
     const t = (now - this.t0) / 1000;
     const inp = this.input;
     const motion = inp.reduced ? 0 : 1;
-    const sh = inp.zapAt ? (now - inp.zapAt) / 1000 : 0;
 
-    // Light ring; the discharge surges it to electric white for a moment.
+    // Light ring.
     this.ringColor.lerp(this.ringTarget, 0.08);
     this.ringI += (this.ringITarget - this.ringI) * 0.08;
     const pulse = 0.85 + 0.15 * Math.sin(t * 2.4) * motion;
-    const surge = inp.zapAt && sh < 1.2 ? Math.pow(1 - sh / 1.2, 2) : 0;
-    const charge = inp.zapAt ? 0 : inp.hold;
-    const flicker = charge > 0 && motion ? 0.75 + 0.25 * hash(Math.floor(now / 40), 3) : 1;
-    const level = Math.min(1, Math.max(0.2 + this.ringI * 0.8 * pulse, surge) * flicker);
-    const lit = surge > 0 ? this.tint.copy(this.ringColor).lerp(ELECTRIC, surge) : this.ringColor;
-    const painted = this.paint(level, lit);
-    this.floorGlow.material.color.copy(lit);
-    this.floorGlow.material.opacity = 0.12 + this.ringI * 0.55 + surge * 0.4;
-    this.halo.material.color.copy(lit);
-    this.halo.material.opacity = 0.06 + this.ringI * 0.22 * pulse + surge * 0.5 + charge * 0.2 * flicker;
+    const ringOut = this.ringColor.clone().multiplyScalar(0.25 + this.ringI * 1.1 * pulse);
+    this.ringMat.color.copy(ringOut);
+    this.logoMat.color.copy(ringOut);
+    this.floorGlow.material.color.copy(this.ringColor);
+    this.floorGlow.material.opacity = 0.15 + this.ringI * 0.6;
+    (this.glassUniforms.uRing!.value as THREE.Color).copy(this.ringColor);
+    this.glassUniforms.uRingI!.value = this.ringI * pulse;
 
     // Device pose: tier keyframes + idle sway + pointer parallax.
     const pose = poseAt(inp.progress);
     const aspectK = Math.min(1, this.camera.aspect / 1.58);
     const exit = inp.exitAt ? Math.min(1, (now - inp.exitAt) / 1100) : 0;
     const e = exit * exit * (3 - 2 * exit);
-    const shake = (charge * 0.12 + surge * 0.35) * motion;
+    const shake = inp.hold > 0 && !inp.shatterAt ? inp.hold * 0.12 * motion : 0;
     this.device.position.set(
       pose.x * aspectK + (Math.random() - 0.5) * shake,
       pose.y + Math.sin(t * 0.9) * 0.25 * motion + (Math.random() - 0.5) * shake + e * 3,
       e * 26,
     );
     this.device.rotation.set(
-      pose.rx + inp.py * 0.06 * motion,
-      pose.ry + Math.sin(t * 0.45) * 0.06 * motion + inp.px * 0.12 * motion,
+      pose.rx + inp.py * 0.12 * motion,
+      pose.ry + Math.sin(t * 0.45) * 0.22 * motion + inp.px * 0.35 * motion + t * 0.12 * motion + e * 2.4,
       pose.rz,
     );
-    this.device.scale.setScalar(pose.s * (1 + charge * 0.04));
-    this.photo.material.opacity = 1 - e;
-    this.photoDepth.visible = e === 0;
+    this.device.scale.setScalar(pose.s * (1 + inp.hold * 0.04));
+    this.glassGroup.position.y = -7.3 + pose.lift +Math.sin(t * 1.3) * 0.12 * motion * Math.min(1, pose.lift);
 
-    // Cage: hums and tints electric while charging; on discharge each pane flickers, swells with the
-    // wave and burns out (no tumbling glass).
-    this.tiles.visible = sh < 1.4;
+    // Shell: trembles while holding, bursts on shatter.
+    const sh = inp.shatterAt ? (now - inp.shatterAt) / 1000 : 0;
+    this.tiles.visible = sh < 2.2;
     if (this.tiles.visible) {
       const q = new THREE.Quaternion();
       for (let i = 0; i < this.tileData.length; i++) {
         const d = this.tileData[i]!;
         const local = Math.max(0, sh - d.delay);
-        const wave = inp.zapAt ? 1 - Math.exp(-local * 5) : 0;
-        const gone = inp.zapAt ? Math.min(1, Math.max(0, (local - 0.36) / 0.12)) : 0;
-        // The panes ride the energy wave a little way out, then short out where they are.
-        d.r = 10.2 + charge * 0.5 * d.speed + wave * 1.1 * d.speed;
-        const jitter = (charge * 0.18 + 0.03) * motion;
-        this.dummy.position.copy(d.dir).multiplyScalar(d.r);
+        const burst = inp.shatterAt ? 1 - Math.exp(-local * 2.6) : 0;
+        const r = 10.2 + inp.hold * 0.9 * d.speed + burst * 26 * d.speed;
+        const jitter = (inp.hold * 0.25 + 0.03) * motion;
+        this.dummy.position.copy(d.dir).multiplyScalar(r);
         this.dummy.position.x += Math.sin(t * 7 + i) * jitter;
         this.dummy.position.y += Math.cos(t * 6 + i * 1.7) * jitter;
-        q.setFromAxisAngle(d.spin, (Math.sin(t * 0.8 + i) * 0.12 + charge * 0.25) * d.speed);
+        q.setFromAxisAngle(d.spin, (Math.sin(t * 0.8 + i) * 0.12 + inp.hold * 0.9 + burst * 6) * d.speed);
         this.dummy.quaternion.copy(d.base).multiply(q);
-        this.dummy.scale.setScalar(Math.max(0.001, (1 + wave * 0.08) * (1 - gone * 0.6)));
+        this.dummy.scale.setScalar(Math.max(0.001, 1 - burst * 1.05));
         this.dummy.updateMatrix();
         this.tiles.setMatrixAt(i, this.dummy.matrix);
-
-        // Brightness: steady white at rest; electric and flickering under charge; strobing as it dies.
-        let b = 0.85;
-        let k = charge;
-        if (charge > 0 && motion) b = 0.7 + 0.6 * charge * hash(i, Math.floor(now / 50));
-        if (inp.zapAt) {
-          k = 1;
-          b = motion ? (hash(i, Math.floor(now / 33)) > 0.35 ? 1.6 : 0.25) * (1 - gone) : 1 - gone;
-        }
-        this.tint.setRGB(1, 1, 1).lerp(ELECTRIC, k * 0.8).multiplyScalar(b);
-        this.tiles.setColorAt(i, this.tint);
       }
       this.tiles.instanceMatrix.needsUpdate = true;
-      if (this.tiles.instanceColor) this.tiles.instanceColor.needsUpdate = true;
       this.tiles.rotation.y = t * 0.15 * motion;
       this.tiles.position.copy(this.device.position);
-      this.tiles.updateMatrixWorld();
     }
 
     this.renderer.render(this.scene, this.camera);
-    this.electrify(now, charge, inp.zapAt);
-    this.drawFx(now, inp.zapAt);
-    if (this.onReady && painted) {
+    if (this.onReady) {
       const cb = this.onReady;
       this.onReady = null;
       cb();
@@ -658,12 +502,8 @@ export class PeakStage {
       const m = o as THREE.Mesh;
       m.geometry?.dispose();
       const mat = m.material as THREE.Material | THREE.Material[] | undefined;
-      (Array.isArray(mat) ? mat : mat ? [mat] : []).forEach((x) => {
-        (x as THREE.MeshBasicMaterial).map?.dispose();
-        x.dispose();
-      });
+      (Array.isArray(mat) ? mat : mat ? [mat] : []).forEach((x) => x.dispose());
     });
-    this.photoTex.dispose();
     this.scene.environment?.dispose();
     this.renderer.dispose();
   }

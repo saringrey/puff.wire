@@ -71,7 +71,7 @@ export const DITHER_CONFIG: DitherConfig = {
   density: 0,
   animated: true,
   blurType: 'off',
-  cellSize: 4,
+  cellSize: 13,
   contrast: 115,
   coverage: 100,
   animSpeed: { enabled: true, intensity: 100 },

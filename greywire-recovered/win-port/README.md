@@ -72,6 +72,6 @@ the full `grid-test` behaviour harness passes on macOS after the patch.
 |---|---|
 | `build.cjs` | Guarded patches to `main.js` and the renderer |
 | `verify.cjs` | Parses `main.js`, evaluates window options on darwin and win32, diffs declarations |
-| `package-win.cjs` | Assembles the runtime + `app.asar`, checks PE machine fields, zips |
+| `package-win.cjs` | Assembles the runtime + the `--asar` archive (pinned by `--app-asar-sha256`), checks PE machine fields, zips; `--dry-run` validates inputs only |
 | `grid-test.cjs` | The release-grid harness, run here to prove no renderer regression |
 | `install.cjs` | Installs the platform-neutral archive on macOS |

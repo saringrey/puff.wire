@@ -7,6 +7,8 @@ import {
   encodeSeconds,
   encodeTempC,
   packCommand,
+  decodeLampColor,
+  encodeLampColor,
   packLanternColor,
   packReadShort,
   packWriteShort,
@@ -70,6 +72,18 @@ describe('decoders', () => {
   });
   it('clamps lantern colors', () => {
     expect(Array.from(packLanternColor(300, -4, 127.6, 5))).toEqual([255, 0, 128, 0, 5, 0, 0, 0]);
+  });
+  it('encodes lamp CBOR matching live device reads (35 bytes)', () => {
+    // /u/app/hc/0/colr live: a1..430000ff ; /p/app/thc/colr live: a1..43ffffff
+    expect(hex(encodeLampColor(0, 0, 255))).toBe('a1646c616d70a2646e616d6565736f6c696465706172616da165636f6c6f72430000ff');
+    expect(hex(encodeLampColor(255, 255, 255))).toBe('a1646c616d70a2646e616d6565736f6c696465706172616da165636f6c6f7243ffffff');
+    expect(encodeLampColor(12, 16, 32).length).toBe(35);
+    expect(hex(encodeLampColor(12, 16, 32))).toBe('a1646c616d70a2646e616d6565736f6c696465706172616da165636f6c6f72430c1020');
+  });
+  it('decodes lamp CBOR and rejects other shapes', () => {
+    expect(decodeLampColor(encodeLampColor(9, 8, 7))).toEqual({ r: 9, g: 8, b: 7 });
+    expect(decodeLampColor(new Uint8Array([1, 2, 3]))).toBeNull();
+    expect(decodeLampColor(packLanternColor(1, 2, 3, 1))).toBeNull();
   });
 });
 

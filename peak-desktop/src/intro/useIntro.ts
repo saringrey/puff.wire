@@ -1,51 +1,45 @@
 import { create } from 'zustand';
-import type { DevicePhoto } from '../components/lighting/RigPreview';
-import { photoFor } from '../components/lighting/RigPreview';
-import { resolveColorway, useSettings } from '../store/useSettings';
-import { resetLeave } from './host';
 
 /** What the startup sequence shows: the full first-run setup, the short returning splash, or nothing. */
 export type IntroMode = 'setup' | 'splash' | null;
 
-export interface IntroColorway {
-  id: DevicePhoto;
+export interface Colorway {
+  id: string;
   name: string;
+  /** Base body colour. */
+  body: string;
+  /** Swatch colour shown in the picker. */
   swatch: string;
-  /** The finish's own light, used for the stage glow and the hold bar. */
-  glow: string;
+  metalness: number;
+  roughness: number;
 }
 
-/** The finishes we have real product photos of. */
-export const COLORWAYS: IntroColorway[] = [
-  { id: 'onyx', name: 'Onyx', swatch: '#141418', glow: '#a9b4c8' },
-  { id: 'pearl', name: 'Pearl', swatch: '#f4f3f8', glow: '#eef1f7' },
-  { id: 'plasma', name: 'Plasma', swatch: 'linear-gradient(135deg, #8b45f5, #ff9f7a)', glow: '#b48cff' },
+/** Peak Pro finishes the intro can preview. Values are tuned for the studio lighting, not Pantone. */
+export const COLORWAYS: Colorway[] = [
+  { id: 'onyx', name: 'Onyx', body: '#141418', swatch: '#141418', metalness: 0.55, roughness: 0.32 },
+  { id: 'pearl', name: 'Pearl', body: '#ecebf2', swatch: '#f4f3f8', metalness: 0.2, roughness: 0.28 },
+  { id: 'ultraviolet', name: 'Ultraviolet', body: '#6d3fd6', swatch: '#8b5cf6', metalness: 0.45, roughness: 0.3 },
+  { id: 'desert', name: 'Desert', body: '#c9a982', swatch: '#d6b892', metalness: 0.3, roughness: 0.4 },
 ];
 
-const KEY = 'greywire.intro';
+const KEY = 'peak.intro';
 
 interface Persisted {
   done: boolean;
-  colorway: DevicePhoto;
+  colorway: string;
 }
 
-interface Stored {
-  done: boolean;
-  /** When grey.wire was last opened, for "Back already" / "Long time no see". */
-  openedAt?: number;
-}
-
-function read(): Stored | null {
+function load(): Persisted {
   try {
     const raw = localStorage.getItem(KEY);
-    return raw ? (JSON.parse(raw) as Stored) : null;
+    if (raw) return { done: false, colorway: 'onyx', ...(JSON.parse(raw) as Partial<Persisted>) };
   } catch {
     // Storage unavailable: treat as a first run.
-    return null;
   }
+  return { done: false, colorway: 'onyx' };
 }
 
-function write(p: Stored): void {
+function save(p: Persisted): void {
   try {
     localStorage.setItem(KEY, JSON.stringify(p));
   } catch {
@@ -53,58 +47,32 @@ function write(p: Stored): void {
   }
 }
 
-/** The finish grey.wire detected on the real device (or the one picked in Settings). */
-function deviceColorway(): DevicePhoto {
-  const s = useSettings.getState();
-  return photoFor(resolveColorway(s.dockFinish, null, null, s.lastColorway));
-}
-
-/** The previous launch's time, read once; this launch is recorded straight away. */
-const stored = read();
-export const previousOpenAt: number | null = typeof stored?.openedAt === 'number' ? stored.openedAt : null;
-write({ done: !!stored?.done, openedAt: Date.now() });
-
-function save(done: boolean): void {
-  write({ done, openedAt: read()?.openedAt ?? Date.now() });
-}
-
 interface IntroState extends Persisted {
   mode: IntroMode;
+  /** True once the intro has started fading out, so the app can mount underneath it. */
   revealing: boolean;
-  setColorway(id: DevicePhoto): void;
-  /** Back to the user's own Peak. */
-  resetColorway(): void;
+  setColorway(id: string): void;
   beginReveal(): void;
+  /** Marks setup complete and removes the overlay. */
   finish(): void;
-  /** Switches the returning splash into the full setup. */
-  runSetup(): void;
-  /**
-   * Plays the intro again over the running app (Settings → Startup). 'setup' starts over as a first
-   * run: until it is finished or skipped, the next launch runs the setup too.
-   */
-  replay(mode: 'setup' | 'splash'): void;
+  /** Runs the full setup again (from Settings). */
+  replay(): void;
 }
 
-const done = !!stored?.done;
+const initial = load();
 
 export const useIntro = create<IntroState>((set, get) => ({
-  // Every launch opens on the user's own Peak; "Customise me" only previews other finishes.
-  done,
-  colorway: deviceColorway(),
-  mode: done ? 'splash' : 'setup',
+  ...initial,
+  mode: initial.done ? 'splash' : 'setup',
   revealing: false,
-  setColorway: (id) => set({ colorway: id }),
-  resetColorway: () => get().setColorway(deviceColorway()),
+  setColorway(id) {
+    set({ colorway: id });
+    save({ done: get().done, colorway: id });
+  },
   beginReveal: () => set({ revealing: true }),
   finish() {
     set({ done: true, mode: null, revealing: false });
-    save(true);
+    save({ done: true, colorway: get().colorway });
   },
-  runSetup: () => set({ mode: 'setup', revealing: false }),
-  replay(mode) {
-    if (get().mode !== null) return;
-    resetLeave();
-    if (mode === 'setup') save(false);
-    set({ mode, done: mode === 'splash', revealing: false, colorway: deviceColorway() });
-  },
+  replay: () => set({ mode: 'setup', revealing: false }),
 }));

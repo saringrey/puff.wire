@@ -1,52 +1,93 @@
 @import 'tailwindcss';
 
-/* "Code" by Janos (FontStruct, CC BY-ND 3.0, shipped unmodified; see assets/fonts/Code-LICENSE.txt).
-   Declared here, in the document, so the intro's shadow root can use it too. */
-@font-face {
-  font-family: 'GW Code';
-  src: url('./assets/fonts/Code.ttf') format('truetype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: block;
-}
-
 @theme {
-  --color-void: #030305;
-  --color-ink: #eef1f7;
-  --color-ink-dim: #9aa3b5;
-  --color-ink-faint: #5e6678;
-  --color-line: rgb(255 255 255 / 0.08);
-  --color-line-strong: rgb(255 255 255 / 0.16);
-  /* Accent is driven at runtime by the theme and profile morphing (see themeEngine). */
-  --color-accent: #d8b46a;
+  --color-void: #05060a;
+  --color-glass: rgb(14 16 22 / 0.65);
+  --color-hair: rgb(255 255 255 / 0.08);
+  --color-hair-strong: rgb(255 255 255 / 0.16);
+  --color-brass: #d8b46a;
+  --color-brass-dim: #8c7646;
   --color-heat: #f59e0b;
-  --color-ember: #ef5a3c;
-  --color-ice: #a9c1ff;
-  --color-ok: #5fd3a0;
+  --color-ember: #e5533d;
+  --color-signal: #8fb8c8;
+  --color-ink: #ece6d8;
+  --color-ink-dim: #a39e92;
+  --color-ink-faint: #6b6860;
 
-  --font-display: 'Unbounded', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Chakra Petch', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
-  /* The display face for headings, titles, giant words and big numbers: the pixel-grid "Code".
-     It is ASCII only, so °, — and → fall back to the mono. */
-  --font-mega: 'GW Code', 'JetBrains Mono', ui-monospace, monospace;
+  /* Startup sequence type. */
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-mega: 'Anton', 'Impact', ui-sans-serif, sans-serif;
+  --font-script: 'Instrument Serif', ui-serif, serif;
+
+  --radius-panel: 12px;
+  --radius-control: 8px;
+
+
+  --animate-fade-in: fade-in 220ms var(--ease-out) backwards;
+  --animate-fade-up: fade-up 420ms var(--ease-out) backwards;
+  --animate-pop-in: pop-in 260ms var(--ease-spring) backwards;
+  --animate-slide-in: slide-in 320ms var(--ease-out) backwards;
+  --animate-tip-in: tip-in 160ms var(--ease-out) backwards;
+  --animate-tip-out: tip-out 110ms ease-in both;
+  --animate-drift: drift 5s linear infinite;
+  --animate-view-in: view-in 360ms var(--ease-out) backwards;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.92);
+    }
+  }
+  @keyframes slide-in {
+    from {
+      opacity: 0;
+      transform: translateX(12px);
+    }
+  }
+  @keyframes tip-in {
+    from {
+      opacity: 0;
+      transform: translateY(var(--tip-dy, -3px)) scale(0.97);
+    }
+  }
+  @keyframes drift {
+    to {
+      background-position: 12px 6px;
+    }
+  }
+  @keyframes view-in {
+    from {
+      opacity: 0;
+      transform: scale(0.985);
+    }
+  }
+  @keyframes tip-out {
+    to {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
 }
 
-:root {
-  --card-bg: rgba(10, 11, 15, 0.72);
-  --card-border: rgba(255, 255, 255, 0.07);
-  /* The splash's curve: quick out of the gate, long soft landing. Every grey.wire transition uses it. */
-  --gw-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  /* "Code" carries a wide built-in gap; this pulls it to one grid cell, so headings read as words. */
-  --mega-track: -0.25em;
-  /* The intro's springy settle (buttons, sliding indicators) and its quick press. */
-  --gw-spring: cubic-bezier(0.3, 1.32, 0.5, 1);
-  --gw-press: cubic-bezier(0.3, 0, 0.6, 1);
-  --gw-out: cubic-bezier(0.22, 1, 0.36, 1);
-  /* Dark-mode glow: cool steel, never warm. Heat states use the accent instead. */
-  --gw-glow: 186 198 224;
-  /* The liquid-metal rim, shared by the CSS buttons, chrome-rimmed controls and the tab pill. */
-  --gw-chrome: linear-gradient(115deg, #5a5a5e 0%, #1a1a1c 18%, #e9e9ee 34%, #3a3a3e 50%, #9a9aa2 66%, #1c1c1e 82%, #6a6a70 100%);
+/* Motion: one easing family so every interaction feels related. `static` keeps them emitted,
+   since inline SVG styles reference them too. */
+@theme static {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 @layer base {
@@ -60,38 +101,58 @@
     background: var(--color-void);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    font-size: 13.5px;
-    line-height: 1.5;
+    font-size: 13px;
+    line-height: 1.45;
     -webkit-font-smoothing: antialiased;
     overflow: hidden;
     user-select: none;
   }
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-brass);
     outline-offset: 2px;
   }
   button {
     cursor: default;
+    transition-property: color, background-color, border-color, opacity, box-shadow, transform;
+    transition-duration: 160ms;
+    transition-timing-function: var(--ease-out);
   }
-  input,
-  select,
-  textarea {
-    user-select: text;
+  /* Tactile press on every button; rows that span a column opt out. */
+  button:not(:disabled):not([data-no-press]):active {
+    transform: scale(0.96);
+    transition-duration: 60ms;
+  }
+  input {
+    transition-property: border-color, background-color, box-shadow;
+    transition-duration: 160ms;
+    transition-timing-function: var(--ease-out);
+  }
+  input:focus {
+    box-shadow: 0 0 0 3px rgb(216 180 106 / 0.12);
+  }
+  ::selection {
+    background: rgb(216 180 106 / 0.35);
+    color: var(--color-ink);
   }
   ::-webkit-scrollbar {
     width: 8px;
+    height: 8px;
   }
   ::-webkit-scrollbar-thumb {
-    background: rgb(255 255 255 / 0.12);
-    border-radius: 4px;
+    background: rgb(255 255 255 / 0.14);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
   }
 }
 
 @utility glass {
-  /* No backdrop-filter: blurring an animated canvas re-blurs every frame and was the biggest GPU cost. */
-  background: linear-gradient(var(--card-bg), var(--card-bg)), rgb(8 9 12 / 0.5);
-  border: 1px solid var(--card-border);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1);
+  background: var(--color-glass);
+  backdrop-filter: blur(16px) saturate(1.1);
+  -webkit-backdrop-filter: blur(16px) saturate(1.1);
+  border: 1px solid var(--color-hair);
+  border-radius: var(--radius-panel);
 }
 
 @utility drag {
@@ -103,38 +164,8 @@
 }
 
 @utility num {
+  font-family: var(--font-display);
   font-variant-numeric: tabular-nums;
-}
-
-/* The startup intro's surfaces and type treatments, shared so the app and the intro are one thing. */
-@utility halftone {
-  background-image: radial-gradient(rgb(238 241 247 / 0.07) 0.75px, transparent 1.15px);
-  background-size: 5px 5px;
-}
-@utility text-outline {
-  color: transparent;
-  -webkit-text-stroke: 1.5px var(--color-ink);
-  opacity: 0.4;
-}
-@utility text-outline-soft {
-  color: transparent;
-  -webkit-text-stroke: 1.5px rgb(238 241 247 / 0.1);
-}
-/* Brushed-silver fill for big type. */
-@utility text-chrome {
-  color: transparent;
-  background: linear-gradient(180deg, #ffffff 0%, #dcdcec 45%, #8e88ad 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-}
-@utility chrome-rim {
-  border: 1px solid transparent;
-  background:
-    linear-gradient(180deg, #11141b, #050609) padding-box,
-    linear-gradient(100deg, #5e6678, #f4f6fa 22%, #4a5060 45%, #c9ced8 70%, #3b404c) border-box;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.12),
-    0 10px 30px -12px rgb(0 0 0 / 0.9);
 }
 
 @keyframes rim-pulse {
@@ -146,796 +177,173 @@
     opacity: 1;
   }
 }
+
 .rim-pulse {
   animation: rim-pulse 1.4s ease-in-out infinite;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .rim-pulse {
-    animation: none;
-  }
-}
-
-/*
- * Liquid-metal rim for ordinary buttons: the look of the shader-driven LiquidMetalButton in plain
- * CSS (a chrome gradient border around a black halftone pill), so dozens of buttons cost no WebGL.
- * The chrome drifts on hover.
- */
-@keyframes metal-drift {
-  0% { background-position: 0 0, 0 0, 0% 50%; }
-  100% { background-position: 0 0, 0 0, 200% 50%; }
-}
-.btn-metal {
-  position: relative;
-  overflow: hidden;
-  border: 1.5px solid transparent;
-  background:
-    radial-gradient(rgb(255 255 255 / 0.07) 0.8px, transparent 1.1px) 0 0 / 4px 4px padding-box,
-    linear-gradient(180deg, #1c1c1e 0%, #050505 100%) padding-box,
-    linear-gradient(115deg, #5a5a5e 0%, #1a1a1c 18%, #e9e9ee 34%, #3a3a3e 50%, #9a9aa2 66%, #1c1c1e 82%, #6a6a70 100%) border-box;
-  background-size: 4px 4px, 100% 100%, 200% 100%;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35), 0 6px 12px -6px rgb(0 0 0 / 0.6);
-  color: #e6e6e9;
-}
-.btn-metal:hover:not(:disabled) {
-  animation: metal-drift 2.4s linear infinite;
-  color: #fff;
-}
-.btn-metal {
-  transition: transform 0.18s var(--gw-ease), box-shadow 0.18s var(--gw-ease), color 0.2s;
-}
-.btn-metal:active:not(:disabled) {
-  transform: translateY(1px) scale(0.97);
-  box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.4), 0 0 0 1px rgb(0 0 0 / 0.5);
-}
-
-/*
- * ── grey.wire motion ──────────────────────────────────────────────────────────────────────────
- * One vocabulary for the splash and the app, so both read as the same object:
- *   rise   things arrive out of a soft blur, lifting a few pixels (splash steps, every tab block)
- *   line   hairlines draw open from the centre (splash rule, the Device stats rule)
- *   sheen  a band of light travels across, like the one drifting through the dithered wordmark
- *          (hovered rows and tiles, the tab pill, the live temperature)
- *   chrome the liquid-metal rim wakes on hover and drifts; a press dips and ripples
- */
-@keyframes gw-rise {
-  from { opacity: 0; transform: translateY(12px); filter: blur(6px); }
-  to { opacity: 1; transform: none; filter: none; }
-}
-@keyframes gw-line {
-  from { transform: scaleX(0); opacity: 0; }
-  to { transform: none; opacity: 1; }
-}
-@keyframes gw-sheen {
-  from { background-position: 160% 0; }
-  to { background-position: -60% 0; }
-}
-@keyframes gw-drift {
-  to { background-position: -200% 50%; }
-}
-@keyframes gw-ripple {
-  from { transform: scale(0.08); opacity: 0.9; }
-  to { transform: scale(1); opacity: 0; }
-}
-
-.gw-rise { animation: gw-rise 0.75s var(--gw-ease) both; animation-delay: var(--gw-delay, var(--d, 0ms)); }
-.gw-line {
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
-  animation: gw-line 1.1s 0.25s cubic-bezier(0.6, 0, 0.2, 1) both;
-}
-
-/* Tabs: blocks rise in like the splash steps, column by column, then down each column. */
-.gw-stage > * > :not(.gw-col),
-.gw-stage .gw-col > * {
-  animation: gw-rise 0.7s var(--gw-ease) both;
-  animation-delay: calc(var(--c, 0) * 80ms + var(--r, 0) * 55ms + 40ms);
-}
-.gw-stage > * > :nth-child(2) { --c: 1; }
-.gw-stage > * > :nth-child(3) { --c: 2; }
-.gw-stage > * > :nth-child(n + 4) { --c: 3; }
-.gw-col > :nth-child(2) { --r: 1; }
-.gw-col > :nth-child(3) { --r: 2; }
-.gw-col > :nth-child(4) { --r: 3; }
-.gw-col > :nth-child(n + 5) { --r: 4; }
-/* While the splash is up the app waits on its first frame, then rises as the splash dissolves. */
-.gw-hold .gw-stage *,
-.gw-hold .gw-stage *::before { animation-play-state: paused; }
-
-/* A hairline along the top of a block that draws open as the block rises. */
-.gw-rule { position: relative; }
-.gw-rule::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.18) 12%, rgb(255 255 255 / 0.18) 88%, transparent);
-  animation: gw-line 1.1s var(--gw-ease) both;
-  animation-delay: calc(var(--c, 0) * 80ms + 260ms);
-}
-
-/* Hovered rows: the wordmark's light band passes through once. */
-.gw-row { position: relative; }
-.gw-row::after,
-.gw-chrome::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background: linear-gradient(100deg, transparent 38%, rgb(255 255 255 / 0.07) 50%, transparent 62%) no-repeat;
-  background-size: 250% 100%;
-  background-position: 160% 0;
-}
-.gw-row:hover::after,
-.gw-chrome:hover:not(:disabled)::after { animation: gw-sheen 1s var(--gw-ease) both; }
-
-/* Chrome rim: hidden until hover (then it drifts, like the buttons), steady when selected. */
-.gw-chrome {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  transition: transform 0.18s var(--gw-ease), background-color 0.35s var(--gw-ease), color 0.25s;
-}
-.gw-chrome::before,
-.gw-pill::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  padding: 1px;
-  border-radius: inherit;
-  pointer-events: none;
-  background: var(--gw-chrome) 0 50% / 200% 100%;
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
+/* Expand/collapse without measuring: animate the grid track from 0fr to 1fr. */
+.reveal {
+  display: grid;
+  grid-template-rows: 0fr;
   opacity: 0;
-  transition: opacity 0.35s var(--gw-ease);
+  transition:
+    grid-template-rows 280ms var(--ease-out),
+    opacity 200ms var(--ease-out);
 }
-.gw-chrome:hover:not(:disabled)::before,
-.gw-row:hover > .gw-chrome::before { opacity: 0.9; animation: gw-drift 2.4s linear infinite; }
-.gw-chrome:is([aria-checked='true'], [aria-pressed='true'])::before { opacity: 0.75; }
-/* The chrome takes over from a plain border while it shows. */
-.gw-chrome:hover:not(:disabled),
-.gw-row:hover > .gw-chrome { border-color: transparent; }
-.gw-chrome.gw-hover-only:is([aria-checked='true'], [aria-pressed='true']):not(:hover)::before { opacity: 0; }
-/* The active tab already sits in the pill's rim. */
-.gw-chrome[data-state='active']:hover::before { opacity: 0; animation: none; }
-.gw-chrome:active:not(:disabled),
-.gw-press:active:not(:disabled) { transform: scale(0.97); }
-.gw-press { transition: transform 0.18s var(--gw-ease); }
+.reveal[data-open='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.reveal > * {
+  min-height: 0;
+  overflow: hidden;
+}
 
-/* The active tab: a chrome-rimmed pill that glides between tabs with a slow band of light in it. */
-.gw-pill {
+/* Sliding selection pill for segmented controls (equal-width segments). */
+.segment-pill {
   position: absolute;
-  top: 4px;
-  bottom: 4px;
-  left: 0;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.09);
-  box-shadow: 0 0 22px -8px rgb(var(--gw-glow) / 0.5);
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
   pointer-events: none;
-  transition: transform 0.55s var(--gw-ease), width 0.55s var(--gw-ease);
-}
-.gw-pill::before { opacity: 0.8; animation: gw-drift 7s linear infinite; }
-.gw-pill::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(100deg, transparent 40%, rgb(255 255 255 / 0.09) 50%, transparent 60%) no-repeat;
-  background-size: 300% 100%;
-  animation: gw-shine 6s var(--gw-ease) infinite;
+  transition:
+    transform 280ms var(--ease-out),
+    background-color 200ms var(--ease-out),
+    opacity 160ms var(--ease-out);
 }
 
-/* Live numbers: the same band of light sweeps through the digits every few seconds. */
-.gw-shine { position: relative; }
-.gw-shine::after {
-  content: attr(data-shine);
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  color: transparent;
-  background: linear-gradient(100deg, transparent 42%, rgb(255 255 255 / 0.6) 50%, transparent 58%) no-repeat;
-  background-size: 300% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  animation: gw-shine 7s var(--gw-ease) infinite;
+/* Reduced motion follows the app setting (System / Full / Reduced), set on <html> by useSettings. */
+:root[data-motion='reduced'] *,
+:root[data-motion='reduced'] ::before,
+:root[data-motion='reduced'] ::after {
+  animation-duration: 1ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
 }
-@keyframes gw-shine {
-  0% { background-position: 150% 0; }
-  30%, 100% { background-position: -50% 0; }
+:root[data-motion='reduced'] button:not(:disabled):active {
+  transform: none;
 }
-
-/* Click ripple (added by useRipples), the same one the liquid-metal button makes. */
-.gw-ripple {
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
-  background: radial-gradient(circle, rgb(255 255 255 / 0.4) 0%, transparent 70%);
-  mix-blend-mode: screen;
-  animation: gw-ripple 0.6s ease-out forwards;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .gw-rise,
-  .gw-line,
-  .gw-stage > * > :not(.gw-col),
-  .gw-stage .gw-col > *,
-  .gw-rule::before,
-  .gw-pill::before,
-  .gw-pill::after,
-  .gw-shine::after,
-  .gw-row:hover::after,
-  .gw-chrome:hover::after,
-  .gw-chrome:hover::before {
-    animation-duration: 1ms;
-    animation-delay: 0ms;
-    animation-iteration-count: 1;
-  }
-  .gw-pill { transition: none; }
-}
-
-/* Album art: the two cover colours rolling along a strip, like they roll on the device. */
-.album-sweep { background-size: 200% 100%; animation: album-sweep 6s linear infinite; }
-@keyframes album-sweep { from { background-position: 0% 0; } to { background-position: 200% 0; } }
-
-/*
- * ── The intro's language in the main UI ──────────────────────────────────────────────────────
- * Mono caps for labels and buttons, the Code pixel face for headlines and big numbers, the ink pill with a
- * coloured dot for the one main action, bracketed text for the quieter one, and lines that rise
- * out of a mask. Everything here mirrors src/intro/StartupSequence.tsx.
- */
-@keyframes gw-swap {
-  from { opacity: 0; transform: translateY(3px); filter: blur(2px); }
-  to { opacity: 1; transform: none; filter: none; }
-}
-@keyframes gw-line-up {
-  from { transform: translateY(108%); }
-  to { transform: none; }
-}
-@keyframes gw-spin { to { transform: rotate(360deg); } }
-@keyframes gw-ping {
-  0% { transform: scale(1); opacity: 0.7; }
-  80%, 100% { transform: scale(2.8); opacity: 0; }
-}
-@keyframes gw-breathe {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.55; }
-}
-@keyframes gw-pop {
-  0% { transform: scale(0.6); }
-  60% { transform: scale(1.25); }
-  100% { transform: scale(1); }
-}
-
-.gw-swap { display: inline-block; animation: gw-swap 0.26s var(--gw-ease) both; }
-p.gw-swap { display: block; }
-.gw-stagger > * { animation: gw-rise 0.6s var(--gw-ease) both; }
-.gw-stagger > :nth-child(2) { animation-delay: 60ms; }
-.gw-stagger > :nth-child(3) { animation-delay: 120ms; }
-.gw-pop { animation: gw-pop 0.42s var(--gw-spring); }
-.gw-spinner {
-  width: 14px;
-  height: 14px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  border: 1.6px solid currentColor;
-  border-right-color: transparent;
+:root[data-motion='reduced'] .rim-pulse {
+  animation: none;
   opacity: 0.8;
-  animation: gw-spin 0.7s linear infinite;
 }
 
-/* A line that rises out of its own mask, like the intro's headings. */
-.gw-reveal { display: block; overflow: hidden; padding-block: 0.06em; margin-block: -0.06em; }
-.gw-reveal > span { display: block; animation: gw-line-up 0.9s var(--gw-out) both; animation-delay: var(--gw-delay, 0ms); }
+/* --- Startup sequence (src/intro) ------------------------------------------------------------
+   Uses the app's own tokens so it reads as part of the same dark suite. */
 
-/* The intro's small labels: "[Permission 01] — Bluetooth". */
-.gw-label { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-ink-dim); }
+/* Fine dot screen over the scene, echoing the dither field behind the controls. */
+@utility halftone {
+  background-image: radial-gradient(rgb(236 230 216 / 0.06) 0.75px, transparent 1.15px);
+  background-size: 5px 5px;
+}
 
-/* The one main action: an ink pill with the colour in a well on the left. */
-.gw-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 11px;
-  height: 48px;
-  padding: 0 24px 0 8px;
-  border-radius: 999px;
-  background: var(--color-ink);
-  color: #04060b;
-  font: 500 12px/1 var(--font-mono);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  transition: background-color 0.16s var(--gw-out), box-shadow 0.3s var(--gw-out), opacity 0.2s, transform 0.32s var(--gw-spring);
+/* Outlined display type for "off" words. */
+@utility text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--color-ink);
+  opacity: 0.4;
 }
-.gw-cta:hover:not(:disabled) {
-  background: #fff;
-  box-shadow: 0 8px 30px -10px rgb(238 241 247 / 0.5), 0 0 0 4px color-mix(in srgb, var(--cta-color) 20%, transparent);
+
+@utility text-outline-soft {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgb(236 230 216 / 0.16);
 }
-.gw-cta:active:not(:disabled) { transform: scale(0.96); transition-duration: 0.16s, 0.3s, 0.2s, 0.06s; }
-.gw-cta:disabled { opacity: 0.45; cursor: not-allowed; }
-.gw-cta[aria-busy='true'] { opacity: 0.75; cursor: progress; }
-.gw-cta-well {
+
+.intro {
+  background:
+    radial-gradient(50% 42% at 50% 46%, rgb(216 180 106 / 0.13), transparent 72%),
+    radial-gradient(80% 60% at 50% 110%, rgb(245 158 11 / 0.08), transparent 70%),
+    linear-gradient(180deg, #08090e 0%, var(--color-void) 55%, #0a0907 100%);
+  transform-origin: 50% 45%;
+}
+.intro section [data-line] {
+  will-change: transform;
+}
+.intro-cursor {
+  margin: -6px 0 0 -6px;
+}
+.intro-cursor > span {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
   border-radius: 999px;
-  background: var(--cta-color);
-  color: #04060b;
-  transition: transform 0.4s var(--gw-spring);
-}
-.gw-cta:hover:not(:disabled) .gw-cta-well { transform: scale(1.08); }
-.gw-cta-dot { width: 6px; height: 6px; border-radius: 999px; background: #04060b; }
-
-/* The quieter action: "[ Not now ]". */
-.gw-bracket {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 48px;
-  padding: 0 16px;
-  border-radius: 999px;
-  color: var(--color-ink-dim);
-  font: 500 12px/1 var(--font-mono);
+  background: var(--color-ink);
+  color: var(--color-void);
+  font: 500 10px/1.15 var(--font-mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  white-space: nowrap;
-  transition: color 0.16s var(--gw-out), background-color 0.16s var(--gw-out), transform 0.2s var(--gw-spring);
-}
-.gw-bracket > span[aria-hidden] { color: var(--color-ink-faint); transition: transform 0.32s var(--gw-spring), color 0.16s; }
-.gw-bracket:hover:not(:disabled) { color: var(--color-ink); background: rgb(255 255 255 / 0.05); }
-.gw-bracket:hover:not(:disabled) > span[aria-hidden]:first-child { transform: translateX(-3px); color: var(--color-ink-dim); }
-.gw-bracket:hover:not(:disabled) > span[aria-hidden]:last-child { transform: translateX(3px); color: var(--color-ink-dim); }
-.gw-bracket:active:not(:disabled) { transform: scale(0.96); }
-.gw-bracket:disabled { opacity: 0.4; cursor: not-allowed; }
-
-/*
- * grey.wire's own pointer (CursorDot): a dot that trails the mouse and opens into a solid disc over
- * anything you can press. Pure white under `difference`, so the disc shows the negative of what is
- * under it. The system cursor is hidden everywhere once it runs.
- */
-html.gw-own-cursor,
-html.gw-own-cursor *,
-html.gw-own-cursor *::before,
-html.gw-own-cursor *::after {
-  cursor: none !important;
-}
-.gw-cursor {
-  position: fixed;
-  /* It is a manual popover (top layer): undo the popover defaults. */
-  inset: 0 auto auto 0;
-  width: 0;
-  height: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  overflow: visible;
-  z-index: 60;
-  pointer-events: none;
-  opacity: 0;
-  mix-blend-mode: difference;
-  transition: opacity 0.2s;
-}
-.gw-cursor[data-on] { opacity: 1; }
-.gw-cursor > span {
-  display: block;
-  width: 10px;
-  height: 10px;
-  margin: -5px 0 0 -5px;
-  border-radius: 999px;
-  background: #fff;
-  transition: width 0.38s var(--gw-out), height 0.38s var(--gw-out), margin 0.38s var(--gw-out), border-radius 0.38s var(--gw-out);
-}
-.gw-cursor[data-grow] > span { width: 48px; height: 48px; margin: -24px 0 0 -24px; }
-/* Over a text field: a caret-sized bar, so you can see where a click will land. */
-.gw-cursor[data-text] > span { width: 2px; height: 20px; margin: -10px 0 0 -1px; border-radius: 1px; }
-
-/* Each section's giant word, behind everything; switching tabs slides them like the setup's steps. */
-.gw-word {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  width: 100%;
   text-align: center;
-  line-height: 0.8;
-  white-space: nowrap;
-  text-transform: uppercase;
-  transition: transform 1.1s var(--gw-out), opacity 0.8s var(--gw-out);
+  white-space: pre-line;
+  transition:
+    width 380ms var(--ease-out),
+    height 380ms var(--ease-out),
+    margin 380ms var(--ease-out),
+    background-color 300ms var(--ease-out),
+    opacity 200ms;
+  opacity: 0.9;
 }
-
-/* Segmented control with a sliding ink thumb (the tab bar's, smaller). */
-.gw-segmented { position: relative; display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 4px; border: 1px solid var(--color-line); border-radius: 999px; background: rgb(5 6 10 / 0.8); }
-.gw-segmented-thumb {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: var(--gw-w, 0);
-  height: var(--gw-h, 0);
-  transform: translate(var(--gw-x, 0), var(--gw-y, 0));
-  border-radius: 999px;
-  background: var(--color-ink);
-  pointer-events: none;
-  opacity: 0;
+.intro-cursor[data-grow] > span {
+  width: 46px;
+  height: 46px;
+  margin: -17px 0 0 -17px;
+  background: transparent;
+  border: 1.5px solid var(--color-brass);
 }
-.gw-segmented-thumb[data-ready] { transition: transform 0.42s var(--gw-spring), width 0.42s var(--gw-spring), height 0.42s var(--gw-spring), opacity 0.2s; }
-.gw-segmented-option {
-  position: relative;
-  z-index: 1;
-  padding: 7px 14px;
-  border-radius: 999px;
-  font: 500 10.5px/1 var(--font-mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-ink-dim);
-  transition: color 0.22s var(--gw-ease), transform 0.3s var(--gw-spring);
+.intro-cursor[data-mode='hold'] > span {
+  width: 108px;
+  height: 108px;
+  margin: -48px 0 0 -48px;
+  background: var(--color-brass);
+  box-shadow:
+    0 0 0 6px rgb(216 180 106 / 0.18),
+    0 0 40px rgb(216 180 106 / 0.35);
 }
-.gw-segmented-option:hover:enabled:not([aria-checked='true']) { color: var(--color-ink); }
-.gw-segmented-option[aria-checked='true'] { color: #04060b; }
-.gw-segmented-option:active:enabled { transform: scale(0.96); transition-duration: 0.22s, 0.08s; }
-.gw-segmented-option:disabled { opacity: 0.35; cursor: not-allowed; }
-
-.gw-plus { position: relative; width: 9px; height: 9px; }
-.gw-plus::before,
-.gw-plus::after { content: ''; position: absolute; left: 0; top: 4px; width: 9px; height: 1.2px; border-radius: 1px; background: currentColor; transition: transform 0.34s var(--gw-spring); }
-.gw-plus::after { transform: rotate(90deg); }
-.gw-plus[data-open='true']::after { transform: rotate(0deg); }
-
-/* ── Shell: the intro's top bar continues as the app's header ── */
-.menu-header { position: relative; z-index: 20; display: flex; align-items: center; gap: 18px; height: 64px; flex-shrink: 0; padding-right: 24px; }
-.menu-header-divider { height: 22px; width: 1px; background: rgb(255 255 255 / 0.12); }
-.menu-device-identity > div > span:first-child { display: none; }
-.menu-device-identity .font-display { font-family: var(--font-sans); font-size: 12.5px; }
-.menu-status { display: flex; align-items: center; gap: 8px; font: 500 11px/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-ink); white-space: nowrap; }
-.menu-status-dot { position: relative; height: 6px; width: 6px; border-radius: 50%; transition: background-color 0.4s var(--gw-ease); }
-.menu-status-dot-live::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: inherit; animation: gw-ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite; }
-.menu-status-battery { padding-left: 10px; margin-left: 2px; border-left: 1px solid rgb(255 255 255 / 0.14); color: var(--color-ink-dim); }
-.menu-connect {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 36px;
-  padding: 0 16px 0 13px;
-  border-radius: 999px;
-  font: 500 11px/1 var(--font-mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-ink);
-  white-space: nowrap;
-  transition: transform 0.32s var(--gw-spring), box-shadow 0.3s var(--gw-out), opacity 0.2s;
+.intro-cursor[data-mode='hold'][data-grow] > span {
+  border: none;
 }
-.menu-connect,
-.menu-tabs {
-  border: 1px solid transparent;
-  background:
-    linear-gradient(180deg, #11141b, #050609) padding-box,
-    linear-gradient(100deg, #5e6678, #f4f6fa 22%, #4a5060 45%, #c9ced8 70%, #3b404c) border-box;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 10px 30px -12px rgb(0 0 0 / 0.9);
+.intro .orb {
+  transition:
+    transform 500ms var(--ease-spring),
+    box-shadow 300ms var(--ease-out),
+    background-color 200ms var(--ease-out);
 }
-.menu-connect:hover:enabled { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 10px 30px -10px rgb(238 241 247 / 0.25); }
-.menu-connect:active:enabled { transform: scale(0.96); transition-duration: 0.06s; }
-.menu-connect:disabled { opacity: 0.7; cursor: progress; }
-
-/* Bottom tabs: the active one is the intro's inverted chip, sliding between tabs. */
-.menu-navigation { position: relative; z-index: 20; display: flex; justify-content: center; align-items: center; height: 74px; flex-shrink: 0; padding: 6px 20px 16px; }
-.menu-tabs { position: relative; display: flex; gap: 2px; padding: 5px; border-radius: 999px; }
-.menu-tab {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 10px 17px;
-  border-radius: 999px;
-  font: 500 11px/1 var(--font-mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-ink-dim);
-  white-space: nowrap;
-  transition: color 0.22s var(--gw-ease), transform 0.3s var(--gw-spring);
-}
-.menu-tab > svg { transition: transform 0.4s var(--gw-spring); }
-.menu-tab:hover:not([data-state='active']) { color: var(--color-ink); }
-.menu-tab:active { transform: scale(0.97); transition-duration: 0.22s, 0.08s; }
-.menu-tab[data-state='active'] { color: #04060b; }
-.menu-tab[data-state='active'] > svg { transform: scale(1.06); }
-.menu-tab kbd { margin-left: 4px; font: inherit; font-size: 10px; color: var(--color-ink-faint); transition: color 0.22s var(--gw-ease); }
-.menu-tab[data-state='active'] kbd { color: rgb(4 6 11 / 0.45); }
-.menu-tab-indicator {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 0;
-  width: var(--gw-w, 0);
-  height: var(--gw-h, 0);
-  transform: translate(var(--gw-x, 0), var(--gw-y, 0));
-  border-radius: 999px;
-  background: var(--color-ink);
-  box-shadow: 0 8px 30px -10px rgb(238 241 247 / 0.5);
-  pointer-events: none;
-  opacity: 0;
-}
-.menu-tab-indicator[data-ready] { transition: transform 0.46s var(--gw-spring), width 0.46s var(--gw-spring), height 0.46s var(--gw-spring), opacity 0.2s; }
-
-/* ── Device ── */
-.main-menu { width: min(100%, 1240px); height: 100%; min-height: 0; margin: 0 auto; padding: 4px 44px 14px; display: flex; flex-direction: column; }
-.menu-hero { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.15fr 1fr; gap: 32px; align-items: center; }
-.menu-hero-copy { position: relative; isolation: isolate; padding: 12px 0 24px; }
-/* A soft pool of shadow behind the copy, so small white text never sits on a bright patch of the
-   dithered sky. */
-.menu-hero-copy::before { content: ''; position: absolute; inset: -14% -22% -12% -34%; z-index: -1; pointer-events: none; background: radial-gradient(ellipse 60% 56% at 42% 52%, rgb(3 3 5 / 0.82) 0%, rgb(3 3 5 / 0.6) 45%, transparent 100%); }
-.menu-eyebrow { font: 500 11px/1 var(--font-mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-ink-dim); margin-bottom: 16px; }
-.menu-welcome { font-family: var(--font-mega); letter-spacing: var(--mega-track); font-weight: 400; font-size: clamp(58px, 7.2vw, 108px); line-height: 0.92; text-transform: uppercase; color: var(--color-ink); }
-.menu-temperature { display: flex; align-items: flex-start; font-family: var(--font-mega); letter-spacing: var(--mega-track); font-weight: 400; font-size: clamp(120px, 14vw, 196px); line-height: 0.62; }
-.menu-temperature { color: transparent; background: linear-gradient(180deg, #ffffff 0%, #dcdcec 45%, #8e88ad 100%); -webkit-background-clip: text; background-clip: text; }
-.menu-temperature-active { background-image: linear-gradient(180deg, #ffffff 0%, var(--color-accent) 62%, color-mix(in srgb, var(--color-accent) 55%, #04060b) 100%); }
-.menu-temperature > span { margin: 0.1em 0 0 10px; font: 500 15px/1 var(--font-mono); letter-spacing: 0.14em; color: var(--color-ink-dim); -webkit-text-fill-color: var(--color-ink-dim); }
-.menu-progress { width: min(100%, 420px); height: 10px; margin-top: 22px; border: 1px solid var(--color-line-strong); border-radius: 999px; overflow: hidden; opacity: 0; transition: opacity 0.4s var(--gw-ease); }
-.menu-progress[data-shown='true'] { opacity: 1; }
-.menu-progress > span { display: block; height: 100%; transform-origin: left center; background: linear-gradient(90deg, #5e6678, #eef1f7); transition: transform 0.45s linear; }
-.menu-progress-heat > span { background: linear-gradient(90deg, color-mix(in srgb, var(--color-heat) 35%, #5e6678), var(--color-heat)); }
-.menu-description { max-width: 46ch; margin-top: 22px; font: 400 12.5px/1.7 var(--font-mono); color: #c3c8d4; text-wrap: pretty; }
-.menu-progress + .menu-description { margin-top: 16px; }
-.menu-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 26px; }
-.menu-hint { margin-top: 14px; font: 400 10.5px/1.4 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-ink-dim); }
-.menu-rig-stage { isolation: isolate; position: relative; height: 100%; max-height: 540px; min-height: 0; display: flex; flex-direction: column; align-items: center; padding: 12px 0 8px; }
-/* The intro's floor glow under the device: violet at rest, the heat colour while a session runs. */
-.menu-rig-stage::after { content: ''; position: absolute; inset: auto 6% 2% 6%; height: 34%; z-index: -1; border-radius: 50%; background: radial-gradient(ellipse at 50% 70%, rgb(139 92 246 / 0.22), transparent 66%); pointer-events: none; }
-.menu-rig-stage::before { content: ''; position: absolute; inset: 10% 8% 4%; z-index: -1; border-radius: 50%; background: radial-gradient(ellipse at 50% 62%, color-mix(in srgb, var(--color-heat) 26%, transparent), transparent 66%); opacity: 0; transform: scale(0.92); transition: opacity 0.9s var(--gw-ease), transform 1.2s var(--gw-ease); pointer-events: none; }
-.menu-rig-stage-live::before { opacity: 1; transform: scale(1); animation: gw-breathe 3.2s ease-in-out 0.9s infinite; }
-.menu-rig-stage-pending::before { background: radial-gradient(ellipse at 50% 62%, color-mix(in srgb, var(--color-ice) 18%, transparent), transparent 66%); opacity: 0.8; transform: scale(1); animation: gw-breathe 1.8s ease-in-out infinite; }
-.menu-rig { width: 100%; flex: 1; min-height: 0; }
-.menu-rig-caption { margin-top: 6px; text-shadow: 0 0 14px rgb(3 3 5), 0 0 3px rgb(3 3 5); font: 500 10.5px/1 var(--font-mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-ink-dim); }
-.menu-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); flex-shrink: 0; border: 1px solid var(--card-border); background: rgb(6 7 11 / 0.78); border-radius: 18px; padding: 20px 0; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08); }
-.menu-metrics > div { min-width: 0; padding: 0 26px; }
-.menu-metrics > div + div { border-left: 1px solid var(--color-line); }
-.menu-offline-metric strong { display: block; margin: 8px 0 12px; font-family: var(--font-mega); letter-spacing: var(--mega-track); font-weight: 400; font-size: 34px; line-height: 1; color: var(--color-ink-faint); }
-.menu-offline-metric small { font: 400 13px var(--font-mono); margin-left: 5px; }
-.menu-offline-metric p { font-size: 12px; line-height: 1.5; color: var(--color-ink-dim); }
-
-@media (max-height: 760px) {
-  .menu-navigation { height: 66px; padding-bottom: 10px; }
-  .menu-hero-copy { padding-block: 6px 14px; }
-  .menu-welcome { font-size: 64px; }
-  .menu-temperature { font-size: 128px; }
-  .menu-description { margin-top: 14px; }
-  .menu-actions { margin-top: 18px; }
-  .menu-metrics { padding-block: 14px; }
-}
-@media (max-width: 1180px) {
-  .main-menu { padding-inline: 28px; }
-  .menu-hero { gap: 16px; }
-  .menu-tab { padding-inline: 13px; }
-  .menu-tab kbd { display: none; }
-  .menu-metrics > div { padding-inline: 18px; }
-}
-
-/* ── Session ── */
-.session-workspace { width: min(100%, 1040px); height: 100%; min-height: 0; margin: 0 auto; padding: 6px 30px 6px; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
-.session-profiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; flex-shrink: 0; }
-.session-profiles > p { grid-column: 1 / -1; padding: 12px 2px; }
-.session-profile {
-  position: relative;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 13px 14px;
-  border: 1px solid var(--color-line);
-  border-radius: 16px;
-  background: rgb(6 7 11 / 0.72);
-  text-align: left;
-  transition: background-color 0.22s var(--gw-ease), border-color 0.3s var(--gw-ease), box-shadow 0.3s var(--gw-ease), transform 0.32s var(--gw-spring);
-}
-.session-profile:hover { background: rgb(255 255 255 / 0.06); border-color: var(--color-line-strong); }
-.session-profile:active { transform: scale(0.98); transition-duration: 0.22s, 0.3s, 0.3s, 0.08s; }
-.session-profile[aria-pressed='true'] { border-color: color-mix(in srgb, var(--profile-color) 70%, transparent); background: rgb(16 18 25 / 0.9); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--profile-color) 50%, transparent), 0 10px 30px -18px var(--profile-color); }
-.session-profile-dot { width: 9px; height: 9px; flex-shrink: 0; border-radius: 50%; transition: transform 0.4s var(--gw-spring), box-shadow 0.4s var(--gw-ease); }
-.session-profile[aria-pressed='true'] .session-profile-dot { transform: scale(1.22); box-shadow: 0 0 0 3px color-mix(in srgb, var(--profile-color) 22%, transparent), 0 0 12px color-mix(in srgb, var(--profile-color) 55%, transparent); }
-.session-profile-copy { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 4px; }
-.session-profile-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-ink); font-size: 13px; }
-.session-profile > svg { flex-shrink: 0; color: var(--color-ink-dim); }
-.session-muted { color: var(--color-ink-dim); font: 400 11.5px/1.5 var(--font-mono); }
-.session-toolbar { position: relative; display: flex; align-items: center; justify-content: center; gap: 12px; flex-shrink: 0; }
-.session-toolbar > .session-curve-indicator { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); }
-.session-curve-indicator { display: flex; align-items: center; gap: 8px; font: 500 10.5px/1 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-accent); }
-.session-curve-indicator > span { transition: transform 0.3s var(--gw-spring); }
-.session-curve-indicator:hover > span { transform: translate(2px, -2px); }
-.session-content { position: relative; min-height: 0; flex: 0 1 auto; border: 1px solid var(--card-border); border-radius: 22px; background: rgb(6 7 11 / 0.86); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08); overflow: auto; }
-.session-content.gw-view > * { animation: gw-rise 0.4s var(--gw-ease) both; }
-.session-live { min-height: 0; display: flex; flex-direction: column; padding: 16px 26px 14px; }
-.session-stage { min-height: 180px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 40px; padding-left: 8px; }
-.session-visual { min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
-.session-visual-canvas { width: clamp(220px, 34vh, 300px); height: clamp(220px, 34vh, 300px); min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-.session-visual-canvas > * { max-width: 100%; max-height: 100%; }
-/* The chamber vessel: canvas underneath, the reading set in the pixel face, truly centred. */
-.chamber-dial { position: relative; width: 100%; height: 100%; aspect-ratio: 1; container-type: size; }
-.chamber-dial > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.chamber-dial-readout { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4cqmin; pointer-events: none; text-shadow: 0 0 4px rgb(3 3 5 / 0.95), 0 0 14px rgb(3 3 5 / 0.8); }
-.chamber-dial-phase { font: 500 max(9.5px, 3.6cqmin)/1 var(--font-mono); letter-spacing: 0.16em; text-transform: uppercase; color: #d5d9e3; }
-.chamber-dial-temp { position: relative; font-family: var(--font-mega); letter-spacing: var(--mega-track); font-size: 22cqmin; line-height: 0.82; color: var(--color-ink); }
-.chamber-dial-temp > sup { position: absolute; left: 100%; top: 0.02em; margin-left: 0.12em; font: 500 max(10px, 4.4cqmin)/1 var(--font-mono); letter-spacing: 0.08em; color: #d5d9e3; }
-.chamber-dial-target { font: 400 max(10px, 3.6cqmin)/1 var(--font-mono); letter-spacing: 0.06em; color: #d5d9e3; }
-.session-visual-select { display: flex; align-items: center; gap: 10px; font: 500 10.5px/1 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-ink-dim); }
-.session-visual-select select { padding: 6px 26px 6px 10px; border: 1px solid var(--color-line-strong); border-radius: 999px; background: #0b0c11; color: var(--color-ink); font: 500 11px var(--font-mono); letter-spacing: 0.06em; }
-.session-focus { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: 12px; }
-.session-eyebrow { font: 500 11px/1 var(--font-mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-ink-dim); }
-.session-focus h1 { max-width: 100%; font-family: var(--font-mega); letter-spacing: var(--mega-track); font-weight: 400; font-size: clamp(40px, 4.6vw, 70px); line-height: 0.92; text-transform: uppercase; color: var(--color-ink); overflow-wrap: anywhere; }
-.session-target { display: flex; align-items: center; gap: 16px; font-family: var(--font-mega); letter-spacing: var(--mega-track); font-size: 30px; line-height: 1; color: var(--color-ink); }
-.session-target-divider { height: 20px; width: 1px; background: rgb(255 255 255 / 0.2); }
-.session-mode { margin-top: -4px; text-transform: uppercase; letter-spacing: 0.1em; font-size: 10.5px; }
-.session-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
-.session-readings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; align-items: center; gap: 24px; padding-top: 14px; margin-top: 14px; border-top: 1px solid var(--color-line); }
-.session-readings > div > div:nth-child(2) { color: var(--color-ink-dim); transition: color 0.4s var(--gw-ease); }
-.session-readings-live > div > div:nth-child(2) { color: var(--color-ink); }
-.session-text-button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 32px; font: 500 10.5px/1 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-ink-dim); transition: color 0.2s var(--gw-ease); }
-.session-text-button:hover { color: var(--color-ink); }
-.session-details-shell { display: grid; grid-template-rows: 0fr; flex-shrink: 0; opacity: 0; transition: grid-template-rows 0.4s var(--gw-ease), opacity 0.25s var(--gw-ease); }
-.session-details-shell[data-open='true'] { grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows 0.42s var(--gw-ease), opacity 0.3s var(--gw-ease) 0.08s; }
-.session-details-clip { min-height: 0; overflow: hidden; }
-.session-details { display: grid; grid-template-columns: 150px 1fr 1fr; gap: 24px; padding-top: 18px; transform: translateY(-6px); transition: transform 0.42s var(--gw-ease); }
-.session-details-shell[data-open='true'] .session-details { transform: none; }
-.session-details-stats { display: flex; gap: 20px; }
-.session-editor { padding: 28px 32px; max-width: 660px; margin: 0 auto; }
-.session-editor-options { border-top: 1px solid var(--color-line); padding-top: 20px; margin-top: 24px; display: flex; flex-direction: column; gap: 18px; align-items: stretch; }
-.session-editor-options > .session-text-button { justify-content: flex-start; }
-.session-curves,
-.session-history { padding: 24px 32px; max-width: 840px; margin: 0 auto; height: 100%; display: flex; flex-direction: column; }
-.session-help { margin-top: 18px; font: 400 11.5px/1.6 var(--font-mono); color: var(--color-ink-dim); }
-.session-help summary { cursor: default; letter-spacing: 0.12em; text-transform: uppercase; font-size: 10.5px; }
-.session-help p { margin-top: 8px; max-width: 64ch; }
-@media (max-height: 780px) {
-  .session-workspace { gap: 10px; }
-  .session-live { padding: 16px 28px; }
-  .session-visual-canvas { width: 26vh; height: 26vh; }
-  .session-readings { padding-top: 12px; margin-top: 12px; }
-  .session-focus { gap: 9px; }
-}
-@media (max-width: 1180px) {
-  .session-workspace { padding-inline: 18px; }
-  .session-profile { padding: 11px; gap: 8px; }
-  .session-stage { gap: 18px; }
-}
-
-/* ── Firmware dialog ── */
-.firmware-version { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px; border: 1px solid var(--color-line); border-radius: 12px; background: rgb(5 6 10 / 0.6); font: 400 11.5px var(--font-mono); color: var(--color-ink-dim); }
-.firmware-version strong { color: var(--color-ink); font-weight: 500; text-align: right; }
-.firmware-panel ol { list-style: decimal; padding-left: 18px; font-size: 12.5px; line-height: 1.7; color: #c3c8d4; margin: 16px 0 4px; }
-.firmware-panel li { padding-left: 5px; margin-top: 4px; }
-.firmware-panel li strong { color: var(--color-ink); font-weight: 500; }
-.firmware-panel p { margin-top: 12px; font-size: 12.5px; line-height: 1.6; }
-.firmware-panel .firmware-status { color: var(--color-ok); }
-.firmware-panel .firmware-error { color: #ff9c97; }
-.firmware-panel .firmware-footnote { font: 400 11px/1.6 var(--font-mono); color: var(--color-ink-faint); margin-top: 14px; }
-
-@media (prefers-reduced-motion: reduce) {
-  .gw-swap, .gw-stagger > *, .gw-reveal > span, .gw-pop, .menu-status-dot-live::after, .menu-rig-stage-live::before, .menu-rig-stage-pending::before, .session-content.gw-view > * { animation: none !important; }
-  .gw-cta, .gw-bracket, .gw-bracket > span, .menu-connect, .menu-tab, .menu-tab > svg, .menu-tab-indicator[data-ready], .gw-segmented-thumb[data-ready], .gw-segmented-option, .gw-word, .menu-progress > span, .session-profile, .session-profile-dot, .session-details-shell, .session-details, .gw-plus::before, .gw-plus::after { transition: none !important; }
-  .gw-cursor, .gw-cursor > span { transition: none; }
-  .gw-spinner { animation-duration: 2.4s; }
-}
-
-/* The display face everywhere it is set by class: tight pixel tracking, and never a faux bold or
-   italic (a synthesised weight smears the grid). */
-.font-mega,
-.gw-word {
-  letter-spacing: var(--mega-track);
-  font-synthesis: none;
-}
-
-/* A terminal caret after the screen's main title: a blinking underscore in the same pixel face. */
-.gw-caret::after {
-  content: '_';
-  animation: gw-caret 1.06s steps(1, end) infinite;
-}
-@keyframes gw-caret {
+@keyframes sound-wave {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
   50% {
+    transform: scaleY(0.25);
+  }
+}
+.sound-wave {
+  animation: sound-wave 1.1s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes scroll-cue {
+  0% {
+    transform: translateY(-4px);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(6px);
     opacity: 0;
   }
 }
-/* Symbols Code lacks (°, —, →) fall back to the mono at its own spacing; see megaText(). */
-.gw-glyph {
-  letter-spacing: 0;
+.scroll-cue {
+  display: inline-block;
+  width: 1.5px;
+  height: 14px;
+  background: currentColor;
+  animation: scroll-cue 1.4s var(--ease-out) infinite;
 }
-@media (prefers-reduced-motion: reduce) {
-  .gw-caret::after {
-    animation: none;
-  }
-}
-
-/* ------------------------------------------------------------------ chapters
-   Lighting Studio and Settings: one topic at a time, moved through like the setup's steps. */
-.chapters { position: relative; height: 100%; min-height: 0; display: grid; grid-template-columns: 112px minmax(0, 1fr) 36px; column-gap: 28px; padding: 0 22px 0 26px; }
-.chapters-with-aside { grid-template-columns: 112px minmax(0, 1fr) minmax(300px, 36%) 36px; }
-.chapter-words { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-.chapter-words > .gw-word { transition: transform 0.9s var(--gw-ease), opacity 0.6s var(--gw-ease); }
-.chapter-rail { position: relative; z-index: 2; align-self: center; display: flex; flex-direction: column; gap: 1px; font: 500 10.5px/1 var(--font-mono); }
-.chapter-rail-item { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
-.chapter-rail-plus { padding-left: 5px; font-size: 10px; line-height: 9px; color: var(--color-ink-faint); }
-.chapter-rail button { position: relative; padding: 4px 6px; border-radius: 3px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-ink-dim); transition: background-color 0.2s var(--gw-ease), color 0.2s var(--gw-ease); }
-.chapter-rail button:hover { background: rgb(255 255 255 / 0.1); color: var(--color-ink); }
-.chapter-rail button[aria-current='step'] { background: var(--color-ink); color: #04060b; }
-.chapter-rail button > i { position: absolute; top: 50%; right: -11px; width: 5px; height: 5px; border-radius: 50%; background: var(--color-accent); box-shadow: 0 0 8px var(--color-accent); transform: translateY(-50%); }
-.chapter-stage { position: relative; z-index: 1; min-width: 0; min-height: 0; }
-.chapter { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; max-width: 640px; padding: 10px 6px 10px 0; }
-.chapter::before { content: ''; position: absolute; inset: 6% -12% 6% -18%; z-index: -1; pointer-events: none; background: radial-gradient(ellipse 58% 52% at 40% 50%, rgb(3 3 5 / 0.72), transparent 100%); }
-.chapter-eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font: 500 11px/1.2 var(--font-mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-ink-dim); }
-.chapter-status { display: inline-flex; align-items: center; gap: 7px; color: var(--color-accent); }
-.chapter-status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 10px currentColor; animation: gw-breathe 2.4s ease-in-out infinite; }
-.chapter-title { margin-top: 12px; font-family: var(--font-mega); letter-spacing: var(--mega-track); font-weight: 400; font-size: clamp(34px, 3.7vw, 56px); line-height: 0.92; text-transform: uppercase; color: var(--color-ink); }
-.chapter-hint { max-width: 54ch; margin-top: 14px; font: 400 12.5px/1.65 var(--font-mono); color: #c3c8d4; text-wrap: pretty; }
-.chapter-body { min-height: 0; margin-top: 20px; overflow-y: auto; overscroll-behavior: contain; padding: 2px 8px 6px 0; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.15) transparent; }
-.chapter-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; }
-.ch-mask { display: block; overflow: hidden; padding-bottom: 0.04em; }
-.chapter-enter .ch-line { animation: ch-rise 0.75s var(--gw-ease) both; animation-delay: calc(70ms + var(--i, 0) * 55ms); }
-.chapter-enter[data-dir='-1'] .ch-line { animation-name: ch-fall; }
-.chapter-enter .ch-mask > .ch-line { animation-name: ch-mask-rise; }
-.chapter-enter[data-dir='-1'] .ch-mask > .ch-line { animation-name: ch-mask-fall; }
-.chapter-leave { pointer-events: none; animation: ch-out 0.42s var(--gw-ease) both; --out: -44px; }
-.chapter-leave[data-dir='-1'] { --out: 44px; }
-@keyframes ch-mask-rise { from { transform: translateY(105%); } to { transform: none; } }
-@keyframes ch-mask-fall { from { transform: translateY(-105%); } to { transform: none; } }
-@keyframes ch-rise { from { opacity: 0; transform: translateY(26px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
-@keyframes ch-fall { from { opacity: 0; transform: translateY(-26px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
-@keyframes ch-out { to { opacity: 0; transform: translateY(var(--out)); filter: blur(4px); } }
-.chapter-aside { position: relative; z-index: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 8px 0 12px; }
-.chapter-progress { position: relative; z-index: 2; align-self: center; justify-self: end; width: 12px; height: min(44vh, 340px); }
-.chapter-progress-ticks { height: 100%; display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; }
-.chapter-progress-ticks > span { display: block; height: 1px; background: var(--color-ink); }
-.chapter-progress-marker { position: absolute; left: -22px; transform: translateY(-50%) rotate(90deg); font: 500 10px/1 var(--font-mono); color: var(--color-ink); transition: top 0.7s var(--gw-ease); }
-
-/* Settings rows inside a chapter: calm, roomy, one hairline between. */
-.ch-rows > * + * { border-top: 1px solid var(--color-line); }
-.ch-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 52px; padding: 10px 0; }
-.ch-row-label { min-width: 0; }
-.ch-row-label > span:first-child { display: block; font-size: 13.5px; color: var(--color-ink); }
-.ch-row-label > span + span { display: block; margin-top: 3px; font-size: 11.5px; line-height: 1.45; color: var(--color-ink-dim); }
-.ch-row-control { flex-shrink: 0; display: flex; align-items: center; gap: 8px; }
-.ch-rows > .ch-block { padding: 12px 0; }
-.ch-rows > * { animation: gw-rise 0.55s var(--gw-ease) both; animation-delay: calc(260ms + var(--r, 0) * 45ms); }
-.ch-rows > :nth-child(2) { --r: 1; }
-.ch-rows > :nth-child(3) { --r: 2; }
-.ch-rows > :nth-child(4) { --r: 3; }
-.ch-rows > :nth-child(5) { --r: 4; }
-.ch-rows > :nth-child(6) { --r: 5; }
-.ch-rows > :nth-child(n + 7) { --r: 6; }
-/* Settings has nothing beside it: the chapter sits in the middle, over its word. */
-.chapters-centered .chapter { right: 0; left: 0; width: min(620px, 100%); margin: 0 auto; }
-.chapters-centered .chapter::before { inset: 0 -20%; background: radial-gradient(ellipse 60% 56% at 50% 50%, rgb(3 3 5 / 0.78), transparent 100%); }
-.ch-note { margin-top: 14px; font: 400 11px/1.6 var(--font-mono); color: var(--color-ink-faint); }
-
-/* Lighting scenes: live orbs, names under, the description of the one you point at below. */
-.preset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px 4px; }
-.preset-tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 4px 9px; border-radius: 16px; transition: background-color 0.3s var(--gw-ease), transform 0.3s var(--gw-ease); animation: gw-rise 0.6s var(--gw-ease) both; animation-delay: calc(220ms + var(--r, 0) * 30ms); }
-.preset-tile > canvas { border-radius: 50%; box-shadow: 0 10px 26px -12px rgb(0 0 0 / 0.9); transition: transform 0.4s var(--gw-spring), box-shadow 0.4s var(--gw-ease); }
-.preset-tile:hover { background: rgb(255 255 255 / 0.05); }
-.preset-tile:hover > canvas, .preset-tile:focus-visible > canvas { transform: scale(1.08); }
-.preset-tile[aria-checked='true'] { background: rgb(255 255 255 / 0.08); }
-.preset-tile[aria-checked='true'] > canvas { box-shadow: 0 0 0 2px #04060b, 0 0 0 3.5px var(--color-accent), 0 12px 30px -10px rgb(var(--gw-glow) / 0.6); }
-.preset-tile-name { max-width: 100%; font-size: 11.5px; line-height: 1.25; text-align: center; color: var(--color-ink-dim); text-wrap: balance; }
-.preset-tile:hover .preset-tile-name, .preset-tile[aria-checked='true'] .preset-tile-name { color: var(--color-ink); }
-.preset-caption { min-height: 2.6em; margin-top: 12px; font: 400 11.5px/1.55 var(--font-mono); color: var(--color-ink-dim); }
-.preset-caption > span { color: var(--color-ink); }
-
-/* "Fine tune": the controls most people never touch, folded away. */
-.ch-more { border-top: 1px solid var(--color-line); padding-top: 10px; }
-.ch-more > summary { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; font: 500 10.5px/1 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-ink-dim); }
-.ch-more > summary::-webkit-details-marker { display: none; }
-.ch-more > summary::before { content: '+'; display: inline-block; transition: transform 0.3s var(--gw-ease); }
-.ch-more[open] > summary::before { transform: rotate(45deg); }
-.ch-more > summary:hover { color: var(--color-ink); }
-.ch-more[open] > div { animation: gw-rise 0.45s var(--gw-ease) both; }
-
-@media (max-height: 760px) {
-  .chapter-title { font-size: clamp(30px, 3.2vw, 46px); }
-  .chapter-body { margin-top: 14px; }
-  .ch-row { min-height: 44px; padding: 7px 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .chapter-enter .ch-line, .chapter-leave, .ch-rows > *, .preset-tile, .ch-more[open] > div { animation: none !important; }
-  .chapter-leave { display: none; }
-  .chapter-words > .gw-word, .chapter-progress-marker { transition: none; }
+:root[data-motion='reduced'] .intro-cursor {
+  display: none;
 }

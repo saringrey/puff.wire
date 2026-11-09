@@ -2,6 +2,10 @@ import {
   authToken,
   decodeBattery,
   decodeChamber,
+  decodeLamp,
+  decodeLampColor,
+  encodeFloat32,
+  encodeLampColor,
   decodeCount,
   decodeSeconds,
   decodeString,
@@ -11,15 +15,10 @@ import {
   encodeString,
   encodeTempC,
   fToC,
-  encodeFloat32,
-  decodeLamp,
-  lampSolid,
+  LANTERN_DISCO,
   LANTERN_TIME_S,
+  lampSolid,
   LanternAnim,
-  READ_CHUNK,
-  WRITE_CHUNK,
-  WRITE_TRUNCATE,
-  type LampInfo,
   LEGACY_SERVICE,
   LORAX_CHAR_CMD,
   LORAX_CHAR_REPLY,
@@ -32,39 +31,46 @@ import {
   packReadShort,
   packWriteShort,
   PATH,
+  READ_CHUNK,
   secondsFormat,
-  tempFormat,
   unpackReply,
+  WRITE_CHUNK,
+  WRITE_TRUNCATE,
+  type LampInfo,
   type SecondsFormat,
-  type TempFormat,
 } from '../lib/lorax';
-import { modelFromCode, parseModelCode } from '../lib/colorways';
-import { ocvFromSoc } from '../lib/battery';
+import { MockPuffcoDriver, ocvFromSoc } from './mockPuffco';
 import { clamp, LIMITS } from './types';
-import type { DeviceProfile, DriverHandlers, LightFrame, LightMode, PuffcoDriver, Rgb, SessionPhase, Telemetry } from './types';
+import type { DeviceProfile, DriverHandlers, LightMode, PuffcoDriver, Rgb, SessionPhase, Telemetry } from './types';
 
 export type { PuffcoDriver } from './types';
 
 const REPLY_TIMEOUT_MS = 3000;
-/** Re-arm the lantern well before its two-hour run time ends. */
-const LANTERN_REFRESH_MS = 30 * 60_000;
 const POLL_IDLE_MS = 300;
 const POLL_HEATING_MS = 120;
 const SLOW_POLL_MS = 5000;
 /** After a stop command, ignore stale "heating" state reads for this long. */
 const STOP_GUARD_MS = 2000;
+/** Re-attach attempts after an unexpected drop, with exponential backoff. */
+const RECONNECT_DELAYS_MS = [1000, 2000, 4000, 8000, 16000] as const;
 
 export function isBluetoothAvailable(): boolean {
   return typeof navigator !== 'undefined' && 'bluetooth' in navigator && !!navigator.bluetooth;
 }
 
+export function createDriver(kind: 'ble' | 'mock'): PuffcoDriver {
+  return kind === 'ble' ? new BlePuffcoDriver() : new MockPuffcoDriver();
+}
+
+/** Factory profile color (live-observed on slot 0): blue. Used only when a slot has no valid CBOR on device. */
+export const DEFAULT_PROFILE_COLOR: Rgb = [0, 0, 255] as const;
+
 /**
- * The Bluetooth driver. Test tooling can hand in a stand-in
- * through `window.__GREYWIRE_TEST_DRIVER__` to drive the UI without a Peak; the app ships none.
+ * True only when a slot's colr file is missing/empty. Unfamiliar non-empty data is left
+ * alone: the Puffco app stores metadata-bearing lamp maps and future firmware may add shapes.
  */
-export function createDriver(): PuffcoDriver {
-  const test = (globalThis as { __GREYWIRE_TEST_DRIVER__?: () => PuffcoDriver }).__GREYWIRE_TEST_DRIVER__;
-  return test ? test() : new BlePuffcoDriver();
+export function needsLampColorInstall(bytes: Uint8Array): boolean {
+  return bytes.length === 0;
 }
 
 function phaseFromState(b: number): SessionPhase {
@@ -87,6 +93,9 @@ interface Pending {
   timer: ReturnType<typeof setTimeout>;
 }
 
+/** A whole-file read: empty bytes only when the device answered successfully with no data. */
+type FileRead = { ok: true; bytes: Uint8Array } | { ok: false; bytes: Uint8Array; reason: string };
+
 /**
  * Peak Pro over Web Bluetooth using the Lorax VFS protocol.
  * In Electron the device chooser is handled by the main process.
@@ -106,24 +115,21 @@ export class BlePuffcoDriver implements PuffcoDriver {
   private stopGuardUntil = 0;
   private timeFormat: SecondsFormat = 'f32';
   private boostApplied: { deltaF: number; deltaS: number } | null = null;
-  private liveFormat: TempFormat | null = null;
-  private lightBusy = false;
-  private lanternOn = false;
-  private lanternStartedAt = 0;
-  private lastMaster = -1;
-  private needResponse = false;
-  private lightErrors = 0;
-  private lastFrameKey = '';
   /** 'cbor' on firmware API 39+, where every light is a CBOR lamp; 'raw' for the old 8-byte colour. */
   private lightFormat: 'cbor' | 'raw' = 'cbor';
-  /** The user's own zone brightness, put back when the app hands the lights back. */
-  private savedBrightness: Uint8Array | null = null;
+  /** Some macOS Bluetooth stacks reject write-without-response; keep using the response write after that. */
+  private needResponse = false;
+  private reconnectDelaysMs: readonly number[] = RECONNECT_DELAYS_MS;
+  /** Stop pressed while the link is down (reconnect backoff): send it once re-attached. */
+  private pendingStop = false;
+  /** True while the automatic reconnect loop is running. */
+  private reconnecting = false;
+  /** Whether to retry when the link drops. An explicit disconnect() never reconnects. */
+  autoReconnect = true;
 
   private t: Telemetry = {
     deviceName: 'Peak Pro',
     firmware: null,
-    serial: null,
-    model: null,
     phase: 'IDLE',
     tempF: null,
     targetF: null,
@@ -164,12 +170,10 @@ export class BlePuffcoDriver implements PuffcoDriver {
 
   /** Connect GATT, authenticate and start polling. Used for the first connect and for reconnects. */
   private async attach(device: BluetoothDevice): Promise<void> {
-    const handlers = this.handlers!;
+    const handlers = this.handlers;
+    if (!handlers) throw new Error('No connection handler.');
+
     this.device = device;
-    this.lanternOn = false; // a fresh link: arm the lantern again on the first light frame
-    this.lastFrameKey = '';
-    this.lastMaster = -1;
-    this.savedBrightness = null;
     device.addEventListener('gattserverdisconnected', this.onGattDisconnected);
 
     handlers.onStage('CONNECTING');
@@ -186,17 +190,18 @@ export class BlePuffcoDriver implements PuffcoDriver {
 
     await this.authenticate();
     this.t.deviceName = device.name ?? 'Peak Pro';
-    this.t.firmware = await this.readInfo(server, 'firmware_revision_string');
-    // The model code names the exact Peak Pro, colourway included.
-    const gattModel = await this.readInfo(server, 'model_number_string');
-    const code = parseModelCode(await this.read(PATH.modelCode).catch(() => null)) ?? parseModelCode(gattModel);
-    this.t.model = modelFromCode(code)?.name ?? gattModel;
-    this.t.serial = decodeString(await this.read(PATH.serial)) || null;
+    this.t.firmware = await this.readFirmware(server);
     this.lightFormat = await this.detectLightFormat();
-    this.t.profileLamps = await this.readProfileLamps();
 
     await this.pollFast();
     await this.pollSlow();
+    // LABS auto-install: ensure every profile slot carries valid lamp CBOR.
+    // Non-fatal — a missing colr path must never break the connection.
+    try {
+      this.t.labsColorInstalled = await this.autoInstallProfileColors();
+    } catch {
+      this.t.labsColorInstalled = false;
+    }
     handlers.onTelemetry(this.snapshot());
     this.polling = true;
     void this.pollLoop();
@@ -204,6 +209,8 @@ export class BlePuffcoDriver implements PuffcoDriver {
 
   async disconnect(): Promise<void> {
     this.polling = false;
+    this.pendingStop = false;
+    this.reconnecting = false;
     const device = this.device;
     this.teardown();
     if (device?.gatt?.connected) device.gatt.disconnect();
@@ -218,8 +225,58 @@ export class BlePuffcoDriver implements PuffcoDriver {
     await this.write(PATH.profileName(p.slot), encodeString(name));
     await this.write(PATH.profileTemp(p.slot), encodeTempC(fToC(tempF)));
     await this.write(PATH.profileTime(p.slot), encodeSeconds(durationS, this.timeFormat));
-    this.t.profiles[p.slot] = { slot: p.slot, name, tempF, durationS };
+    const color = p.color;
+    let savedColor = this.t.profiles[p.slot]?.color ?? null;
+    // Only an explicit solid colour is written. A mood/unknown device lamp (null or absent)
+    // must survive the heat push: writing the factory default would truncate it.
+    if (color) {
+      // Colour is cosmetic: a rejected colr write must never stop Heat from starting.
+      try {
+        await this.writeProfileColor(p.slot, color);
+        savedColor = color;
+      } catch (e) {
+        // Keep the previous colour; the temperature/time writes above still took effect.
+        console.warn('puffcoService: profile colour sync failed; heat will continue', {
+          slot: p.slot,
+          error: e instanceof Error ? e.message : String(e),
+        });
+      }
+    }
+    this.t.profiles[p.slot] = { slot: p.slot, name, tempF, durationS, color: savedColor };
     this.emit();
+  }
+
+  /**
+   * LABS auto-install (idempotent, run on every connect): for slots 0..3, read
+   * /u/app/hc/{slot}/colr. Only a missing/empty file is filled with the factory colour;
+   * valid lamp maps (including ones the Puffco app extended with "meta") are preserved.
+   * Returns true when all four slots hold lamp data.
+   */
+  async autoInstallProfileColors(): Promise<boolean> {
+    const lamps: LampInfo[] = [];
+    for (let slot = 0; slot < 4; slot++) {
+      const read = await this.readFile(PATH.profileColor(slot));
+      if (!read.ok) {
+        // A failed read is not a missing file: preserve whatever the device holds.
+        console.warn('puffcoService: profile colour read failed; leaving device state unchanged', {
+          slot,
+          reason: read.reason,
+        });
+        lamps.push({ kind: 'unknown' });
+        continue;
+      }
+      let bytes = read.bytes;
+      if (needsLampColorInstall(bytes)) {
+        const [r, g, b] = DEFAULT_PROFILE_COLOR;
+        await this.writeFile(PATH.profileColor(slot), encodeLampColor(r, g, b));
+        bytes = encodeLampColor(r, g, b);
+      }
+      const lamp = decodeLamp(bytes);
+      lamps.push(lamp);
+      if (lamp.kind === 'solid') this.t.profiles[slot] = { ...this.t.profiles[slot]!, color: lamp.rgb };
+      else if (lamp.kind === 'mood') this.t.profiles[slot] = { ...this.t.profiles[slot]!, color: null };
+    }
+    return lamps.every((lamp) => lamp.kind !== 'unknown');
   }
 
   async selectProfile(slot: number): Promise<void> {
@@ -237,6 +294,11 @@ export class BlePuffcoDriver implements PuffcoDriver {
   }
 
   async stopSession(): Promise<void> {
+    if (!this.cmdChar && this.reconnecting) {
+      // The link is down and reconnect() is backing off. Hold Stop instead of losing it.
+      this.pendingStop = true;
+      return;
+    }
     this.stopGuardUntil = Date.now() + STOP_GUARD_MS;
     await this.write(PATH.modeControl, new Uint8Array([MODE.STOP]));
     this.t.phase = 'IDLE';
@@ -256,125 +318,33 @@ export class BlePuffcoDriver implements PuffcoDriver {
     await this.write(PATH.modeControl, new Uint8Array([MODE.BOOST]));
   }
 
-  async setLight(mode: LightMode, rgb: Rgb): Promise<void> {
-    try {
-      if (mode === 'stealth') {
-        await this.write(PATH.lanternCmd, new Uint8Array([0]));
-        await this.write(PATH.stealth, new Uint8Array([1]));
-        this.lanternOn = false;
-        this.lightOk('Stealth: lights off');
+  async setLight(mode: LightMode, [r, g, b]: Rgb): Promise<void> {
+    if (mode === 'stealth') {
+      await this.write(PATH.lanternCmd, new Uint8Array([0]));
+      await this.write(PATH.stealth, new Uint8Array([1]));
+    } else {
+      await this.write(PATH.stealth, new Uint8Array([0]));
+      await this.write(PATH.lanternCmd, new Uint8Array([1]));
+      await this.write(PATH.lanternTime, encodeFloat32(LANTERN_TIME_S)).catch(() => undefined);
+      if (this.lightFormat === 'cbor') {
+        // Pulse/disco are app-animated on new firmware; only a steady colour is known here.
+        await this.writeFile(PATH.lanternColor, lampSolid([r, g, b]));
       } else {
-        // Pulse and disco are animated by the app (streamLight); this shows their colour at once.
-        await this.ensureLantern(true);
-        await this.writeLantern(rgb);
-        this.lightOk(`Device mode: ${mode}`);
+        const payload =
+          mode === 'disco'
+            ? LANTERN_DISCO
+            : packLanternColor(r, g, b, mode === 'pulse' ? LanternAnim.BREATHING : LanternAnim.STATIC);
+        await this.write(PATH.lanternColor, payload);
       }
-    } catch (e) {
-      this.lightFailed(e);
-      throw e;
     }
     this.t.stealth = mode === 'stealth';
-    this.lastFrameKey = '';
     this.emit();
   }
 
-  async setProfileLight(slot: number, rgb: Rgb): Promise<void> {
-    try {
-      // Never the 8-byte colour on new firmware: it overwrites the head of the CBOR and the Peak ignores it.
-      if (this.lightFormat === 'cbor') await this.writeFile(PATH.profileColor(slot), lampSolid(rgb));
-      else await this.write(PATH.profileColor(slot), packLanternColor(rgb[0], rgb[1], rgb[2], LanternAnim.STATIC));
-      const lamps = this.t.profileLamps ?? [];
-      lamps[slot] = decodeLamp(await this.readFile(PATH.profileColor(slot)));
-      this.t.profileLamps = lamps;
-      this.lightOk(`Profile ${slot + 1} colour saved on the Peak`);
-      this.emit();
-    } catch (e) {
-      this.lightFailed(e);
-      throw e;
-    }
-  }
-
-  /** Lantern off, so the Peak shows its own idle lights again, and the user's brightness put back. */
-  async releaseLights(): Promise<void> {
-    if (!this.cmdChar) return;
-    this.lanternOn = false;
-    this.lastFrameKey = '';
-    await this.write(PATH.lanternCmd, new Uint8Array([0])).catch(() => undefined);
-    if (this.savedBrightness) {
-      await this.write(PATH.ledBrightness, this.savedBrightness).catch(() => undefined);
-      this.lastMaster = -1;
-    }
-  }
-
-  async setLiveTarget(tempF: number): Promise<void> {
-    if (!this.liveFormat) {
-      // Read the session's own setpoint once to learn how this firmware stores it.
-      const cur = await this.read(PATH.liveTarget);
-      this.liveFormat = tempFormat(cur);
-    }
-    const f = clamp(tempF, LIMITS.liveMinF, LIMITS.tempMaxF);
-    await this.write(PATH.liveTarget, encodeTempC(fToC(f), this.liveFormat));
-    this.t.targetF = f;
-    this.emit();
-  }
-
-  async streamLight(frame: LightFrame): Promise<void> {
-    if (this.lightBusy) return; // drop: never queue animation frames behind telemetry
-    // Quantize so tiny flickers don't cost a Bluetooth round trip.
-    const rgb = frame.rgb.map((v) => clamp(Math.round(v / 4) * 4, 0, 255)) as unknown as Rgb;
-    const master = Math.round(clamp(frame.master ?? 1, 0.02, 1) * 255);
-    const key = rgb.join(',');
-    const fresh = Date.now() - this.lanternStartedAt < LANTERN_REFRESH_MS;
-    if (key === this.lastFrameKey && master === this.lastMaster && this.lanternOn && fresh) return;
-    this.lightBusy = true;
-    try {
-      // puff-studio's order: lantern on, run time, then colour.
-      await this.ensureLantern(false);
-      if (master !== this.lastMaster) await this.setLanternBrightness(master);
-      await this.writeLantern(rgb);
-      this.lastFrameKey = key;
-      this.lightOk(`rgb(${rgb.join(', ')})`);
-    } catch (e) {
-      this.lightFailed(e);
-    } finally {
-      this.lightBusy = false;
-    }
-  }
-
-  /** Lantern brightness for all four zones; some firmware only takes one byte (puff-studio). */
-  private async setLanternBrightness(v: number): Promise<void> {
-    if (!this.savedBrightness) {
-      const cur = await this.read(PATH.ledBrightness).catch(() => new Uint8Array(0));
-      this.savedBrightness = cur.length > 0 ? cur : new Uint8Array([255, 255, 255, 255]);
-    }
-    this.lastMaster = v;
-    try {
-      await this.write(PATH.ledBrightness, new Uint8Array([v, v, v, v]));
-    } catch {
-      await this.write(PATH.ledBrightness, new Uint8Array([v, 0, 0, 0])).catch(() => undefined);
-    }
-  }
-
-  /**
-   * Switch the lantern on the way puff-studio does: leave stealth, start the lantern, then give it
-   * a two-hour run time. Re-armed periodically so a long music session never times out.
-   */
-  private async ensureLantern(force: boolean): Promise<void> {
-    if (!force && this.lanternOn && Date.now() - this.lanternStartedAt < LANTERN_REFRESH_MS) return;
-    if (this.t.stealth !== false) {
-      await this.write(PATH.stealth, new Uint8Array([0])).catch(() => undefined);
-      this.t.stealth = false;
-    }
-    await this.write(PATH.lanternCmd, new Uint8Array([1]));
-    await this.write(PATH.lanternTime, encodeFloat32(LANTERN_TIME_S)).catch(() => undefined);
-    this.lanternOn = true;
-    this.lanternStartedAt = Date.now();
-  }
-
-  /** One steady lantern colour, in this firmware's format. */
-  private async writeLantern([r, g, b]: Rgb): Promise<void> {
-    if (this.lightFormat === 'cbor') await this.writeFile(PATH.lanternColor, lampSolid([r, g, b]));
-    else await this.write(PATH.lanternColor, packLanternColor(r, g, b, LanternAnim.STATIC));
+  /** One profile colour in this firmware's format: truncating CBOR lamp on API 39+, raw bytes before. */
+  private async writeProfileColor(slot: number, [r, g, b]: Rgb): Promise<void> {
+    if (this.lightFormat === 'cbor') await this.writeFile(PATH.profileColor(slot), encodeLampColor(r, g, b));
+    else await this.write(PATH.profileColor(slot), packLanternColor(r, g, b, LanternAnim.STATIC));
   }
 
   /**
@@ -383,27 +353,10 @@ export class BlePuffcoDriver implements PuffcoDriver {
    */
   private async detectLightFormat(): Promise<'cbor' | 'raw'> {
     const api = await this.read(PATH.fwApi).catch(() => new Uint8Array(0));
-    if (api.length >= 1) return api[0]! + ((api[1] ?? 0) << 8) >= 39 ? 'cbor' : 'raw';
+    if (api.length >= 1) return (api[0]! + ((api[1] ?? 0) << 8)) >= 39 ? 'cbor' : 'raw';
     const head = await this.read(PATH.lanternColor).catch(() => new Uint8Array(0));
     if (head.length === 8 && (head[0]! & 0xe0) !== 0xa0) return 'raw';
     return 'cbor';
-  }
-
-  private async readProfileLamps(): Promise<LampInfo[]> {
-    const out: LampInfo[] = [];
-    for (let slot = 0; slot < 4; slot++) out.push(decodeLamp(await this.readFile(PATH.profileColor(slot)).catch(() => new Uint8Array(0))));
-    return out;
-  }
-
-  private lightOk(detail: string): void {
-    this.lightErrors = 0;
-    this.handlers?.onLightStatus?.({ ok: true, detail, at: Date.now() });
-  }
-
-  private lightFailed(e: unknown): void {
-    this.lightErrors++;
-    this.lanternOn = false; // re-arm on the next frame
-    this.handlers?.onLightStatus?.({ ok: false, detail: e instanceof Error ? e.message : String(e), at: Date.now() });
   }
 
   // ---------------------------------------------------------------- protocol
@@ -487,28 +440,41 @@ export class BlePuffcoDriver implements PuffcoDriver {
     }
   }
 
-  /** Read a whole file in chunks; reads longer than ~128 bytes are refused. Capped at 4 KB. */
-  private async readFile(path: string): Promise<Uint8Array> {
+  /**
+   * Read a whole file in chunks; reads longer than ~128 bytes are refused. Capped at 4 KB.
+   * A failed/refused read is reported, never flattened into an empty file: "empty" is a
+   * successful read that returned no bytes, and only that may trigger a default write.
+   */
+  private async readFile(path: string): Promise<FileRead> {
     const parts: Uint8Array[] = [];
     let total = 0;
     while (total < 4096) {
-      const r = await this.send(OP.READ_SHORT, packReadShort(path, READ_CHUNK, total));
-      if (r.status !== 0) break;
+      let r: { status: number; payload: Uint8Array };
+      try {
+        r = await this.send(OP.READ_SHORT, packReadShort(path, READ_CHUNK, total));
+      } catch (e) {
+        return { ok: false, bytes: new Uint8Array(0), reason: e instanceof Error ? e.message : String(e) };
+      }
+      if (r.status !== 0) {
+        return { ok: false, bytes: new Uint8Array(0), reason: `Device refused the read of ${path} (status ${r.status}).` };
+      }
       parts.push(r.payload);
       total += r.payload.length;
       if (r.payload.length < READ_CHUNK) break;
     }
     const out = new Uint8Array(total);
     let o = 0;
-    for (const p of parts) (out.set(p, o), (o += p.length));
-    return out;
+    for (const p of parts) {
+      out.set(p, o);
+      o += p.length;
+    }
+    return { ok: true, bytes: out };
   }
 
-  /** Read a Device Information string; null when the firmware does not expose it. */
-  private async readInfo(server: BluetoothRemoteGATTServer, char: BluetoothCharacteristicUUID): Promise<string | null> {
+  private async readFirmware(server: BluetoothRemoteGATTServer): Promise<string | null> {
     try {
       const info = await server.getPrimaryService('device_information');
-      const c = await info.getCharacteristic(char);
+      const c = await info.getCharacteristic('firmware_revision_string');
       const v = await c.readValue();
       return decodeString(new Uint8Array(v.buffer, v.byteOffset, v.byteLength)) || null;
     } catch {
@@ -593,6 +559,8 @@ export class BlePuffcoDriver implements PuffcoDriver {
       const s = decodeSeconds(timeBytes);
       if (n) prof.name = n;
       if (tf !== null) prof.tempF = Math.round(tf);
+      const col = decodeLampColor(await this.read(PATH.profileColor(slot)));
+      if (col) prof.color = [col.r, col.g, col.b];
       if (s !== null && s > 0) {
         prof.durationS = Math.round(s);
         this.timeFormat = secondsFormat(timeBytes);
@@ -611,9 +579,6 @@ export class BlePuffcoDriver implements PuffcoDriver {
     this.handlers?.onTelemetry(this.snapshot());
   }
 
-  /** Whether to retry when the link drops; set by the store from Settings. */
-  autoReconnect = true;
-
   private onGattDisconnected = (): void => {
     if (!this.polling) return; // our own disconnect()
     this.polling = false;
@@ -628,19 +593,40 @@ export class BlePuffcoDriver implements PuffcoDriver {
     this.handlers = null;
   }
 
-  /** Re-attach to the same device (no picker) with backoff: 1, 2, 4, 8, 16 s. */
+  /** Re-attach to the same device (no picker) with bounded exponential backoff. */
   private async reconnect(device: BluetoothDevice): Promise<void> {
-    for (let attempt = 0; attempt < 5 && this.handlers; attempt++) {
+    this.reconnecting = true;
+    try {
+      await this.reconnectLoop(device);
+    } finally {
+      this.reconnecting = false;
+    }
+  }
+
+  private async reconnectLoop(device: BluetoothDevice): Promise<void> {
+    for (let attempt = 0; attempt < this.reconnectDelaysMs.length && this.handlers; attempt++) {
       this.handlers.onStage('CONNECTING');
-      await new Promise((r) => setTimeout(r, 1000 * 2 ** attempt));
+      await new Promise((r) => setTimeout(r, this.reconnectDelaysMs[attempt] ?? 0));
       if (!this.handlers) return; // the user disconnected meanwhile
       try {
         await this.attach(device);
-        return;
       } catch {
         this.teardown();
+        continue;
       }
+      if (this.pendingStop) {
+        this.pendingStop = false;
+        try {
+          await this.stopSession();
+        } catch {
+          this.teardown();
+          continue;
+        }
+      }
+      return;
     }
+    // Never pretend a held Stop was delivered if the link never came back.
+    this.pendingStop = false;
     this.dropped();
   }
 

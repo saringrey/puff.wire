@@ -1,4 +1,4 @@
-import type { Rgb, Zone, ZoneColors } from '../services/types';
+import type { Rgb } from '../services/types';
 
 export const BLACK: Rgb = [0, 0, 0];
 
@@ -50,8 +50,4 @@ export function noise1(x: number, seed = 0): number {
   const f = x - i;
   const u = f * f * (3 - 2 * f);
   return h(i) * (1 - u) + h(i + 1) * u;
-}
-
-export function zones(fn: (z: Zone, i: number) => Rgb): ZoneColors {
-  return { base: fn('base', 0), mid: fn('mid', 1), glass: fn('glass', 2), logo: fn('logo', 3) };
 }

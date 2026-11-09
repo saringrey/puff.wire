@@ -1,21 +1,15 @@
 import { ArrowRight, Check, Minus, RotateCcw } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
-import { Mega, Scramble } from '../components/ui/ascii';
-import { BRAND } from '../lib/brand';
-import { desktop } from '../services/desktop';
-import { apply, current as currentChoices, leave, palette, soundPrefs, welcome, type Choice, type PermId } from './host';
-import { onIntroKey } from './keys';
+import { enableNotifications, playChime } from '../services/alerts';
+import { usePuffcoStore } from '../store/usePuffcoStore';
+import { isReducedMotion, useSettings } from '../store/useSettings';
 import { PeakStage } from './PeakStage';
 import { sfx } from './sfx';
-import { COLORWAYS, previousOpenAt, useIntro } from './useIntro';
-import { WelcomeBack } from './WelcomeBack';
+import { COLORWAYS, useIntro } from './useIntro';
 
 type Phase = 'loading' | 'gate' | 'hold' | 'tiers' | 'exit';
-
-/** The element an event really started on, through the shadow root. */
-const origin = (e: Event): Element | null => (e.composedPath()[0] as Element | undefined) ?? null;
-const inButton = (e: Event): boolean => Boolean(origin(e)?.closest?.('button'));
-const ACCENT = palette().accent;
+type Choice = 'allow' | 'decline';
+type PermId = 'bluetooth' | 'alerts' | 'sound' | 'atmosphere';
 
 interface PermTier {
   kind: 'perm';
@@ -39,19 +33,19 @@ interface StaticTier {
 type Tier = PermTier | StaticTier;
 
 const TIERS: Tier[] = [
-  { kind: 'hero', word: BRAND, rail: 'START' },
+  { kind: 'hero', word: 'puff.wire', rail: 'START' },
   {
     kind: 'perm',
     id: 'bluetooth',
     word: 'BLUETOOTH',
     rail: 'BT',
-    color: '#a9c1ff',
-    title: ['Let grey.wire', 'reach your', 'Peak Pro'],
-    body: 'Bluetooth LE finds your Peak Pro and carries heat and light commands to it. macOS asks once, the first time you connect.',
+    color: '#8fb8c8',
+    title: ['Let puff.wire', 'reach your', 'Peak Pro'],
+    body: 'Bluetooth LE is used only to find your Peak Pro and send it heat and light commands. macOS asks once, the first time you connect.',
     allow: 'Allow Bluetooth',
-    decline: 'Not now',
-    allowNote: 'Bluetooth on. Wake your Peak Pro with one press of its button, then connect.',
-    declineNote: 'No problem. Connect any time from the top bar.',
+    decline: 'Use the simulator',
+    allowNote: 'Bluetooth on. Connect from the main screen when your Peak Pro is nearby.',
+    declineNote: 'Simulator on. A virtual Peak Pro heats like the real one. Switch any time from the title bar.',
     side: 'left',
   },
   {
@@ -59,41 +53,41 @@ const TIERS: Tier[] = [
     id: 'alerts',
     word: 'ALERTS',
     rail: 'ALERT',
-    color: '#5fd3a0',
-    title: ['Tell me when', 'it’s ready'],
-    body: 'Ready to dab, session done and unplug reminders, while grey.wire is behind other windows.',
+    color: '#d8b46a',
+    title: ['Tell me when', 'the chamber', 'is ready'],
+    body: 'A macOS notification when your Peak Pro reaches temperature while this window is in the background.',
     allow: 'Allow notifications',
     decline: 'Not now',
-    allowNote: 'Notifications on. Only the moments that matter.',
+    allowNote: 'Notifications on. You will hear from us only when the chamber is ready.',
     declineNote: 'No notifications. Turn them on later in Settings.',
     side: 'right',
   },
   {
     kind: 'perm',
-    id: 'music',
-    word: 'MUSIC',
-    rail: 'MUSIC',
-    color: ACCENT,
-    title: ['Let the lights', 'follow your', 'music'],
-    body: 'grey.wire listens to what your Mac plays so the Peak Pro’s lights move with it. macOS lists this under Screen & System Audio Recording.',
-    allow: 'Allow music sync',
-    decline: 'Not now',
-    allowNote: 'Music sync on. Pick a music preset in Lighting Studio.',
-    declineNote: 'Music sync off. Allow it later from Lighting Studio.',
+    id: 'sound',
+    word: 'SOUND',
+    rail: 'SOUND',
+    color: '#f59e0b',
+    title: ['A soft chime', 'at temperature'],
+    body: 'Two quiet notes when a session is ready to use. Nothing else in the app makes a sound.',
+    allow: 'Turn on the chime',
+    decline: 'Keep it silent',
+    allowNote: 'Chime on. That was it.',
+    declineNote: 'Silent. You can turn the chime on in Settings.',
     side: 'left',
   },
   {
     kind: 'perm',
-    id: 'album',
-    word: 'ALBUM ART',
-    rail: 'ART',
-    color: '#f59e0b',
-    title: ['Album art', 'color sync'],
-    body: 'Reads the cover of what’s playing in Spotify or Apple Music and lights your Peak Pro to match it.',
-    allow: 'Allow color sync',
-    decline: 'Not now',
-    allowNote: 'Album art color sync on.',
-    declineNote: 'Album art color sync off. Turn it on later from Lighting Studio.',
+    id: 'atmosphere',
+    word: 'ATMOS',
+    rail: 'ATMOS',
+    color: '#e5533d',
+    title: ['Keep the', 'atmosphere', 'alive'],
+    body: 'A live dot field behind the controls that follows your cursor and warms up while you heat. A still frame uses less battery.',
+    allow: 'Keep it live',
+    decline: 'Still frame',
+    allowNote: 'Live background on.',
+    declineNote: 'Still background. Change it in Settings → Appearance.',
     side: 'right',
   },
   { kind: 'ready', word: 'READY', rail: 'GO' },
@@ -101,11 +95,8 @@ const TIERS: Tier[] = [
 
 const PERMS = TIERS.filter((t): t is PermTier => t.kind === 'perm');
 const HOLD_SECONDS = 1.6;
-/** How long the returning welcome waits before it enters by itself: long enough to read the readouts. */
-const WELCOME_MS = 5000;
-const WELCOME_BARE_MS = 3000;
-const IDLE_RING = ACCENT;
-const OFF_RING = '#5e6678';
+const IDLE_RING = '#d8b46a';
+const OFF_RING = '#6b6860';
 
 const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
 
@@ -115,17 +106,6 @@ function reachable(choices: Partial<Record<PermId, Choice>>): number {
   return i === -1 ? TIERS.length - 1 : i;
 }
 
-function useReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
-  useEffect(() => {
-    const q = matchMedia('(prefers-reduced-motion: reduce)');
-    const on = (): void => setReduced(q.matches);
-    q.addEventListener('change', on);
-    return () => q.removeEventListener('change', on);
-  }, []);
-  return reduced;
-}
-
 function SoundPill({ on, onToggle }: { on: boolean; onToggle(): void }) {
   return (
     <button
@@ -133,7 +113,7 @@ function SoundPill({ on, onToggle }: { on: boolean; onToggle(): void }) {
       onClick={onToggle}
       aria-pressed={on}
       aria-label={on ? 'Mute sound effects' : 'Turn on sound effects'}
-      className="no-drag flex h-11 items-center gap-2.5 chrome-rim rounded-full pr-4 pl-3 font-mono text-[11px] tracking-[0.14em] text-ink uppercase"
+      className="no-drag flex h-11 items-center gap-2.5 rounded-full border border-hair-strong bg-glass pr-4 pl-3 font-mono text-[11px] tracking-[0.12em] text-ink uppercase backdrop-blur-md hover:border-brass/50"
     >
       <svg width="54" height="18" viewBox="0 0 54 18" aria-hidden="true" className="overflow-visible">
         {Array.from({ length: 7 }, (_, i) => (
@@ -162,7 +142,7 @@ function OrbButton({ label, onClick, size = 132, className = '' }: { label: stri
   return (
     <span className={`relative inline-grid place-items-center ${className}`} style={{ width: size + 22, height: size + 22 }}>
       {(['top-0 left-0', 'top-0 right-0', 'bottom-0 left-0', 'bottom-0 right-0'] as const).map((p, i) => (
-        <span key={p} aria-hidden="true" className={`absolute ${p} font-mono text-[13px] text-ink-faint`}>
+        <span key={p} aria-hidden="true" className={`absolute ${p} font-mono text-[13px] text-brass/70`}>
           {i % 2 === 0 ? '[' : ']'}
         </span>
       ))}
@@ -171,10 +151,10 @@ function OrbButton({ label, onClick, size = 132, className = '' }: { label: stri
         onClick={onClick}
         onMouseEnter={() => sfx.tick()}
         data-cursor="grow"
-        className="no-drag orb grid place-items-center chrome-rim rounded-full font-mono text-[12px] tracking-[0.2em] text-ink uppercase hover:scale-[1.04]"
+        className="no-drag orb grid place-items-center rounded-full border border-brass/50 bg-[#2a2418] font-mono text-[12px] tracking-[0.14em] text-brass uppercase shadow-[0_0_0_6px_rgb(216_180_106/0.08),0_20px_60px_-16px_rgb(216_180_106/0.45)] hover:scale-[1.04] hover:bg-[#352d1d]"
         style={{ width: size, height: size }}
       >
-        <span className="rounded-full border border-white/10" style={{ width: size - 12, height: size - 12, display: 'grid', placeItems: 'center' }}>
+        <span className="rounded-full border border-brass/25" style={{ width: size - 12, height: size - 12, display: 'grid', placeItems: 'center' }}>
           {label}
         </span>
       </button>
@@ -185,18 +165,15 @@ function OrbButton({ label, onClick, size = 132, className = '' }: { label: stri
 export function StartupSequence() {
   const mode = useIntro((s) => s.mode) ?? 'setup';
   const colorwayId = useIntro((s) => s.colorway);
-  const reduced = useReducedMotion();
-  const [currently] = useState(currentChoices);
-  // Read once: the welcome describes this launch and doesn't change under the user while it plays.
-  const [greet] = useState(() => welcome(previousOpenAt));
-  const welcomeMs = greet.stats.length ? WELCOME_MS : WELCOME_BARE_MS;
+  const reduced = isReducedMotion(useSettings((s) => s.motion));
+  const mockMode = usePuffcoStore((s) => s.mockMode);
 
   const [phase, setPhase] = useState<Phase>('loading');
   const [loadPct, setLoadPct] = useState(0);
   const [tier, setTier] = useState(0);
   const [choices, setChoices] = useState<Partial<Record<PermId, Choice>>>({});
   const [notes, setNotes] = useState<Partial<Record<PermId, string>>>({});
-  const [soundOn, setSoundOn] = useState(() => soundPrefs().on);
+  const [soundOn, setSoundOn] = useState(true);
   const [nudge, setNudge] = useState(0);
   const [stageFailed, setStageFailed] = useState(false);
 
@@ -210,9 +187,6 @@ export function StartupSequence() {
   const holdBarRef = useRef<HTMLDivElement>(null);
   const cursorRef = useRef<HTMLDivElement>(null);
   const flashRef = useRef<HTMLDivElement>(null);
-  const fxRef = useRef<HTMLCanvasElement>(null);
-  const heroCopyRef = useRef<HTMLDivElement>(null);
-  const heroMeasure = useRef(true);
 
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
@@ -234,7 +208,7 @@ export function StartupSequence() {
   useEffect(() => {
     let stage: PeakStage | null = null;
     try {
-      stage = new PeakStage(canvasRef.current!, fxRef.current);
+      stage = new PeakStage(canvasRef.current!);
     } catch {
       setStageFailed(true);
       ready.current.stage = true;
@@ -245,14 +219,10 @@ export function StartupSequence() {
       ready.current.stage = true;
     };
     stage.start();
-    const onResize = (): void => {
-      stage!.resize();
-      heroMeasure.current = true;
-    };
+    const onResize = (): void => stage!.resize();
     window.addEventListener('resize', onResize);
     void document.fonts.ready.then(() => {
       ready.current.fonts = true;
-      heroMeasure.current = true;
     });
     return () => {
       window.removeEventListener('resize', onResize);
@@ -262,7 +232,8 @@ export function StartupSequence() {
   }, []);
 
   useEffect(() => {
-    stageRef.current?.setPhoto(colorwayId);
+    const c = COLORWAYS.find((x) => x.id === colorwayId) ?? COLORWAYS[0]!;
+    stageRef.current?.setColorway(c);
   }, [colorwayId]);
 
   useEffect(() => {
@@ -292,13 +263,8 @@ export function StartupSequence() {
   }, [phase, mode]);
 
   // --- Transitions ---------------------------------------------------------------------------
-  const alive = useRef(true);
-  useEffect(() => () => {
-    alive.current = false;
-  }, []);
-
   const exit = useCallback(() => {
-    if (!alive.current || phaseRef.current === 'exit') return;
+    if (phaseRef.current === 'exit') return;
     setPhase('exit');
     holdSound.current?.stop();
     holdSound.current = null;
@@ -307,31 +273,23 @@ export function StartupSequence() {
     if (stageRef.current) stageRef.current.input.exitAt = performance.now();
     const intro = useIntro.getState();
     intro.beginReveal();
-    leave();
     window.setTimeout(() => useIntro.getState().finish(), reducedRef.current ? 400 : 1500);
   }, []);
 
-  /** The hold is complete: the charge discharges through the cage. */
-  const discharge = useCallback(() => {
+  const shatter = useCallback(() => {
     holdSound.current?.stop();
     holdSound.current = null;
     hold.current = 1;
-    if (stageRef.current) stageRef.current.input.zapAt = performance.now();
-    sfx.discharge();
-    // A lightning flash: a strike, a gap, a second strike, then the afterglow.
-    flashRef.current?.animate(
-      reducedRef.current
-        ? [{ opacity: 0.6 }, { opacity: 0 }]
-        : [{ opacity: 0 }, { opacity: 1, offset: 0.04 }, { opacity: 0.15, offset: 0.1 }, { opacity: 0.85, offset: 0.16 }, { opacity: 0.3, offset: 0.3 }, { opacity: 0 }],
-      { duration: reducedRef.current ? 500 : 1100, easing: 'linear' },
-    );
+    if (stageRef.current) stageRef.current.input.shatterAt = performance.now();
+    sfx.shatter();
+    flashRef.current?.animate([{ opacity: 0.85 }, { opacity: 0 }], { duration: 700, easing: 'cubic-bezier(0.22,1,0.36,1)' });
     setPhase('tiers');
     if (mode === 'splash') {
-      window.setTimeout(exit, welcomeMs);
+      window.setTimeout(exit, reducedRef.current ? 300 : 1400);
     } else {
       window.setTimeout(() => sfx.startAmbient(), 600);
     }
-  }, [mode, exit, welcomeMs]);
+  }, [mode, exit]);
 
   const go = useCallback((to: number) => {
     const max = reachable(choicesRef.current);
@@ -356,7 +314,38 @@ export function StartupSequence() {
       const note = (n: string): void => setNotes((x) => ({ ...x, [perm.id]: n }));
       note(choice === 'allow' ? perm.allowNote : perm.declineNote);
 
-      apply(perm.id, choice, note);
+      const settings = useSettings.getState();
+      const puffco = usePuffcoStore.getState();
+      switch (perm.id) {
+        case 'bluetooth':
+          if (choice === 'allow') {
+            if ('bluetooth' in navigator) {
+              if (puffco.mockMode) void puffco.setMockMode(false);
+            } else {
+              note('Bluetooth isn’t available in this window, so the simulator stays on.');
+            }
+          } else if (!puffco.mockMode) {
+            void puffco.setMockMode(true);
+          }
+          break;
+        case 'alerts':
+          if (choice === 'allow') {
+            void enableNotifications().then((ok) => {
+              settings.set('notify', ok);
+              if (!ok) note('macOS blocked notifications. Allow puff.wire in System Settings → Notifications.');
+            });
+          } else {
+            settings.set('notify', false);
+          }
+          break;
+        case 'sound':
+          settings.set('chime', choice === 'allow');
+          if (choice === 'allow' && sfx.enabled) window.setTimeout(playChime, 380);
+          break;
+        case 'atmosphere':
+          settings.set('background', choice === 'allow' ? 'live' : 'still');
+          break;
+      }
 
       const idx = TIERS.indexOf(perm);
       window.setTimeout(() => {
@@ -382,7 +371,7 @@ export function StartupSequence() {
       }, 160);
     };
     const onDown = (e: PointerEvent): void => {
-      if (inButton(e)) return;
+      if ((e.target as HTMLElement).closest('button')) return;
       if (phaseRef.current === 'hold' && mode === 'setup') {
         holding.current = true;
         holdSound.current ??= sfx.hold();
@@ -395,17 +384,16 @@ export function StartupSequence() {
     const onMove = (e: PointerEvent): void => {
       pointer.current.x = e.clientX;
       pointer.current.y = e.clientY;
-      const grow = origin(e)?.closest?.('button,[data-cursor="grow"]');
+      const grow = (e.target as HTMLElement).closest('button,[data-cursor="grow"]');
       cursorRef.current?.toggleAttribute('data-grow', Boolean(grow));
     };
     const onKey = (e: KeyboardEvent): void => {
       const p = phaseRef.current;
       if (mode === 'splash' && p !== 'exit' && p !== 'loading') {
-        if (inButton(e) && (e.key === 'Enter' || e.key === ' ')) return;
         exit();
         return;
       }
-      if (p === 'hold' && (e.key === ' ' || e.key === 'Enter') && !inButton(e)) {
+      if (p === 'hold' && (e.key === ' ' || e.key === 'Enter') && !(e.target as HTMLElement).closest('button')) {
         e.preventDefault();
         holding.current = true;
         holdSound.current ??= sfx.hold();
@@ -430,13 +418,15 @@ export function StartupSequence() {
     root.addEventListener('pointerdown', onDown);
     window.addEventListener('pointerup', onUp);
     window.addEventListener('pointermove', onMove, { passive: true });
-    const offKeys = onIntroKey(onKey, onKeyUp);
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('keyup', onKeyUp);
     return () => {
       root.removeEventListener('wheel', onWheel);
       root.removeEventListener('pointerdown', onDown);
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointermove', onMove);
-      offKeys();
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('keyup', onKeyUp);
     };
   }, [mode, go, exit]);
 
@@ -452,7 +442,7 @@ export function StartupSequence() {
       const p = phaseRef.current;
       const red = reducedRef.current;
 
-      // Hold to charge. The splash charges itself.
+      // Hold to shatter. The splash fills itself.
       if (p === 'hold') {
         if (mode === 'splash') {
           splashHoldFrom ||= now;
@@ -468,7 +458,7 @@ export function StartupSequence() {
         }
         holdSound.current?.set(hold.current);
         if (holdBarRef.current) holdBarRef.current.style.transform = `scaleX(${hold.current})`;
-        if (hold.current >= 1) discharge();
+        if (hold.current >= 1) shatter();
       }
 
       // Lenis-style eased virtual scroll.
@@ -479,7 +469,7 @@ export function StartupSequence() {
 
       if (stage) {
         stage.input.progress = c;
-        stage.input.hold = p === 'hold' ? hold.current : stage.input.zapAt ? 0 : hold.current;
+        stage.input.hold = p === 'hold' ? hold.current : stage.input.shatterAt ? 0 : hold.current;
         stage.input.px = (pointer.current.x / window.innerWidth) * 2 - 1;
         stage.input.py = (pointer.current.y / window.innerHeight) * 2 - 1;
       }
@@ -505,19 +495,6 @@ export function StartupSequence() {
         el.style.opacity = String(clamp(1 - Math.abs(d) * 1.5, 0, 1) * shown);
         el.style.transform = `translate3d(${-d * 22}vw, -50%, 0)`;
       });
-
-      // The hero's copy sits under the "grey" of the giant word: measure where that word landed.
-      const word = wordRefs.current[0]?.firstElementChild;
-      const copy = heroCopyRef.current;
-      if (heroMeasure.current && word && copy && (p === 'hold' || p === 'tiers')) {
-        heroMeasure.current = false;
-        const r = word.getBoundingClientRect();
-        const left = r.left + c * 0.22 * window.innerWidth;
-        copy.style.left = `${Math.max(24, left)}px`;
-        copy.style.top = `${r.bottom + Math.max(16, r.height * 0.15)}px`;
-        // "grey" is a little under half of "grey.wire".
-        copy.style.width = `${Math.max(260, r.width * 0.5)}px`;
-      }
 
       // Progress rail.
       const frac = c / (TIERS.length - 1);
@@ -558,7 +535,7 @@ export function StartupSequence() {
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [mode, discharge]);
+  }, [mode, shatter]);
 
   // Only the current tier is focusable.
   useEffect(() => {
@@ -597,7 +574,7 @@ export function StartupSequence() {
       ref={rootRef}
       role="dialog"
       aria-modal="true"
-      aria-label={splash ? 'grey.wire is starting' : 'Set up grey.wire'}
+      aria-label={splash ? 'puff.wire is starting' : 'Set up puff.wire'}
       data-phase={phase}
       className={`intro fixed inset-0 z-[100] overflow-hidden select-none ${phase === 'hold' && !splash ? 'cursor-none' : ''}`}
       style={{
@@ -614,12 +591,10 @@ export function StartupSequence() {
             ref={(el) => {
               wordRefs.current[i] = el;
             }}
-            className={`absolute top-[50%] left-0 w-full text-center font-mega leading-[0.8] whitespace-nowrap opacity-0 ${t.kind === 'hero' ? 'text-chrome py-[0.2em]' : 'text-outline-soft uppercase'}`}
+            className={`absolute top-[50%] left-0 w-full text-center font-mega leading-[0.8] whitespace-nowrap ${t.kind === 'hero' ? '' : 'uppercase'} opacity-0 ${t.kind === 'hero' ? 'text-ink' : 'text-outline-soft'}`}
             style={{ fontSize: `min(24vw, ${172 / t.word.length}vw)` }}
           >
-            <span className="inline-block">
-              <Mega text={t.word} />
-            </span>
+            {t.word}
           </span>
         ))}
       </div>
@@ -631,30 +606,25 @@ export function StartupSequence() {
         style={{ opacity: sceneVisible && !stageFailed ? 1 : 0, transition: 'opacity 900ms var(--ease-out)' }}
       />
       <div aria-hidden="true" className="halftone pointer-events-none absolute inset-0 z-20" />
-      {/* The electricity: arcs, sparks and the shockwave, drawn by the stage over the 3D scene. */}
-      <canvas ref={fxRef} aria-hidden="true" className="pointer-events-none absolute inset-0 z-[25] h-full w-full" />
-      {/* The discharge's flash: a cold blue-white strike with a violet bloom, never a flat white screen. */}
-      <div ref={flashRef} aria-hidden="true" className="intro-flash pointer-events-none absolute inset-0 z-40 opacity-0" />
+      <div ref={flashRef} aria-hidden="true" className="pointer-events-none absolute inset-0 z-40 bg-[#fff4dc] opacity-0" />
 
-      {/* Top bar: step and skip. Above the step layer (z-30, full-window sections) so [Skip setup] stays
-          clickable during the steps. */}
-      <header className={`drag absolute inset-x-0 top-0 z-[35] flex h-16 items-center justify-end pr-6 ${desktop.isMac ? 'pl-[96px]' : 'pl-6'}`}>
+      {/* Top bar: wordmark, step, skip. */}
+      <header className="drag absolute inset-x-0 top-0 z-30 flex h-16 items-center justify-between pr-6 pl-[96px]">
+        <span className="flex items-baseline gap-1.5 text-ink">
+          <span className="font-mega text-[26px] leading-none tracking-[0.01em]">PEAK</span>
+          <span className="font-script text-[21px] italic leading-none">desktop</span>
+        </span>
         <nav className="flex items-center gap-6 font-mono text-[12px] tracking-[0.08em] text-ink uppercase">
           {phase === 'tiers' && !splash && permIndex > 0 && (
             <span className="animate-fade-in tabular-nums">[Setup {String(permIndex).padStart(2, '0')}/04]</span>
           )}
           {phase === 'tiers' && !splash && currentTier.kind === 'ready' && <span className="animate-fade-in">[Setup complete]</span>}
           {!splash && phase !== 'exit' && currentTier.kind !== 'ready' && (
-            <button type="button" onClick={exit} className="no-drag hover:text-ink">
+            <button type="button" onClick={exit} className="no-drag hover:text-brass">
               [Skip setup]
             </button>
           )}
-          {splash && phase !== 'exit' && <span className="animate-fade-in text-ink-faint tabular-nums">[{greet.stamp}]</span>}
-          {splash && phase !== 'exit' && (
-            <button type="button" onClick={() => useIntro.getState().runSetup()} className="no-drag text-ink-dim hover:text-ink">
-              [Run setup again]
-            </button>
-          )}
+          {splash && <span className="animate-fade-in">[Welcome back]</span>}
         </nav>
       </header>
 
@@ -662,7 +632,7 @@ export function StartupSequence() {
       {phase === 'loading' && (
         <div className="absolute inset-0 z-30 grid place-items-center">
           <div className="flex flex-col items-center gap-4">
-            <span className="text-chrome font-mega text-[120px] leading-none tabular-nums">{String(loadPct).padStart(2, '0')}</span>
+            <span className="font-mega text-[120px] leading-none text-ink tabular-nums">{String(loadPct).padStart(2, '0')}</span>
             <span className="font-mono text-[12px] tracking-[0.16em] text-ink uppercase">Loading {loadPct}%</span>
           </div>
         </div>
@@ -672,13 +642,9 @@ export function StartupSequence() {
       {phase === 'gate' && (
         <div className="absolute inset-0 z-30 flex flex-col items-center justify-center">
           <div className="flex animate-fade-up items-center gap-6">
-            <span className="text-chrome font-mega text-[min(7.4vw,104px)] leading-none whitespace-nowrap">
-              <Mega text="IGNITE" />
-            </span>
+            <span className="font-mega text-[min(11vw,150px)] leading-none text-ink">IGNITE</span>
             <OrbButton label="Start" onClick={start} />
-            <span className="text-chrome font-mega text-[min(7.4vw,104px)] leading-none whitespace-nowrap">
-              <Mega text="THE PEAK" />
-            </span>
+            <span className="font-mega text-[min(11vw,150px)] leading-none text-ink">THE PEAK</span>
             <ArrowRight aria-hidden="true" strokeWidth={2.6} className="h-[min(7vw,96px)] w-[min(7vw,96px)] text-ink" />
           </div>
           <div className="absolute bottom-10 flex flex-col items-center gap-5">
@@ -694,15 +660,11 @@ export function StartupSequence() {
       {phase === 'hold' && !splash && (
         <div className="absolute inset-x-[10%] bottom-12 z-30 animate-fade-up">
           <div className="mb-2 flex items-end justify-between font-mega text-[clamp(22px,2.6vw,40px)] leading-none text-ink uppercase">
-            <span>
-              <Scramble text="Ready to heat things up?" />
-            </span>
-            <span className="gw-caret">
-              <Scramble text="Click and hold" />
-            </span>
+            <span>Ready to heat things up?</span>
+            <span>Click and hold</span>
           </div>
-          <div className="h-3 overflow-hidden rounded-full border border-hair-strong">
-            <div ref={holdBarRef} className="h-full origin-left bg-[linear-gradient(90deg,#5e6678,#eef1f7)]" style={{ transform: 'scaleX(0)' }} />
+          <div className="h-3 overflow-hidden rounded-full border-2 border-ink/80">
+            <div ref={holdBarRef} className="h-full origin-left bg-[linear-gradient(90deg,#d8b46a,#f59e0b)]" style={{ transform: 'scaleX(0)' }} />
           </div>
           <p className="sr-only">Press and hold the mouse, Space or Enter to begin.</p>
         </div>
@@ -719,29 +681,30 @@ export function StartupSequence() {
             aria-hidden={tier !== i}
             className="absolute inset-0 opacity-0"
           >
-            {t.kind === 'hero' && splash && (phase === 'tiers' || phase === 'exit') && <WelcomeBack data={greet} ms={welcomeMs} />}
-
-            {t.kind === 'hero' && !splash && (
-              <>
-                {/* Under the "grey" of the giant word; placed by the frame loop once the word has laid out. */}
-                <div ref={heroCopyRef} className="absolute top-[64%] left-[12vw] flex w-[34vw] flex-col items-start gap-2 text-left">
-                  <div className="overflow-hidden">
-                    <p data-line className="font-mono text-[12px] tracking-[0.16em] text-ink-dim uppercase">
-                      [A control room for your Peak Pro]
-                    </p>
-                  </div>
-                  <div className="overflow-hidden">
-                    <p data-line className="gw-caret font-mega text-[16px] leading-[1.1] text-ink/75 uppercase">
-                      <Scramble text="Four clicks to freedom" play={phase === 'tiers' && tier === 0} />
-                    </p>
-                  </div>
+            {t.kind === 'hero' && (
+              <div className="absolute inset-x-0 bottom-9 flex flex-col items-center gap-3 text-center">
+                <div className="overflow-hidden">
+                  <p data-line className="font-mega text-[clamp(22px,2.4vw,34px)] leading-[1.02] text-ink uppercase">
+                    {splash ? 'Welcome back to the control room' : 'A control room for your Peak Pro.'}
+                  </p>
                 </div>
-                <div className="absolute inset-x-0 bottom-9 flex justify-center">
-                  <button type="button" onClick={() => go(1)} className="no-drag flex items-center gap-2 font-mono text-[12px] tracking-[0.14em] text-ink uppercase">
+                {!splash && (
+                  <div className="overflow-hidden">
+                    <p data-line className="font-mega text-[clamp(22px,2.4vw,34px)] leading-[1.02] text-ink uppercase">
+                      Four quick choices and you’re in.
+                    </p>
+                  </div>
+                )}
+                {!splash && (
+                  <button
+                    type="button"
+                    onClick={() => go(1)}
+                    className="no-drag mt-2 flex items-center gap-2 font-mono text-[12px] tracking-[0.14em] text-ink uppercase"
+                  >
                     <span className="scroll-cue" aria-hidden="true" /> Scroll to begin
                   </button>
-                </div>
-              </>
+                )}
+              </div>
             )}
 
             {t.kind === 'perm' && (
@@ -751,8 +714,7 @@ export function StartupSequence() {
                 choice={choices[t.id]}
                 note={notes[t.id]}
                 nudge={tier === i && max === i ? nudge : 0}
-                active={phase === 'tiers' && tier === i}
-                currently={currently[t.id]}
+                mockMode={mockMode}
                 onDecide={(c) => decide(t, c)}
               />
             )}
@@ -767,12 +729,12 @@ export function StartupSequence() {
                   </div>
                   <div className="overflow-hidden">
                     <h2 data-line className="mt-2 font-mega text-[clamp(40px,4.6vw,72px)] leading-[0.92] text-ink uppercase">
-                      <Scramble text="Ready when" play={phase === 'tiers' && tier === i} />
+                      Ready when
                     </h2>
                   </div>
                   <div className="overflow-hidden">
-                    <h2 data-line className="gw-caret font-mega text-[clamp(40px,4.6vw,72px)] leading-[0.92] text-ink uppercase">
-                      <Scramble text="you are" play={phase === 'tiers' && tier === i} />
+                    <h2 data-line className="font-mega text-[clamp(40px,4.6vw,72px)] leading-[0.92] text-ink uppercase">
+                      you are
                     </h2>
                   </div>
                   <ul className="mt-6 flex flex-col gap-2 font-mono text-[12px] tracking-[0.06em] text-ink uppercase">
@@ -782,7 +744,7 @@ export function StartupSequence() {
                         <li key={perm.id} className="flex items-center gap-2.5">
                           <span
                             className="grid h-5 w-5 place-items-center rounded-full"
-                            style={{ background: ok ? perm.color : 'transparent', border: ok ? 'none' : '1px solid rgb(238 241 247 / 0.25)' }}
+                            style={{ background: ok ? perm.color : 'transparent', border: ok ? 'none' : '1px solid rgb(236 230 216 / 0.3)' }}
                           >
                             {ok ? <Check size={12} strokeWidth={3} className="text-void" /> : <Minus size={11} className="text-ink-dim" />}
                           </span>
@@ -792,7 +754,7 @@ export function StartupSequence() {
                           <button
                             type="button"
                             onClick={() => go(TIERS.indexOf(perm))}
-                            className="no-drag ml-1 text-ink-faint hover:text-ink"
+                            className="no-drag ml-1 text-ink-faint hover:text-brass"
                             aria-label={`Change ${perm.word.toLowerCase()}`}
                           >
                             [Change]
@@ -809,9 +771,9 @@ export function StartupSequence() {
                   {PERMS.map((perm) => (
                     <span
                       key={perm.id}
-                      className={`font-mega text-[clamp(30px,5.4vw,92px)] leading-[0.8] whitespace-nowrap uppercase ${choices[perm.id] === 'allow' ? 'text-ink' : 'text-outline'}`}
+                      className={`font-mega text-[clamp(36px,6.6vw,110px)] leading-[0.8] uppercase ${choices[perm.id] === 'allow' ? 'text-ink' : 'text-outline'}`}
                     >
-                      <Mega text={perm.word} />
+                      {perm.word}
                     </span>
                   ))}
                 </div>
@@ -838,7 +800,7 @@ export function StartupSequence() {
                   onClick={() => go(i)}
                   disabled={i > max}
                   aria-current={tier === i ? 'step' : undefined}
-                  className={`no-drag rounded-[3px] px-1 py-0.5 tracking-[0.08em] uppercase disabled:opacity-35 ${tier === i ? 'bg-ink text-void' : 'hover:bg-white/10'}`}
+                  className={`no-drag rounded-[3px] px-1 py-0.5 tracking-[0.08em] uppercase disabled:opacity-35 ${tier === i ? 'bg-brass text-void' : 'hover:bg-white/10'}`}
                 >
                   {t.rail}
                 </button>
@@ -860,10 +822,13 @@ export function StartupSequence() {
         </>
       )}
 
-      {/* Bottom-right colourway. */}
+      {/* Bottom-left sound, bottom-right colourway. */}
+      {(phase === 'hold' || phase === 'tiers') && !splash && (
+        <div className="absolute bottom-6 left-6 z-30 animate-fade-in">{currentTier.kind !== 'ready' && <SoundPill on={soundOn} onToggle={toggleSound} />}</div>
+      )}
       {phase === 'tiers' && !splash && currentTier.kind !== 'ready' && (
         <div className="glass absolute right-6 bottom-6 z-30 w-[232px] animate-fade-up rounded-[18px]! p-2.5 text-ink">
-          <div role="radiogroup" aria-label="Preview colourway" className="grid grid-cols-3 gap-1.5">
+          <div role="radiogroup" aria-label="Preview colourway" className="grid grid-cols-4 gap-1.5">
             {COLORWAYS.map((c) => (
               <button
                 key={c.id}
@@ -875,7 +840,7 @@ export function StartupSequence() {
                   sfx.tick();
                   useIntro.getState().setColorway(c.id);
                 }}
-                className={`no-drag h-7 rounded-full ${c.id === colorwayId ? 'ring-2 ring-ink ring-offset-2 ring-offset-void' : 'opacity-80 hover:opacity-100'}`}
+                className={`no-drag h-7 rounded-full ${c.id === colorwayId ? 'ring-2 ring-brass ring-offset-2 ring-offset-void' : 'opacity-80 hover:opacity-100'}`}
                 style={{ background: c.swatch, boxShadow: 'inset 0 0 0 1px rgb(255 255 255 / 0.25)' }}
               />
             ))}
@@ -884,7 +849,7 @@ export function StartupSequence() {
             <button
               type="button"
               aria-label="Reset colourway"
-              onClick={() => useIntro.getState().resetColorway()}
+              onClick={() => useIntro.getState().setColorway('onyx')}
               className="no-drag text-ink-dim hover:text-ink"
             >
               <RotateCcw size={13} />
@@ -909,8 +874,7 @@ function PermissionCard({
   choice,
   note,
   nudge,
-  active,
-  currently,
+  mockMode,
   onDecide,
 }: {
   tier: PermTier;
@@ -918,9 +882,7 @@ function PermissionCard({
   choice: Choice | undefined;
   note: string | undefined;
   nudge: number;
-  /** This step is on screen: its title decodes in. */
-  active: boolean;
-  currently: string | undefined;
+  mockMode: boolean;
   onDecide(c: Choice): void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -928,6 +890,7 @@ function PermissionCard({
     if (nudge) ref.current?.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-10px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(0)' }], { duration: 420, easing: 'ease-out' });
   }, [nudge]);
   const place: CSSProperties = tier.side === 'left' ? { left: '7vw' } : { right: '7vw' };
+  const current = tier.id === 'bluetooth' && !choice ? (mockMode ? 'Currently: simulator' : 'Currently: Bluetooth') : null;
 
   return (
     <div ref={ref} className="absolute top-1/2 w-[min(480px,40vw)] -translate-y-1/2" style={place}>
@@ -937,10 +900,10 @@ function PermissionCard({
         </p>
       </div>
       <h2 className="mt-3">
-        {tier.title.map((line, n) => (
+        {tier.title.map((line) => (
           <span key={line} className="block overflow-hidden">
-            <span data-line className={`block font-mega text-[clamp(34px,4.2vw,64px)] leading-[0.92] text-ink uppercase ${n === tier.title.length - 1 ? 'gw-caret' : ''}`}>
-              <Scramble text={line} play={active} />
+            <span data-line className="block font-mega text-[clamp(40px,5vw,78px)] leading-[0.92] text-ink uppercase">
+              {line}
             </span>
           </span>
         ))}
@@ -956,11 +919,11 @@ function PermissionCard({
           onClick={() => onDecide('allow')}
           onMouseEnter={() => sfx.tick()}
           aria-pressed={choice === 'allow'}
-          className="no-drag flex h-12 items-center gap-2.5 rounded-full bg-ink pr-6 pl-2 font-mono text-[12px] tracking-[0.12em] text-void uppercase hover:bg-white hover:shadow-[0_8px_30px_-10px_rgb(238_241_247/0.5)]"
+          className="no-drag flex h-12 items-center gap-2.5 rounded-full border border-brass/50 bg-[#2a2418] pr-6 pl-2 font-mono text-[12px] tracking-[0.12em] text-brass uppercase hover:bg-[#352d1d] hover:shadow-[0_6px_24px_-8px_rgb(216_180_106/0.55)]"
         >
           <span
             className="grid h-8 w-8 place-items-center rounded-full transition-colors duration-300"
-            style={{ background: choice === 'allow' ? tier.color : 'rgb(4 6 11 / 0.08)', color: '#04060b' }}
+            style={{ background: choice === 'allow' ? tier.color : 'rgb(216 180 106 / 0.12)', color: '#05060a' }}
           >
             {choice === 'allow' ? <Check size={15} strokeWidth={3} /> : <span className="h-1.5 w-1.5 rounded-full" style={{ background: tier.color }} />}
           </span>
@@ -972,7 +935,7 @@ function PermissionCard({
           onMouseEnter={() => sfx.tick()}
           aria-pressed={choice === 'decline'}
           className={`no-drag h-12 rounded-full px-4 font-mono text-[12px] tracking-[0.12em] uppercase ${
-            choice === 'decline' ? 'bg-white/10 text-ink' : 'text-ink-dim hover:bg-white/5 hover:text-ink'
+            choice === 'decline' ? 'bg-white/10 text-ink' : 'text-ink hover:bg-white/5'
           }`}
         >
           [ {tier.decline} ]
@@ -981,13 +944,13 @@ function PermissionCard({
       <p aria-live="polite" className="mt-4 flex min-h-[20px] items-start gap-2 font-mono text-[11.5px] leading-snug text-ink">
         {note ? (
           <>
-            <span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: choice === 'allow' ? tier.color : '#5e6678' }} />
+            <span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: choice === 'allow' ? tier.color : '#6b6860' }} />
             <span key={note} className="animate-fade-in">
               {note}
             </span>
           </>
         ) : (
-          <span className="text-ink-faint">{currently ?? 'Choose to continue. You can change this later in Settings.'}</span>
+          <span className="text-ink-faint">{current ?? 'Choose to continue. You can change this later in Settings.'}</span>
         )}
       </p>
     </div>
